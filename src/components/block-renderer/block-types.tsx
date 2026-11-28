@@ -1,9 +1,20 @@
 // block-types.tsx
 import { CodeBlock } from '@/components/code-block/code-block';
+import { sanitizeMediaUrl } from '@/lib/safe-url';
+import type { Block } from '@blocknote/core';
 import Image from 'next/image';
 import type { BlockOf, ListGroup } from './block-renderer';
 import { BlockRenderer } from './block-renderer';
 import { InlineContent } from './inline-content';
+
+function NestedChildren({ childrenBlocks }: { childrenBlocks?: Block[] }) {
+  if (!childrenBlocks || childrenBlocks.length === 0) return null;
+  return (
+    <div className="mt-2 pl-4">
+      <BlockRenderer blocks={childrenBlocks} />
+    </div>
+  );
+}
 
 // ============================================================
 // List Block
@@ -35,27 +46,36 @@ export function HeadingBlock({ block }: { block: BlockOf<'heading'> }) {
   const Tag = `h${level}` as keyof React.JSX.IntrinsicElements;
 
   return (
-    <Tag id={block.id}>
-      <InlineContent content={block.content} />
-    </Tag>
+    <>
+      <Tag id={block.id}>
+        <InlineContent content={block.content} />
+      </Tag>
+      <NestedChildren childrenBlocks={block.children} />
+    </>
   );
 }
 
 export function ParagraphBlock({ block }: { block: BlockOf<'paragraph'> }) {
   return (
-    <p>
-      <InlineContent content={block.content} />
-    </p>
+    <>
+      <p>
+        <InlineContent content={block.content} />
+      </p>
+      <NestedChildren childrenBlocks={block.children} />
+    </>
   );
 }
 
 export function QuoteBlock({ block }: { block: BlockOf<'quote'> }) {
   return (
-    <blockquote>
-      <p>
-        <InlineContent content={block.content} />
-      </p>
-    </blockquote>
+    <>
+      <blockquote>
+        <p>
+          <InlineContent content={block.content} />
+        </p>
+      </blockquote>
+      <NestedChildren childrenBlocks={block.children} />
+    </>
   );
 }
 
@@ -155,7 +175,7 @@ export function TableBlock({ block }: { block: BlockOf<'table'> }) {
 const DEFAULT_IMAGE_WIDTH = 1024;
 
 export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
-  const url = block.props.url;
+  const url = sanitizeMediaUrl(block.props.url);
   if (!url) return null;
 
   const caption = block.props.caption;
@@ -167,9 +187,11 @@ export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
         src={url}
         alt={caption ?? 'Post image'}
         className="h-auto max-w-full object-contain"
-        width={width}
-        height={width}
-        loading='eager'
+        width={0}
+        height={0}
+        sizes="100vw"
+        style={{ width: 'auto', maxWidth: width, height: 'auto' }}
+        unoptimized
       />
       {caption && <figcaption className="text-center text-sm">{caption}</figcaption>}
     </figure>
@@ -177,7 +199,7 @@ export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
 }
 
 export function AudioBlock({ block }: { block: BlockOf<'audio'> }) {
-  const url = block.props.url;
+  const url = sanitizeMediaUrl(block.props.url);
   if (!url) return null;
 
   const caption = block.props.caption;
@@ -186,7 +208,7 @@ export function AudioBlock({ block }: { block: BlockOf<'audio'> }) {
   return (
     <figure>
       {showPreview && <audio controls src={url} className="w-full" preload="metadata" />}
-      <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline break-all">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline break-all">
         {caption ?? 'Open audio'}
       </a>
     </figure>
@@ -194,7 +216,7 @@ export function AudioBlock({ block }: { block: BlockOf<'audio'> }) {
 }
 
 export function VideoBlock({ block }: { block: BlockOf<'video'> }) {
-  const url = block.props.url;
+  const url = sanitizeMediaUrl(block.props.url);
   if (!url) return null;
 
   const caption = block.props.caption;
@@ -209,7 +231,7 @@ export function VideoBlock({ block }: { block: BlockOf<'video'> }) {
 }
 
 export function FileBlock({ block }: { block: BlockOf<'file'> }) {
-  const url = block.props.url;
+  const url = sanitizeMediaUrl(block.props.url);
   if (!url) return null;
 
   const name = block.props.name ?? 'Download file';
@@ -217,7 +239,7 @@ export function FileBlock({ block }: { block: BlockOf<'file'> }) {
 
   return (
     <figure>
-      <a href={url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline break-all">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline break-all">
         {name}
       </a>
       {caption && <figcaption className="text-center text-sm">{caption}</figcaption>}

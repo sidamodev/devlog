@@ -1,4 +1,5 @@
-import { Block } from '@blocknote/core';
+import { isExternalUrl, sanitizeLinkUrl } from '@/lib/safe-url';
+import type { Block } from '@blocknote/core';
 import Link from 'next/link';
 import React from 'react';
 
@@ -26,10 +27,30 @@ export function InlineContent({ content }: InlineContentProps) {
     <>
       {content.map((item, index) => {
         if (item.type === 'link') {
+          const safeHref = sanitizeLinkUrl(item.href);
+          const linkChildren = Array.isArray(item.content) ? <InlineContent content={item.content} /> : item.content;
+
+          if (!safeHref) {
+            return <React.Fragment key={index}>{linkChildren}</React.Fragment>;
+          }
+
+          if (isExternalUrl(safeHref) || safeHref.startsWith('mailto:')) {
+            return (
+              <a
+                key={index}
+                href={safeHref}
+                target={isExternalUrl(safeHref) ? '_blank' : undefined}
+                rel={isExternalUrl(safeHref) ? 'noopener noreferrer' : undefined}
+                className="text-blue-600 hover:underline"
+              >
+                {linkChildren}
+              </a>
+            );
+          }
+
           return (
-            <Link key={index} href={item.href} className="text-blue-600 hover:underline">
-              {/* 재귀적으로 호출하거나 텍스트만 렌더링 */}
-              {Array.isArray(item.content) ? <InlineContent content={item.content} /> : item.content}
+            <Link key={index} href={safeHref} className="text-blue-600 hover:underline">
+              {linkChildren}
             </Link>
           );
         }

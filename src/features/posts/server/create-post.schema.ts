@@ -2,6 +2,9 @@ import 'server-only';
 
 import type { Block } from '@blocknote/core';
 import {
+  BODY_MAX_BLOCKS,
+  BODY_MAX_BYTES,
+  BODY_MAX_DEPTH,
   CREATE_POST_MESSAGES,
   DESCRIPTION_MAX_LENGTH,
   TAG_MAX_COUNT,
@@ -10,21 +13,109 @@ import {
   type CreatePostFieldErrors,
 } from '@/features/posts/shared/create-post.rules';
 import { collectTextFromBlocks } from '@/features/posts/shared/post-content.utils';
+import { sanitizeLinkUrl, sanitizeMediaUrl } from '@/lib/safe-url';
 import { z } from 'zod';
+
+const MEDIA_BLOCK_TYPES = new Set(['image', 'audio', 'video', 'file']);
 
 const titleSchema = z
   .string()
   .trim()
-  .min(1, { message: CREATE_POST_MESSAGES.titleRequired })
-  .max(TITLE_MAX_LENGTH, { message: CREATE_POST_MESSAGES.titleTooLong });
+  .min(1, { error: CREATE_POST_MESSAGES.titleRequired })
+  .max(TITLE_MAX_LENGTH, { error: CREATE_POST_MESSAGES.titleTooLong });
 
-const bodySchema = z.array(z.object({}).passthrough());
+const bodySchema = z.array(z.looseObject({}));
 
 const descriptionSchema = z
   .string()
   .trim()
-  .max(DESCRIPTION_MAX_LENGTH, { message: CREATE_POST_MESSAGES.descriptionTooLong })
+  .max(DESCRIPTION_MAX_LENGTH, { error: CREATE_POST_MESSAGES.descriptionTooLong })
   .transform((value) => (value.length > 0 ? value : undefined));
+
+type BodySafetyError = 'TOO_LARGE' | 'UNSAFE_URL' | null;
+
+const validateInlineContentUrls = (content: unknown, depth: number): BodySafetyError => {
+  if (depth > BODY_MAX_DEPTH) return 'TOO_LARGE';
+  if (!Array.isArray(content)) return null;
+
+  for (const item of content) {
+    if (!item || typeof item !== 'object') continue;
+    const record = item as { type?: unknown; href?: unknown; content?: unknown };
+
+    if (record.type === 'link') {
+      if (!sanitizeLinkUrl(record.href)) {
+        return 'UNSAFE_URL';
+      }
+      const nestedError = validateInlineContentUrls(record.content, depth + 1);
+      if (nestedError) return nestedError;
+    }
+  }
+
+  return null;
+};
+
+const validateBlocksSafety = (blocks: unknown[]): BodySafetyError => {
+  try {
+    if (Buffer.byteLength(JSON.stringify(blocks), 'utf8') > BODY_MAX_BYTES) {
+      return 'TOO_LARGE';
+    }
+  } catch {
+    return 'TOO_LARGE';
+  }
+
+  let totalBlocks = 0;
+
+  const visit = (nodes: unknown[], depth: number): BodySafetyError => {
+    if (depth > BODY_MAX_DEPTH) return 'TOO_LARGE';
+
+    for (const node of nodes) {
+      totalBlocks += 1;
+      if (totalBlocks > BODY_MAX_BLOCKS) return 'TOO_LARGE';
+      if (!node || typeof node !== 'object') continue;
+
+      const block = node as {
+        type?: unknown;
+        props?: Record<string, unknown>;
+        content?: unknown;
+        children?: unknown;
+      };
+
+      if (typeof block.type === 'string' && MEDIA_BLOCK_TYPES.has(block.type)) {
+        const url = block.props?.url;
+        if (typeof url === 'string' && url.trim().length > 0 && !sanitizeMediaUrl(url)) {
+          return 'UNSAFE_URL';
+        }
+      }
+
+      if (Array.isArray(block.content)) {
+        const inlineError = validateInlineContentUrls(block.content, depth);
+        if (inlineError) return inlineError;
+      } else if (block.content && typeof block.content === 'object' && 'rows' in block.content) {
+        const rows = (block.content as { rows?: unknown }).rows;
+        if (Array.isArray(rows)) {
+          for (const row of rows) {
+            const cells = (row as { cells?: unknown })?.cells;
+            if (!Array.isArray(cells)) continue;
+            for (const cell of cells) {
+              const cellContent = Array.isArray(cell) ? cell : (cell as { content?: unknown })?.content;
+              const inlineError = validateInlineContentUrls(cellContent, depth);
+              if (inlineError) return inlineError;
+            }
+          }
+        }
+      }
+
+      if (Array.isArray(block.children) && block.children.length > 0) {
+        const childError = visit(block.children, depth + 1);
+        if (childError) return childError;
+      }
+    }
+
+    return null;
+  };
+
+  return visit(blocks, 1);
+};
 
 const tagsSchema = z.preprocess(
   (value) => {
@@ -118,9 +209,16 @@ export const validateCreatePostInput = (input: unknown): ValidateCreatePostInput
 
   const bodyResult = bodySchema.safeParse(envelope.body);
   if (bodyResult.success) {
-    body = bodyResult.data as Block[];
-    if (!collectTextFromBlocks(body)) {
-      addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyRequired);
+    const safetyError = validateBlocksSafety(bodyResult.data);
+    if (safetyError === 'TOO_LARGE') {
+      addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyTooLarge);
+    } else if (safetyError === 'UNSAFE_URL') {
+      addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyUnsafeUrl);
+    } else {
+      body = bodyResult.data as Block[];
+      if (!collectTextFromBlocks(body)) {
+        addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyRequired);
+      }
     }
   } else {
     addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyInvalidFormat);
