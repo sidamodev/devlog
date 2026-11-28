@@ -1,19 +1,19 @@
 import 'server-only';
 
 import type { Block } from '@blocknote/core';
-import { cache } from 'react';
-import { validateCreatePostInput } from '@/features/posts/server/create-post.schema';
 import { CREATE_POST_MESSAGES, DESCRIPTION_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
+import { validateCreatePostInput } from '@/features/posts/shared/create-post.schema';
 import {
   buildPostDescriptionFromBlocks,
   collectTextFromBlocks,
   countImageBlocks,
   getReadingTime,
 } from '@/features/posts/shared/post-content.utils';
-import type { CreatePostResult, PostListApiResponse, PostSummaryDto } from '@/features/posts/shared/post.contracts';
-import type { PostDetail } from '@/features/posts/shared/post.types';
+import type { CreatePostResult } from '@/features/posts/shared/post.contracts';
+import type { PostDetail, PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
 import { hashids } from '@/lib/hashid';
 import { toPrismaInputJson } from '@/lib/prisma-json';
+import { cacheLife, cacheTag } from 'next/cache';
 import { createPostRecord, findPostById, findPostList } from './repository';
 
 const PAGE_SIZE = 10;
@@ -75,13 +75,17 @@ const toBaseSlug = (title: string): string => {
  * @param rawCursor - 요청 쿼리에서 받은 원본 커서 문자열
  * @returns 목록 데이터와 페이지 정보를 포함한 API 응답
  */
-export const getPostListResponse = async (rawCursor?: string): Promise<PostListApiResponse> => {
+export const getPostListResponse = async (rawCursor?: string): Promise<PostListResponse> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts');
+
   const posts = await findPostList(decodeCursor(rawCursor), PAGE_SIZE);
 
   const hasNextPage = posts.length > PAGE_SIZE;
   const page = hasNextPage ? posts.slice(0, PAGE_SIZE) : posts;
 
-  const data: PostSummaryDto[] = page.map((post) => ({
+  const data: PostSummary[] = page.map((post) => ({
     id: post.id,
     title: post.title,
     slug: toUrlSlug(post.slug, post.id),
@@ -120,7 +124,11 @@ export const getPostListResponse = async (rawCursor?: string): Promise<PostListA
  * @param username - URL 경로에서 전달된 작성자 아이디 (선택)
  * @returns 조회 성공 시 상세 데이터, 실패 시 `null`
  */
-export const getPostDetail = cache(async (slug: string, username?: string): Promise<PostDetail | null> => {
+export const getPostDetail = async (slug: string, username?: string): Promise<PostDetail | null> => {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('posts');
+
   if (!slug || typeof slug !== 'string') return null;
 
   const hashPart = slug.split('-').pop();
@@ -128,6 +136,8 @@ export const getPostDetail = cache(async (slug: string, username?: string): Prom
 
   const postId = decodeHashId(hashPart);
   if (postId === undefined) return null;
+
+  cacheTag(`post-${postId}`);
 
   const post = await findPostById(postId);
   if (!post) return null;
@@ -142,13 +152,13 @@ export const getPostDetail = cache(async (slug: string, username?: string): Prom
       id: post.author.id,
       username: post.author.username ?? '',
       name: post.author.name ?? '',
-      image: post.author.image ?? undefined,
+      image: post.author.image,
     },
     createdAt: post.createdAt.toISOString(),
     updatedAt: post.updatedAt.toISOString(),
     body: post.body as Block[],
   };
-});
+};
 
 /**
  * 게시글 생성 요청을 검증하고 저장한 뒤 API 계약 형태의 결과를 반환합니다.

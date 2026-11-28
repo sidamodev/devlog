@@ -1,8 +1,9 @@
+import PostWriteForm from '@/features/posts/ui/post-write-form';
 import { getCurrentUser } from '@/features/users/server/service';
 import { redirect } from 'next/navigation';
-import PostWriteForm from '@/features/posts/ui/post-write-form';
+import { Suspense } from 'react';
 
-const WritePage = async () => {
+async function WritePageContent() {
   const currentUser = await getCurrentUser();
 
   if (!currentUser) {
@@ -13,9 +14,15 @@ const WritePage = async () => {
     redirect('/onboarding/username');
   }
 
+  return <PostWriteForm />;
+}
+
+const WritePage = () => {
   return (
     <div className="flex w-full justify-center overflow-clip sm:max-w-2xl">
-      <PostWriteForm />
+      <Suspense fallback={null}>
+        <WritePageContent />
+      </Suspense>
     </div>
   );
 };

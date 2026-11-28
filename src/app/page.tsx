@@ -1,26 +1,33 @@
 import { getPostListResponse } from '@/features/posts/server/service';
-import { mapPostDtoToSummary } from '@/features/posts/shared/post-mapper';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import PostList from '@/features/posts/ui/post-list';
 import getQueryClient from '@/lib/get-query-client';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 
-const MainPage = async () => {
+async function PostListSection() {
+  await connection();
   const queryClient = getQueryClient();
   await queryClient.prefetchInfiniteQuery({
     queryKey: postKeys.lists(),
-    queryFn: async ({ pageParam }) => {
-      const response = await getPostListResponse(pageParam);
-      return mapPostDtoToSummary(response);
-    },
+    queryFn: ({ pageParam }) => getPostListResponse(pageParam),
     initialPageParam: undefined,
   });
 
   return (
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PostList />
+    </HydrationBoundary>
+  );
+}
+
+const MainPage = () => {
+  return (
     <section aria-label="Posts" className="w-full sm:max-w-3xl">
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <PostList />
-      </HydrationBoundary>
+      <Suspense fallback={<div className="h-64 w-full" aria-hidden="true" />}>
+        <PostListSection />
+      </Suspense>
     </section>
   );
 };

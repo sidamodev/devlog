@@ -1,13 +1,15 @@
 import Providers from '@/app/providers';
 import AppHeader from '@/components/header/app-header';
-import AppNav from '@/components/navigation/app-nav';
+import AppNav, { AppNavFallback } from '@/components/navigation/app-nav';
 import { getCurrentUser } from '@/features/users/server/service';
 import { THEME_INIT_SCRIPT } from '@/lib/theme-script';
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Fira_Code } from 'next/font/google';
 import localFont from 'next/font/local';
+import { Suspense } from 'react';
 import './globals.css';
+
 const pretendard = localFont({
   src: './fonts/PretendardVariable.woff2',
   display: 'swap',
@@ -26,11 +28,7 @@ export const metadata: Metadata = {
   description: 'Blog by sdiamodev',
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+async function AppNavWithProfile() {
   const currentUser = await getCurrentUser();
   const profileHref = currentUser
     ? currentUser.username
@@ -38,6 +36,14 @@ export default async function RootLayout({
       : '/onboarding/username'
     : undefined;
 
+  return <AppNav profileHref={profileHref} />;
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
@@ -49,7 +55,9 @@ export default async function RootLayout({
         <Providers>
           <div className="min-h-screen">
             <AppHeader />
-            <AppNav profileHref={profileHref} />
+            <Suspense fallback={<AppNavFallback />}>
+              <AppNavWithProfile />
+            </Suspense>
             <div className="min-w-0 mt-16 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
               <main className="flex justify-center p-4 sm:ml-20">{children}</main>
             </div>

@@ -5,6 +5,7 @@ import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 type PostDetailPageProps = {
   params: Promise<{ username: string; slug: string }>;
@@ -42,7 +43,7 @@ export const generateMetadata = async ({ params }: PostDetailPageProps): Promise
   };
 };
 
-const PostDetailPage = async ({ params }: PostDetailPageProps) => {
+async function PostDetailContent({ params }: PostDetailPageProps) {
   const { username, slug } = await params;
   const post = await getPostDetail(safeDecode(slug), safeDecode(username));
   if (!post) {
@@ -51,12 +52,22 @@ const PostDetailPage = async ({ params }: PostDetailPageProps) => {
   const { body, ...headerProps } = post;
 
   return (
-    <article className="mx-0 flex w-full min-w-0 flex-col md:max-w-3xl">
+    <>
       <PostHeader {...headerProps} />
       <PostContent>
         <BlockRenderer blocks={body} />
       </PostContent>
       <PostFooter />
+    </>
+  );
+}
+
+const PostDetailPage = ({ params }: PostDetailPageProps) => {
+  return (
+    <article className="mx-0 flex w-full min-w-0 flex-col md:max-w-3xl">
+      <Suspense fallback={<div className="h-96 w-full" aria-hidden="true" />}>
+        <PostDetailContent params={params} />
+      </Suspense>
     </article>
   );
 };
