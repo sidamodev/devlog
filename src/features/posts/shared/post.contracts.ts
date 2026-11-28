@@ -32,3 +32,41 @@ export type CreatePostFailure = {
 };
 
 export type CreatePostResult = CreatePostSuccess | CreatePostFailure;
+
+export type ViewerReactionsResponse = {
+  authenticated: boolean;
+  likedPostIds: number[];
+  bookmarkedPostIds: number[];
+};
+
+export type ToggleReactionErrorCode = 'UNAUTHORIZED' | 'NOT_FOUND' | 'INTERNAL_ERROR';
+
+export type TogglePostLikeResult =
+  | {
+      ok: true;
+      postId: number;
+      liked: boolean;
+      likeCount: number;
+    }
+  | {
+      ok: false;
+      error: {
+        code: ToggleReactionErrorCode;
+        message: string;
+      };
+    };
+
+export type TogglePostBookmarkResult =
+  | {
+      ok: true;
+      postId: number;
+      bookmarked: boolean;
+      bookmarkCount: number;
+    }
+  | {
+      ok: false;
+      error: {
+        code: ToggleReactionErrorCode;
+        message: string;
+      };
+    };

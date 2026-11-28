@@ -57,7 +57,12 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
       <PostContent>
         <BlockRenderer blocks={body} />
       </PostContent>
-      <PostFooter />
+      <PostFooter
+        postId={post.id}
+        likeCount={post.likeCount}
+        commentCount={post.commentCount}
+        bookmarkCount={post.bookmarkCount}
+      />
     </>
   );
 }

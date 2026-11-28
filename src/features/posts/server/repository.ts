@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '../../../../generated/prisma/client';
+import { Prisma } from '../../../../generated/prisma/client';
 
 const authorInclude = {
   author: {
@@ -49,23 +49,6 @@ export const findPostListByAuthorId = async (authorId: string, cursor: number | 
     orderBy: [{ id: 'desc' }],
     select: postSummarySelect,
   });
-};
-
-export const findLikedPostListByUserId = async (userId: string, cursor: number | undefined, pageSize: number) => {
-  const likes = await prisma.postLike.findMany({
-    where: { userId },
-    take: pageSize + 1,
-    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-    orderBy: [{ id: 'desc' }],
-    select: {
-      id: true,
-      post: {
-        select: postSummarySelect,
-      },
-    },
-  });
-
-  return likes.map(({ id, post }) => ({ cursorId: id, post }));
 };
 
 export const findBookmarkedPostListByUserId = async (
@@ -151,4 +134,125 @@ export const updatePostEmbedding = async (postId: number, vectorLiteral: string)
     SET "embedding" = ${vectorLiteral}::vector
     WHERE "id" = ${postId}
   `;
+};
+
+const isUniqueConstraintError = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
+
+export const findViewerReactionIds = async (userId: string) => {
+  const [likes, bookmarks] = await Promise.all([
+    prisma.postLike.findMany({
+      where: { userId },
+      select: { postId: true },
+    }),
+    prisma.postBookmark.findMany({
+      where: { userId },
+      select: { postId: true },
+    }),
+  ]);
+
+  return {
+    likedPostIds: likes.map((item) => item.postId),
+    bookmarkedPostIds: bookmarks.map((item) => item.postId),
+  };
+};
+
+export const togglePostLikeRecord = async (
+  postId: number,
+  userId: string,
+): Promise<{ liked: boolean; likeCount: number; authorId: string } | null> => {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const post = await tx.post.findUnique({
+        where: { id: postId },
+        select: { id: true, authorId: true },
+      });
+      if (!post) return null;
+
+      const deleted = await tx.postLike.deleteMany({
+        where: { postId, userId },
+      });
+
+      if (deleted.count > 0) {
+        const updated = await tx.post.update({
+          where: { id: postId },
+          data: { likeCount: { decrement: 1 } },
+          select: { likeCount: true },
+        });
+        const likeCount = Math.max(0, updated.likeCount);
+        if (updated.likeCount < 0) {
+          await tx.post.update({ where: { id: postId }, data: { likeCount: 0 } });
+        }
+        return { liked: false, likeCount, authorId: post.authorId };
+      }
+
+      await tx.postLike.create({ data: { postId, userId } });
+      const updated = await tx.post.update({
+        where: { id: postId },
+        data: { likeCount: { increment: 1 } },
+        select: { likeCount: true },
+      });
+      return { liked: true, likeCount: updated.likeCount, authorId: post.authorId };
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const post = await prisma.post.findUnique({
+        where: { id: postId },
+        select: { likeCount: true, authorId: true },
+      });
+      if (!post) return null;
+      return { liked: true, likeCount: post.likeCount, authorId: post.authorId };
+    }
+    throw error;
+  }
+};
+
+export const togglePostBookmarkRecord = async (
+  postId: number,
+  userId: string,
+): Promise<{ bookmarked: boolean; bookmarkCount: number } | null> => {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const post = await tx.post.findUnique({
+        where: { id: postId },
+        select: { id: true },
+      });
+      if (!post) return null;
+
+      const deleted = await tx.postBookmark.deleteMany({
+        where: { postId, userId },
+      });
+
+      if (deleted.count > 0) {
+        const updated = await tx.post.update({
+          where: { id: postId },
+          data: { bookmarkCount: { decrement: 1 } },
+          select: { bookmarkCount: true },
+        });
+        const bookmarkCount = Math.max(0, updated.bookmarkCount);
+        if (updated.bookmarkCount < 0) {
+          await tx.post.update({ where: { id: postId }, data: { bookmarkCount: 0 } });
+        }
+        return { bookmarked: false, bookmarkCount };
+      }
+
+      await tx.postBookmark.create({ data: { postId, userId } });
+      const updated = await tx.post.update({
+        where: { id: postId },
+        data: { bookmarkCount: { increment: 1 } },
+        select: { bookmarkCount: true },
+      });
+      return { bookmarked: true, bookmarkCount: updated.bookmarkCount };
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      const post = await prisma.post.findUnique({
+        where: { id: postId },
+        select: { bookmarkCount: true },
+      });
+      if (!post) return null;
+      return { bookmarked: true, bookmarkCount: post.bookmarkCount };
+    }
+    throw error;
+  }
 };

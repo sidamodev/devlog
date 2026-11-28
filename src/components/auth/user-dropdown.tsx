@@ -9,7 +9,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { signOut } from '@/lib/auth-client';
+import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LuLogOut, LuUser } from 'react-icons/lu';
@@ -25,6 +27,7 @@ type UserDropdownProps = {
 
 export function UserDropdown({ profileHref, user }: UserDropdownProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const { name, email, image } = user;
   const initials = name?.substring(0, 2).toUpperCase() ?? email?.substring(0, 2).toUpperCase() ?? 'U';
@@ -33,6 +36,11 @@ export function UserDropdown({ profileHref, user }: UserDropdownProps) {
     await signOut({
       fetchOptions: {
         onSuccess: () => {
+          queryClient.setQueryData(postKeys.viewerReactions(), {
+            authenticated: false,
+            likedPostIds: [],
+            bookmarkedPostIds: [],
+          });
           router.refresh();
         },
       },

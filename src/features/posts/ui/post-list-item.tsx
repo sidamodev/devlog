@@ -1,11 +1,9 @@
 import { RelativeTime } from '@/components/relative-time';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
 import type { PostSummary } from '@/features/posts/shared/post.types';
+import { PostActionBar } from '@/features/posts/ui/post-action-bar';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AiOutlineLike } from 'react-icons/ai';
-import { IoChatbubbleOutline, IoStarOutline } from 'react-icons/io5';
 
 type PostListItemProps = {
   post: PostSummary;
@@ -53,21 +51,14 @@ const PostListItem = ({ post, hideAuthor = false }: PostListItemProps) => {
         </div>
       </Link>
 
-      <footer className="flex items-center justify-between mt-3">
-        <div className="flex items-center gap-0.5 -ml-2">
-          <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground hover:text-foreground gap-1">
-            <AiOutlineLike className="size-4" aria-hidden="true" />
-            <span className="text-xs font-medium">{post.likeCount}</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground hover:text-foreground gap-1">
-            <IoChatbubbleOutline className="size-4" aria-hidden="true" />
-            <span className="text-xs font-medium">{post.commentCount}</span>
-          </Button>
-          <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground hover:text-foreground gap-1">
-            <IoStarOutline className="size-4" aria-hidden="true" />
-            <span className="text-xs font-medium">{post.bookmarkCount}</span>
-          </Button>
-        </div>
+      <footer className="mt-3">
+        <PostActionBar
+          postId={post.id}
+          likeCount={post.likeCount}
+          commentCount={post.commentCount}
+          bookmarkCount={post.bookmarkCount}
+          commentHref={`/@${post.author.username}/${post.slug}#comments`}
+        />
       </footer>
     </article>
   );
