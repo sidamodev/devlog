@@ -1,13 +1,12 @@
 import {
   getAuthorPostListResponse,
   getBookmarkedPostListResponse,
-  getLikedPostListResponse,
 } from '@/features/posts/server/service';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
 import { getCurrentUser, getPublicProfile } from '@/features/users/server/service';
 import { NextRequest, NextResponse } from 'next/server';
 
-const VALID_TABS = new Set<ProfileTab>(['posts', 'liked', 'bookmarks']);
+const VALID_TABS = new Set<ProfileTab>(['posts', 'bookmarks']);
 
 const parseTab = (raw: string | null): ProfileTab => {
   if (raw && VALID_TABS.has(raw as ProfileTab)) {
@@ -39,14 +38,9 @@ export const GET = async (
     }
 
     const response = await getBookmarkedPostListResponse(profile.id, cursor);
-    return NextResponse.json(response);
-  }
-
-  if (tab === 'liked') {
-    const response = await getLikedPostListResponse(profile.id, cursor);
-    return NextResponse.json(response);
+    return NextResponse.json(response, { headers: { 'Cache-Control': 'no-store' } });
   }
 
   const response = await getAuthorPostListResponse(profile.id, cursor);
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers: { 'Cache-Control': 'no-store' } });
 };

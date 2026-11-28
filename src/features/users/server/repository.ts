@@ -21,7 +21,6 @@ const publicProfileSelect = {
   _count: {
     select: {
       posts: true,
-      likes: true,
       bookmarks: true,
     },
   },

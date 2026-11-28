@@ -1,12 +1,13 @@
 import 'server-only';
 
 import { auth } from '@/auth';
-import { cacheLife, cacheTag } from 'next/cache';
 import { headers } from 'next/headers';
+import { connection } from 'next/server';
 import { cache } from 'react';
 import { findUserById, findUserProfileByUsername } from './repository';
 
 export const getCurrentUser = cache(async () => {
+  await connection();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -27,7 +28,6 @@ export type PublicProfile = {
   createdAt: string;
   counts: {
     posts: number;
-    likes: number;
     bookmarks: number;
   };
 };
@@ -45,16 +45,11 @@ export const normalizeProfileUsernameParam = (raw: string): string => {
   return withoutAt.toLowerCase();
 };
 
-export const getPublicProfile = async (rawUsername: string): Promise<PublicProfile | null> => {
-  'use cache';
-  cacheLife('minutes');
-
+export const getPublicProfile = cache(async (rawUsername: string): Promise<PublicProfile | null> => {
   const username = normalizeProfileUsernameParam(rawUsername);
   if (!username) {
     return null;
   }
-
-  cacheTag('posts', `user-${username}`);
 
   const profile = await findUserProfileByUsername(username);
   if (!profile?.username) {
@@ -69,8 +64,7 @@ export const getPublicProfile = async (rawUsername: string): Promise<PublicProfi
     createdAt: profile.createdAt.toISOString(),
     counts: {
       posts: profile._count.posts,
-      likes: profile._count.likes,
       bookmarks: profile._count.bookmarks,
     },
   };
-};
+});

@@ -3,7 +3,6 @@ import {
   getAuthorPostListResponse,
   getAuthorReceivedLikeCount,
   getBookmarkedPostListResponse,
-  getLikedPostListResponse,
 } from '@/features/posts/server/service';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
 import { getCurrentUser, getPublicProfile } from '@/features/users/server/service';
@@ -11,6 +10,7 @@ import { ProfileTabs } from '@/features/users/ui/profile-tabs';
 import { formatJoinedDate } from '@/lib/format-date';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 type ProfilePageProps = {
@@ -22,12 +22,12 @@ const getInitial = (name: string | null, username: string) =>
   (name?.trim().charAt(0) || username.charAt(0)).toUpperCase();
 
 const resolveInitialTab = (rawTab: string | undefined, isOwnProfile: boolean): ProfileTab => {
-  if (rawTab === 'liked') return 'liked';
   if (rawTab === 'bookmarks' && isOwnProfile) return 'bookmarks';
   return 'posts';
 };
 
 export const generateMetadata = async ({ params }: Pick<ProfilePageProps, 'params'>): Promise<Metadata> => {
+  await connection();
   const { username } = await params;
   const profile = await getPublicProfile(username);
 
@@ -69,6 +69,7 @@ const ProfileSkeleton = () => (
 );
 
 async function ProfileContent({ params, searchParams }: ProfilePageProps) {
+  await connection();
   const [{ username }, { tab: rawTab }] = await Promise.all([params, searchParams]);
 
   const [profile, currentUser] = await Promise.all([getPublicProfile(username), getCurrentUser()]);
@@ -82,11 +83,9 @@ async function ProfileContent({ params, searchParams }: ProfilePageProps) {
 
   const [receivedLikeCount, initialPage] = await Promise.all([
     getAuthorReceivedLikeCount(profile.id),
-    initialTab === 'liked'
-      ? getLikedPostListResponse(profile.id)
-      : initialTab === 'bookmarks'
-        ? getBookmarkedPostListResponse(profile.id)
-        : getAuthorPostListResponse(profile.id),
+    initialTab === 'bookmarks'
+      ? getBookmarkedPostListResponse(profile.id)
+      : getAuthorPostListResponse(profile.id),
   ]);
 
   const displayName = profile.name || profile.username;

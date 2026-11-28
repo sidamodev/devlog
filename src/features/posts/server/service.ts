@@ -24,7 +24,6 @@ import { after } from 'next/server';
 import {
   createPostRecord,
   findBookmarkedPostListByUserId,
-  findLikedPostListByUserId,
   findPostById,
   findPostList,
   findPostListByAuthorId,
@@ -142,43 +141,19 @@ export const getAuthorPostListResponse = async (
   authorId: string,
   rawCursor?: string,
 ): Promise<PostListResponse> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag('posts', `user-posts-${authorId}`);
-
   const posts = await findPostListByAuthorId(authorId, decodeCursor(rawCursor), PAGE_SIZE);
   return buildPaginatedPostResponse(posts.map((post) => ({ cursorId: post.id, post })));
-};
-
-export const getLikedPostListResponse = async (
-  userId: string,
-  rawCursor?: string,
-): Promise<PostListResponse> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag('posts', `user-likes-${userId}`);
-
-  const likes = await findLikedPostListByUserId(userId, decodeCursor(rawCursor), PAGE_SIZE);
-  return buildPaginatedPostResponse(likes);
 };
 
 export const getBookmarkedPostListResponse = async (
   userId: string,
   rawCursor?: string,
 ): Promise<PostListResponse> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag('posts', `user-bookmarks-${userId}`);
-
   const bookmarks = await findBookmarkedPostListByUserId(userId, decodeCursor(rawCursor), PAGE_SIZE);
   return buildPaginatedPostResponse(bookmarks);
 };
 
 export const getAuthorReceivedLikeCount = async (authorId: string): Promise<number> => {
-  'use cache';
-  cacheLife('minutes');
-  cacheTag('posts', `user-posts-${authorId}`);
-
   const aggregate = await sumPostLikesByAuthorId(authorId);
   return aggregate._sum.likeCount ?? 0;
 };

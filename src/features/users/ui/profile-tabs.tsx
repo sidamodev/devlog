@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
 import { useProfilePostList } from '@/features/posts/client/use-profile-post-list';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
 import type { PostListResponse } from '@/features/posts/shared/post.types';
@@ -18,7 +19,6 @@ type ProfileTabsProps = {
   initialPage: PostListResponse;
   counts: {
     posts: number;
-    likes: number;
     bookmarks: number;
   };
 };
@@ -98,6 +98,24 @@ const ProfileTabPanel = ({
 
 export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, counts }: ProfileTabsProps) {
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
+  const { data: reactions } = useViewerReactions();
+
+  if (!isOwnProfile) {
+    return (
+      <div className="border-t border-border/60 pt-2">
+        <ProfileTabPanel
+          username={username}
+          tab="posts"
+          isActive
+          initialPage={initialPage}
+          hideAuthor
+          emptyTitle="아직 공개된 글이 없습니다."
+        />
+      </div>
+    );
+  }
+
+  const liveBookmarksCount = reactions?.authenticated ? reactions.bookmarkedPostIds.length : counts.bookmarks;
 
   const handleTabChange = (next: string) => {
     const nextTab = next as ProfileTab;
@@ -113,16 +131,10 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           <span>게시글</span>
           <span className="text-xs font-normal tabular-nums text-muted-foreground">{counts.posts}</span>
         </TabsTrigger>
-        <TabsTrigger value="liked" className="sm:flex-none sm:px-4">
-          <span>좋아요한 글</span>
-          <span className="text-xs font-normal tabular-nums text-muted-foreground">{counts.likes}</span>
+        <TabsTrigger value="bookmarks" className="sm:flex-none sm:px-4">
+          <span>북마크</span>
+          <span className="text-xs font-normal tabular-nums text-muted-foreground">{liveBookmarksCount}</span>
         </TabsTrigger>
-        {isOwnProfile ? (
-          <TabsTrigger value="bookmarks" className="sm:flex-none sm:px-4">
-            <span>북마크</span>
-            <span className="text-xs font-normal tabular-nums text-muted-foreground">{counts.bookmarks}</span>
-          </TabsTrigger>
-        ) : null}
       </TabsList>
 
       <TabsContent value="posts">
@@ -132,41 +144,27 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           isActive={activeTab === 'posts'}
           initialPage={initialTab === 'posts' ? initialPage : undefined}
           hideAuthor
-          emptyTitle={isOwnProfile ? '아직 작성한 글이 없습니다.' : '아직 공개된 글이 없습니다.'}
+          emptyTitle="아직 작성한 글이 없습니다."
           emptyAction={
-            isOwnProfile ? (
-              <Button asChild>
-                <Link href="/write">
-                  <LuPenLine aria-hidden="true" />
-                  글쓰기
-                </Link>
-              </Button>
-            ) : undefined
+            <Button asChild>
+              <Link href="/write">
+                <LuPenLine aria-hidden="true" />
+                글쓰기
+              </Link>
+            </Button>
           }
         />
       </TabsContent>
 
-      <TabsContent value="liked">
+      <TabsContent value="bookmarks">
         <ProfileTabPanel
           username={username}
-          tab="liked"
-          isActive={activeTab === 'liked'}
-          initialPage={initialTab === 'liked' ? initialPage : undefined}
-          emptyTitle="아직 좋아요한 글이 없습니다."
+          tab="bookmarks"
+          isActive={activeTab === 'bookmarks'}
+          initialPage={initialTab === 'bookmarks' ? initialPage : undefined}
+          emptyTitle="아직 북마크한 글이 없습니다."
         />
       </TabsContent>
-
-      {isOwnProfile ? (
-        <TabsContent value="bookmarks">
-          <ProfileTabPanel
-            username={username}
-            tab="bookmarks"
-            isActive={activeTab === 'bookmarks'}
-            initialPage={initialTab === 'bookmarks' ? initialPage : undefined}
-            emptyTitle="아직 북마크한 글이 없습니다."
-          />
-        </TabsContent>
-      ) : null}
     </Tabs>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 import { LoginModal } from '@/components/auth/login-modal';
 import NavButton from '@/components/navigation/nav-button';
-import { useSelectedLayoutSegment } from 'next/navigation';
+import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { LuChartLine, LuHouse, LuSearch, LuSquarePen, LuUser } from 'react-icons/lu';
 
 type AppNavProps = {
@@ -26,9 +26,21 @@ export const AppNavFallback = () => (
   </nav>
 );
 
+const normalizePath = (value: string): string => {
+  let decoded = value;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    decoded = value;
+  }
+  return decoded.replace(/\/+$/, '').toLowerCase();
+};
+
 const AppNav = ({ profileHref }: AppNavProps) => {
   const segment = useSelectedLayoutSegment();
+  const pathname = usePathname();
   const isAuthenticated = Boolean(profileHref);
+  const isOwnProfileActive = Boolean(profileHref && pathname && normalizePath(pathname) === normalizePath(profileHref));
 
   return (
     <nav className={NAV_CLASS_NAME} aria-label="주 메뉴">
@@ -44,7 +56,7 @@ const AppNav = ({ profileHref }: AppNavProps) => {
         )}
         <NavButton to="/stats" active={segment === 'stats'} Icon={LuChartLine} label="통계" />
         {profileHref ? (
-          <NavButton to={profileHref} active={segment === 'profile'} Icon={LuUser} label="프로필" />
+          <NavButton to={profileHref} active={isOwnProfileActive} Icon={LuUser} label="프로필" />
         ) : (
           <LoginModal trigger={<NavButton active={false} Icon={LuUser} label="프로필" />} />
         )}
