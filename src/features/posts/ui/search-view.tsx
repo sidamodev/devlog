@@ -85,37 +85,39 @@ export function SearchView({ initialQuery, initialPage }: SearchViewProps) {
 
   return (
     <section aria-label="게시글 검색" className="w-full sm:max-w-3xl">
-      <form onSubmit={handleSubmit} role="search" className="mb-6">
-        <label htmlFor="post-search-input" className="sr-only">
-          게시글 검색
-        </label>
-        <div className="relative flex items-center rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-xs transition-colors focus-within:border-foreground/40">
-          <LuSearch className="mr-3 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            id="post-search-input"
-            type="search"
-            value={inputValue}
-            maxLength={MAX_QUERY_LENGTH}
-            onChange={(event) => setInputValue(event.target.value)}
-            placeholder="제목, 본문 내용이나 주제를 검색해보세요..."
-            autoComplete="off"
-            className="w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
-          />
-          {inputValue ? (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label="검색어 지우기"
-              className="ml-2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <X className="size-4" aria-hidden="true" />
-            </button>
-          ) : (
-            <Kbd className="ml-2 hidden sm:inline-flex">/</Kbd>
-          )}
-        </div>
-      </form>
+      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-4 px-4 pt-4 pb-3 backdrop-blur-xl">
+        <form onSubmit={handleSubmit} role="search">
+          <label htmlFor="post-search-input" className="sr-only">
+            게시글 검색
+          </label>
+          <div className="relative flex items-center rounded-2xl border border-border/70 bg-card px-4 py-3 shadow-xs transition-colors focus-within:border-foreground/40">
+            <LuSearch className="mr-3 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              id="post-search-input"
+              type="search"
+              value={inputValue}
+              maxLength={MAX_QUERY_LENGTH}
+              onChange={(event) => setInputValue(event.target.value)}
+              placeholder="제목, 본문 내용이나 주제를 검색해보세요..."
+              autoComplete="off"
+              className="w-full bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+            />
+            {inputValue ? (
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label="검색어 지우기"
+                className="ml-2 rounded-full p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            ) : (
+              <Kbd className="ml-2 hidden sm:inline-flex">/</Kbd>
+            )}
+          </div>
+        </form>
+      </div>
 
       {!activeQuery ? (
         <div className="flex min-h-56 flex-col items-center justify-center rounded-3xl border bg-card p-8 text-center sm:border-0 sm:bg-transparent">
