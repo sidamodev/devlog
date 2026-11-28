@@ -38,12 +38,12 @@ async function SearchContent({ searchParams }: SearchPageProps) {
   const [popularPosts, popularTags, initialPage] = await Promise.all([
     getPopularPosts(5),
     getPopularTags(8),
-    initialQuery ? searchPosts(initialQuery, 1) : Promise.resolve(undefined),
+    initialQuery ? searchPosts(initialQuery, 1, 'keyword') : Promise.resolve(undefined),
   ]);
 
   return (
     <SearchView
-      initialQuery={initialQuery}
+      key={initialQuery}
       initialPage={initialPage}
       popularPosts={popularPosts}
       suggestedTopics={popularTags}

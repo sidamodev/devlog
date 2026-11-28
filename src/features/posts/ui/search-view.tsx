@@ -10,6 +10,7 @@ import useIntersectionObserver from '@/hooks/useIntersectionObserver';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AiOutlineLike } from 'react-icons/ai';
 import { LuClock, LuFlame, LuLoader, LuSearch, LuSparkles } from 'react-icons/lu';
@@ -19,7 +20,6 @@ const MAX_QUERY_LENGTH = 100;
 const FALLBACK_TOPICS = ['Next.js', 'React Query', 'Tailwind', '상태 관리', '성능 최적화', 'shadcn/ui'] as const;
 
 type SearchViewProps = {
-  initialQuery: string;
   initialPage?: PostSearchResponse;
   popularPosts: PostSummary[];
   suggestedTopics: string[];
@@ -31,17 +31,28 @@ const syncSearchUrl = (query: string) => {
   window.history.replaceState(null, '', target);
 };
 
-export function SearchView({ initialQuery, initialPage, popularPosts, suggestedTopics }: SearchViewProps) {
+export function SearchView({ initialPage, popularPosts, suggestedTopics }: SearchViewProps) {
   const topics = suggestedTopics.length > 0 ? suggestedTopics : FALLBACK_TOPICS;
+  const searchParams = useSearchParams();
+  const urlQuery = (searchParams.get('q') ?? '').trim();
+
   const inputRef = useRef<HTMLInputElement>(null);
-  const [inputValue, setInputValue] = useState(initialQuery);
-  const [activeQuery, setActiveQuery] = useState(initialQuery.trim());
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  const [inputValue, setInputValue] = useState(urlQuery);
+  const [activeQuery, setActiveQuery] = useState(urlQuery);
   const { recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } = useRecentSearches();
+
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setInputValue(urlQuery);
+    setActiveQuery(urlQuery);
+  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = inputValue.trim();
       if (next === activeQuery) return;
+      setPrevUrlQuery(next);
       setActiveQuery(next);
       syncSearchUrl(next);
     }, DEBOUNCE_MS);
@@ -65,7 +76,7 @@ export function SearchView({ initialQuery, initialPage, popularPosts, suggestedT
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const { data, isLoading, isFetching, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useSearchPosts({
+  const { posts, isLoading, isSearching, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useSearchPosts({
     query: activeQuery,
     initialPage,
   });
@@ -78,6 +89,7 @@ export function SearchView({ initialQuery, initialPage, popularPosts, suggestedT
 
   const applyImmediateSearch = (rawTerm: string) => {
     const next = rawTerm.trim();
+    setPrevUrlQuery(next);
     setInputValue(next);
     setActiveQuery(next);
     syncSearchUrl(next);
@@ -92,6 +104,7 @@ export function SearchView({ initialQuery, initialPage, popularPosts, suggestedT
   };
 
   const handleClear = () => {
+    setPrevUrlQuery('');
     setInputValue('');
     setActiveQuery('');
     syncSearchUrl('');
@@ -102,6 +115,7 @@ export function SearchView({ initialQuery, initialPage, popularPosts, suggestedT
     if (event.key === 'Escape') {
       if (inputValue) {
         event.preventDefault();
+        setPrevUrlQuery('');
         setInputValue('');
         setActiveQuery('');
         syncSearchUrl('');
@@ -111,9 +125,7 @@ export function SearchView({ initialQuery, initialPage, popularPosts, suggestedT
     }
   };
 
-  const posts = data?.pages.flatMap((page) => page.data) ?? [];
   const showResultCount = Boolean(activeQuery && !isLoading && !isError && posts.length > 0);
-  const isSearching = Boolean(activeQuery) && isFetching && !isFetchingNextPage;
 
   return (
     <section aria-label="게시글 검색" className="w-full sm:max-w-3xl">

@@ -4,12 +4,18 @@ import { findPostsByIds } from '@/features/posts/server/repository';
 import { searchPostIdsByKeyword, searchPostIdsHybridRrf } from '@/features/posts/server/search.repository';
 import { toPostSummary } from '@/features/posts/server/service';
 import type { PostSearchResponse, SearchMode } from '@/features/posts/shared/post.types';
-import { generateEmbedding, getEmbeddingProvider, toPgVectorLiteral } from '@/lib/embedding';
+import {
+  generateEmbedding,
+  getEmbeddingProvider,
+  toPgVectorLiteral,
+  type EmbeddingProvider,
+} from '@/lib/embedding';
 import { cacheLife, cacheTag } from 'next/cache';
 
 const SEARCH_PAGE_SIZE = 10;
 const MAX_QUERY_LENGTH = 100;
 const MAX_TOKENS = 6;
+const MIN_SEMANTIC_QUERY_LENGTH = 2;
 
 const VECTOR_MAX_DISTANCE_BY_PROVIDER = {
   gemini: 0.36,
@@ -28,7 +34,26 @@ const tokenizeQuery = (query: string): string[] => {
   return Array.from(unique).slice(0, MAX_TOKENS);
 };
 
-export const searchPosts = async (rawQuery: string, rawPage = 1): Promise<PostSearchResponse> => {
+/**
+ * 검색어 문자열에 대한 임베딩 벡터를 `posts` 캐시 태그와 분리해 영구 캐싱합니다.
+ * 일시적 API 실패(`null`)가 캐싱되지 않도록 실패 시 예외를 던져 호출 측에서 폴백합니다.
+ */
+const getCachedQueryVectorLiteral = async (provider: EmbeddingProvider, query: string): Promise<string> => {
+  'use cache';
+  cacheLife('max');
+
+  const vector = await generateEmbedding(query, 'query');
+  if (!vector) {
+    throw new Error(`EMBEDDING_UNAVAILABLE:${provider}`);
+  }
+  return toPgVectorLiteral(vector);
+};
+
+export const searchPosts = async (
+  rawQuery: string,
+  rawPage = 1,
+  requestedMode: SearchMode = 'hybrid',
+): Promise<PostSearchResponse> => {
   'use cache';
   cacheLife('minutes');
   cacheTag('posts');
@@ -64,16 +89,18 @@ export const searchPosts = async (rawQuery: string, rawPage = 1): Promise<PostSe
   }
 
   let mode: SearchMode = 'keyword';
-  let matchedIds: number[] = [];
+  let matchedIds: number[];
 
-  const provider = getEmbeddingProvider();
-  const queryVector = provider ? await generateEmbedding(query, 'query') : null;
-  if (provider && queryVector) {
+  const provider = requestedMode === 'hybrid' ? getEmbeddingProvider() : null;
+  const shouldRunHybrid = provider !== null && query.length >= MIN_SEMANTIC_QUERY_LENGTH;
+
+  if (shouldRunHybrid) {
     try {
+      const vectorLiteral = await getCachedQueryVectorLiteral(provider, query.toLowerCase());
       matchedIds = await searchPostIdsHybridRrf(
         tokens,
         query,
-        toPgVectorLiteral(queryVector),
+        vectorLiteral,
         VECTOR_MAX_DISTANCE_BY_PROVIDER[provider],
         page,
         SEARCH_PAGE_SIZE,
