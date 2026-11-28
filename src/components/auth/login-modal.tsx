@@ -11,21 +11,27 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { signIn } from '@/lib/auth-client';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FaGithub, FaGoogle } from 'react-icons/fa';
 
-export function LoginModal() {
+type LoginModalProps = {
+  trigger?: ReactNode;
+};
+
+export function LoginModal({ trigger }: LoginModalProps) {
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          className="h-8 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
-        >
-          로그인
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="ghost"
+            className="h-8 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
+          >
+            로그인
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="gap-0 p-0 sm:max-w-105 sm:rounded-2xl border-border/40 shadow-2xl overflow-hidden duration-300">
         <div className="flex flex-col items-center justify-center px-8 pb-6 pt-10 text-center">
