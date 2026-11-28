@@ -13,7 +13,7 @@ const PostListItem = ({ post }: { post: PostSummary }) => {
       <header className="flex items-center gap-2 text-sm mb-2">
         <Link href={`/@${post.author.username}`} className="flex items-center gap-1 hover:underline">
           <Avatar className="size-5 sm:size-6">
-            <AvatarImage src={post.author.image} />
+            <AvatarImage src={post.author.image ?? undefined} />
             <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
           </Avatar>
           <span className="font-medium tracking-tight text-foreground">{post.author.name}</span>

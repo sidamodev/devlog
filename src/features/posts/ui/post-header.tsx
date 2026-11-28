@@ -46,7 +46,7 @@ const PostHeader = ({
       {/* Author Info */}
       <div className="flex items-center gap-2 pt-6 border-t border-border">
         <Avatar className="h-10 w-10">
-          <AvatarImage src={author.image} alt={author.name} />
+          <AvatarImage src={author.image ?? undefined} alt={author.name} />
           <AvatarFallback className="font-sans text-sm">{author.name.charAt(0)}</AvatarFallback>
         </Avatar>
 

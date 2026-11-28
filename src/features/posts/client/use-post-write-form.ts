@@ -4,13 +4,10 @@ import type { Block } from '@blocknote/core';
 import { createPostAction } from '@/features/posts/server/actions';
 import {
   CREATE_POST_MESSAGES,
-  DESCRIPTION_MAX_LENGTH,
   TAG_MAX_COUNT,
-  TAG_MAX_LENGTH,
-  TITLE_MAX_LENGTH,
   type CreatePostFieldErrors,
 } from '@/features/posts/shared/create-post.rules';
-import { collectTextFromBlocks } from '@/features/posts/shared/post-content.utils';
+import { validateCreatePostInput } from '@/features/posts/shared/create-post.schema';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -91,35 +88,6 @@ const getTagsWithPendingInput = (values: FormValues): string[] => {
   const pending = values.tagInput.trim();
   if (!pending) return values.tags;
   return appendUniqueTags(values.tags, [pending]);
-};
-
-const validateClientValues = (values: FormValues): CreatePostFieldErrors => {
-  const nextErrors: CreatePostFieldErrors = {};
-  const title = values.title.trim();
-  const plainText = collectTextFromBlocks(values.body);
-  const tags = getTagsWithPendingInput(values);
-
-  if (!title) {
-    nextErrors.title = [CREATE_POST_MESSAGES.titleRequired];
-  } else if (title.length > TITLE_MAX_LENGTH) {
-    nextErrors.title = [CREATE_POST_MESSAGES.titleTooLong];
-  }
-
-  if (!plainText) {
-    nextErrors.body = [CREATE_POST_MESSAGES.bodyRequired];
-  }
-
-  if (values.description.trim().length > DESCRIPTION_MAX_LENGTH) {
-    nextErrors.description = [CREATE_POST_MESSAGES.descriptionTooLong];
-  }
-
-  if (tags.length > TAG_MAX_COUNT) {
-    nextErrors.tags = [CREATE_POST_MESSAGES.tagsTooMany];
-  } else if (tags.some((tag) => tag.length > TAG_MAX_LENGTH)) {
-    nextErrors.tags = [CREATE_POST_MESSAGES.tagsTooLong];
-  }
-
-  return nextErrors;
 };
 
 const toErrorToastMessage = (fieldErrors: CreatePostFieldErrors): string => {
@@ -294,21 +262,28 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
     event.preventDefault();
     if (state.isSubmitting) return;
 
-    const nextErrors = validateClientValues(state.values);
-    dispatch({ type: 'SET_ERRORS', errors: nextErrors });
+    const validated = validateCreatePostInput({
+      title: state.values.title,
+      body: state.values.body,
+      description: state.values.description,
+      tags: getTagsWithPendingInput(state.values),
+    });
 
-    if (Object.keys(nextErrors).length > 0) {
-      toast.error(toErrorToastMessage(nextErrors));
+    if (!validated.success) {
+      dispatch({ type: 'SET_ERRORS', errors: validated.fieldErrors });
+      toast.error(toErrorToastMessage(validated.fieldErrors));
       return;
     }
+
+    dispatch({ type: 'SET_ERRORS', errors: {} });
 
     try {
       dispatch({ type: 'SUBMIT_STARTED' });
       const result = await createPostAction({
-        title: state.values.title.trim(),
-        body: state.values.body,
-        description: state.values.description.trim() || undefined,
-        tags: getTagsWithPendingInput(state.values),
+        title: validated.data.title,
+        body: validated.data.body,
+        description: validated.data.description,
+        tags: validated.data.tags,
       });
 
       if (!result.ok) {

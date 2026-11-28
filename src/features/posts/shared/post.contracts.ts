@@ -1,29 +1,5 @@
-import type { PaginatedResponse } from '@/types/pagination';
 import type { CreatePostFieldErrors } from '@/features/posts/shared/create-post.rules';
-
-export type AuthorDto = {
-  id: string;
-  username: string;
-  name: string;
-  image: string | null;
-};
-
-export type PostSummaryDto = {
-  id: number;
-  title: string;
-  slug: string;
-  authorId: string;
-  author: AuthorDto;
-  createdAt: string;
-  updatedAt: string;
-  thumbnail: string | null;
-  description: string;
-  likeCount: number;
-  commentCount: number;
-  bookmarkCount: number;
-};
-
-export type PostListApiResponse = PaginatedResponse<PostSummaryDto>;
+import type { Author } from '@/features/posts/shared/post.types';
 
 export type CreatePostInput = {
   title: string;
@@ -42,12 +18,7 @@ export type CreatePostSuccess = {
     slug: string;
     title: string;
     createdAt: string;
-    author: {
-      id: string;
-      username: string;
-      name: string;
-      image: string | null;
-    };
+    author: Author;
   };
 };
 

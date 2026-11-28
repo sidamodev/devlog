@@ -1,5 +1,3 @@
-import 'server-only';
-
 import type { Block } from '@blocknote/core';
 import {
   BODY_MAX_BLOCKS,
@@ -17,6 +15,7 @@ import { sanitizeLinkUrl, sanitizeMediaUrl } from '@/lib/safe-url';
 import { z } from 'zod';
 
 const MEDIA_BLOCK_TYPES = new Set(['image', 'audio', 'video', 'file']);
+const textEncoder = new TextEncoder();
 
 const titleSchema = z
   .string()
@@ -56,7 +55,7 @@ const validateInlineContentUrls = (content: unknown, depth: number): BodySafetyE
 
 const validateBlocksSafety = (blocks: unknown[]): BodySafetyError => {
   try {
-    if (Buffer.byteLength(JSON.stringify(blocks), 'utf8') > BODY_MAX_BYTES) {
+    if (textEncoder.encode(JSON.stringify(blocks)).byteLength > BODY_MAX_BYTES) {
       return 'TOO_LARGE';
     }
   } catch {

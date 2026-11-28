@@ -5,7 +5,7 @@ export type Author = {
   id: string;
   username: string;
   name: string;
-  image?: string;
+  image: string | null;
 };
 
 export type PostSummary = {
