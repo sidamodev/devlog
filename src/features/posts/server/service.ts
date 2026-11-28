@@ -1,6 +1,7 @@
 import 'server-only';
 
 import type { Block } from '@blocknote/core';
+import { cache } from 'react';
 import { validateCreatePostInput } from '@/features/posts/server/create-post.schema';
 import { CREATE_POST_MESSAGES, DESCRIPTION_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
 import {
@@ -112,12 +113,14 @@ export const getPostListResponse = async (rawCursor?: string): Promise<PostListA
 
 /**
  * slug의 마지막 토큰(hashids)으로 게시글 상세를 조회합니다.
+ * `username`이 주어지면 작성자 아이디 일치 여부도 함께 검증하며,
  * 조회 성공 시 화면 모델(PostDetail)로 정규화해서 반환합니다.
  *
  * @param slug - 게시글 slug (`{slugText}-{hashid}` 형식)
+ * @param username - URL 경로에서 전달된 작성자 아이디 (선택)
  * @returns 조회 성공 시 상세 데이터, 실패 시 `null`
  */
-export const getPostDetail = async (slug: string): Promise<PostDetail | null> => {
+export const getPostDetail = cache(async (slug: string, username?: string): Promise<PostDetail | null> => {
   if (!slug || typeof slug !== 'string') return null;
 
   const hashPart = slug.split('-').pop();
@@ -129,9 +132,13 @@ export const getPostDetail = async (slug: string): Promise<PostDetail | null> =>
   const post = await findPostById(postId);
   if (!post) return null;
 
+  if (username !== undefined && post.author.username !== username) {
+    return null;
+  }
+
   return {
     ...post,
-    author: { 
+    author: {
       id: post.author.id,
       username: post.author.username ?? '',
       name: post.author.name ?? '',
@@ -141,7 +148,7 @@ export const getPostDetail = async (slug: string): Promise<PostDetail | null> =>
     updatedAt: post.updatedAt.toISOString(),
     body: post.body as Block[],
   };
-};
+});
 
 /**
  * 게시글 생성 요청을 검증하고 저장한 뒤 API 계약 형태의 결과를 반환합니다.

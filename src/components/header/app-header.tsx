@@ -13,7 +13,18 @@ const AppHeader = async () => {
       <LogoButton className="sm:ml-2" />
       <div className="flex items-center gap-2 sm:gap-4 pr-2">
         <ThemeSwitcher />
-        {currentUser ? <UserDropdown profileHref={profileHref} /> : <LoginModal />}
+        {currentUser ? (
+          <UserDropdown
+            profileHref={profileHref}
+            user={{
+              name: currentUser.name,
+              email: currentUser.email,
+              image: currentUser.image,
+            }}
+          />
+        ) : (
+          <LoginModal />
+        )}
       </div>
     </header>
   );

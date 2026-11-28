@@ -2,9 +2,10 @@ import 'server-only';
 
 import { auth } from '@/auth';
 import { headers } from 'next/headers';
+import { cache } from 'react';
 import { findUserById } from './repository';
 
-export const getCurrentUser = async () => {
+export const getCurrentUser = cache(async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -15,4 +16,4 @@ export const getCurrentUser = async () => {
   }
 
   return findUserById(userId);
-};
+});

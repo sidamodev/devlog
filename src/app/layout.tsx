@@ -1,6 +1,7 @@
 import Providers from '@/app/providers';
 import AppHeader from '@/components/header/app-header';
 import AppNav from '@/components/navigation/app-nav';
+import { getCurrentUser } from '@/features/users/server/service';
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Fira_Code } from 'next/font/google';
@@ -29,15 +30,22 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const currentUser = await getCurrentUser();
+  const profileHref = currentUser
+    ? currentUser.username
+      ? `/@${currentUser.username}`
+      : '/onboarding/username'
+    : undefined;
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ko" suppressHydrationWarning>
       <body
         className={`${pretendard.variable} ${firaCode.variable} font-sans antialiased bg-accent/60 dark:bg-background`}
       >
         <Providers>
           <div className="min-h-screen">
             <AppHeader />
-            <AppNav />
+            <AppNav profileHref={profileHref} />
             <div className="min-w-0 mt-16 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
               <main className="flex justify-center p-4 sm:ml-20">{children}</main>
             </div>

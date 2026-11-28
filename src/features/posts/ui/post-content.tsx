@@ -5,12 +5,12 @@ type PostDetailContentProps = {
   className?: string;
 };
 
-const PostContent = async ({ children, className }: PostDetailContentProps) => (
+const PostContent = ({ children, className }: PostDetailContentProps) => (
   <div
     className={cn(
       'prose dark:prose-invert max-w-none wrap-break-word',
       '[&>*:first-child>*:first-child]:mt-0!',
-      'prose-headings:prose-headings:font-bold prose-headings:tracking-tight',
+      'prose-headings:font-bold prose-headings:tracking-tight',
       'prose-p:leading-relaxed prose-p:mb-8 prose-p:text-foreground/90',
       'prose-blockquote:border-l-4 prose-blockquote:border-primary/50 prose-blockquote:pl-6 prose-blockquote:my-8 prose-blockquote:italic prose-blockquote:bg-muted/30 prose-blockquote:py-2 prose-blockquote:pr-4 prose-blockquote:rounded-r-lg',
       'prose-ul:list-disc prose-ul:pl-6 prose-ul:my-5 prose-li:my-1 prose-li:leading-relaxed prose-li:marker:text-foreground/60',

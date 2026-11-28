@@ -2,6 +2,7 @@
 
 import { claimUsername } from '@/features/users/server/repository';
 import { USERNAME_MESSAGES, validateUsername } from '@/features/users/shared/username.utils';
+import { revalidatePath } from 'next/cache';
 import { getCurrentUser } from './service';
 
 export type CompleteUsernameSetupResult =
@@ -59,6 +60,8 @@ export const completeUsernameSetupAction = async (input: {
         normalizedUsername: claimedUser.username ?? validated.normalized,
       };
     }
+
+    revalidatePath('/', 'layout');
 
     return {
       ok: true,

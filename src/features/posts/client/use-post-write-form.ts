@@ -11,6 +11,8 @@ import {
   type CreatePostFieldErrors,
 } from '@/features/posts/shared/create-post.rules';
 import { collectTextFromBlocks } from '@/features/posts/shared/post-content.utils';
+import { postKeys } from '@/features/posts/shared/post-query-keys';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useMemo, useReducer, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
@@ -210,6 +212,7 @@ const reducer = (state: FormState, action: Action): FormState => {
 
 export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reducer, options, createInitialState);
 
   const titleLength = useMemo(() => state.values.title.trim().length, [state.values.title]);
@@ -329,6 +332,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
       }
 
       dispatch({ type: 'SUBMIT_SUCCEEDED' });
+      await queryClient.invalidateQueries({ queryKey: postKeys.lists() });
       toast.success(postSuccessMessage);
       router.push(`/@${result.post.author.username}/${result.post.slug}`);
     } catch {

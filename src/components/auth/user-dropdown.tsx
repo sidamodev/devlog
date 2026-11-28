@@ -9,18 +9,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { signOut, useSession } from '@/lib/auth-client';
+import { signOut } from '@/lib/auth-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LuLogOut, LuUser } from 'react-icons/lu';
 
-export function UserDropdown({ profileHref }: { profileHref: string }) {
-  const { data: session } = useSession();
+type UserDropdownProps = {
+  profileHref: string;
+  user: {
+    name: string | null;
+    email: string | null;
+    image: string | null;
+  };
+};
+
+export function UserDropdown({ profileHref, user }: UserDropdownProps) {
   const router = useRouter();
 
-  if (!session?.user) return null;
-
-  const { name, email, image } = session.user;
+  const { name, email, image } = user;
   const initials = name?.substring(0, 2).toUpperCase() ?? email?.substring(0, 2).toUpperCase() ?? 'U';
 
   const handleSignOut = async () => {

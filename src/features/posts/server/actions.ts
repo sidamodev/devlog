@@ -8,6 +8,7 @@ import type {
 import { getCurrentUser } from '@/features/users/server/service';
 import { CREATE_POST_MESSAGES } from '@/features/posts/shared/create-post.rules';
 import { createPost } from '@/features/posts/server/service';
+import { revalidatePath } from 'next/cache';
 
 export type CreatePostActionResult = CreatePostSuccess | CreatePostFailure;
 
@@ -58,5 +59,6 @@ export const createPostAction = async (input: {
     return toActionFailure(result);
   }
 
+  revalidatePath('/');
   return result;
 };

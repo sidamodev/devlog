@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { completeUsernameSetupAction } from '@/features/users/server/actions';
 import { normalizeUsername, USERNAME_MAX_LENGTH } from '@/features/users/shared/username.utils';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -16,6 +17,7 @@ export const UsernameOnboardingForm = ({
   initialUsername,
   displayName,
 }: UsernameOnboardingFormProps) => {
+  const router = useRouter();
   const [username, setUsername] = useState(initialUsername);
   const [isPending, setIsPending] = useState(false);
 
@@ -36,7 +38,8 @@ export const UsernameOnboardingForm = ({
       return;
     }
 
-    window.location.assign(`/@${result.username}`);
+    router.replace(`/@${result.username}`);
+    router.refresh();
   };
 
   const previewUsername = normalizeUsername(username);

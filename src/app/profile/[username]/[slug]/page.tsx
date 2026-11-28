@@ -3,13 +3,48 @@ import { getPostDetail } from '@/features/posts/server/service';
 import PostContent from '@/features/posts/ui/post-content';
 import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-export const revalidate = false;
+type PostDetailPageProps = {
+  params: Promise<{ username: string; slug: string }>;
+};
 
-const PostDetailPage = async ({ params }: { params: Promise<{ username: string; slug: string }> }) => {
-  const { slug } = await params;
-  const post = await getPostDetail(slug);
+const safeDecode = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+export const generateMetadata = async ({ params }: PostDetailPageProps): Promise<Metadata> => {
+  const { username, slug } = await params;
+  const post = await getPostDetail(safeDecode(slug), safeDecode(username));
+
+  if (!post) {
+    return {
+      title: '게시글을 찾을 수 없습니다 | devlog',
+    };
+  }
+
+  return {
+    title: `${post.title} | devlog`,
+    description: post.description,
+    openGraph: {
+      title: post.title,
+      description: post.description,
+      type: 'article',
+      publishedTime: post.createdAt,
+      modifiedTime: post.updatedAt,
+      ...(post.thumbnail ? { images: [post.thumbnail] } : {}),
+    },
+  };
+};
+
+const PostDetailPage = async ({ params }: PostDetailPageProps) => {
+  const { username, slug } = await params;
+  const post = await getPostDetail(safeDecode(slug), safeDecode(username));
   if (!post) {
     notFound();
   }
