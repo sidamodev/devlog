@@ -1,7 +1,7 @@
+import { RelativeTime } from '@/components/relative-time';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import type { PostSummary } from '@/features/posts/shared/post.types';
-import { formatDate } from '@/lib/format-date';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AiOutlineLike } from 'react-icons/ai';
@@ -19,7 +19,7 @@ const PostListItem = ({ post }: { post: PostSummary }) => {
           <span className="font-medium tracking-tight text-foreground">{post.author.name}</span>
         </Link>
         <span className="text-muted-foreground">·</span>
-        <time className="text-xs text-muted-foreground">{formatDate(post.createdAt)}</time>
+        <RelativeTime date={post.createdAt} className="text-xs text-muted-foreground" />
       </header>
 
       <Link href={`/@${post.author.username}/${post.slug}`} className="group" aria-label={`${post.title} 글 보기`}>

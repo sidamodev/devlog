@@ -1,4 +1,5 @@
 import { transformerRemoveLineBreak } from '@shikijs/transformers';
+import { cacheLife } from 'next/cache';
 import { bundledLanguages, codeToHtml, type BundledLanguage, type ShikiTransformer } from 'shiki';
 import { CopyButton } from './copy-button';
 
@@ -26,9 +27,10 @@ const resolveShikiLang = (language?: string): BundledLanguage | 'text' => {
   return 'text';
 };
 
-export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProps) {
-  const trimmedCode = code.trimEnd();
-  const resolvedLang = resolveShikiLang(language);
+async function highlightCode(trimmedCode: string, resolvedLang: BundledLanguage | 'text'): Promise<string> {
+  'use cache';
+  cacheLife('max');
+
   const options = {
     themes: {
       light: 'github-light',
@@ -38,12 +40,15 @@ export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProp
     transformers: [transformerRemoveLineBreak(), lineNumberTransformer],
   };
 
-  let html: string;
   try {
-    html = await codeToHtml(trimmedCode, { ...options, lang: resolvedLang });
+    return await codeToHtml(trimmedCode, { ...options, lang: resolvedLang });
   } catch {
-    html = await codeToHtml(trimmedCode, { ...options, lang: 'text' });
+    return await codeToHtml(trimmedCode, { ...options, lang: 'text' });
   }
+}
+
+export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProps) {
+  const html = await highlightCode(code.trimEnd(), resolveShikiLang(language));
 
   return (
     <div className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]">

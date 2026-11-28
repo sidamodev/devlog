@@ -1,7 +1,7 @@
+import { RelativeTime } from '@/components/relative-time';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { PostDetail } from '@/features/posts/shared/post.types';
-import { formatDate } from '@/lib/format-date';
 import { LuClock } from 'react-icons/lu';
 
 type PostHeaderProps = Omit<PostDetail, 'body'> & {
@@ -53,7 +53,7 @@ const PostHeader = ({
         <div className="flex flex-col">
           <span className="font-sans font-medium text-foreground text-sm">{author.name}</span>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <time dateTime={createdAt}>{formatDate(createdAt)}</time>
+            <RelativeTime date={createdAt} />
             <span>·</span>
             <span className="flex items-center gap-0.5">
               <LuClock />
