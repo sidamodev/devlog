@@ -70,6 +70,9 @@ async function ensureExtensionsAndIndexes() {
     'CREATE INDEX IF NOT EXISTS "Post_plainText_trgm_idx" ON "Post" USING gin ("plainText" gin_trgm_ops);',
   );
   await prisma.$executeRawUnsafe(
+    'CREATE INDEX IF NOT EXISTS "Tag_name_trgm_idx" ON "Tag" USING gin ("name" gin_trgm_ops);',
+  );
+  await prisma.$executeRawUnsafe(
     'CREATE INDEX IF NOT EXISTS "Post_embedding_hnsw_idx" ON "Post" USING hnsw ("embedding" vector_cosine_ops);',
   );
 }

@@ -18,9 +18,11 @@ export const isEmbeddingEnabled = (): boolean => getEmbeddingProvider() !== null
 export const buildPostEmbeddingText = (input: {
   title: string;
   description?: string | null;
+  tags?: string[];
   plainText: string;
 }): string => {
-  const parts = [input.title.trim(), input.description?.trim(), input.plainText.trim()].filter(
+  const tagsLine = input.tags && input.tags.length > 0 ? input.tags.join(', ') : null;
+  const parts = [input.title.trim(), tagsLine, input.description?.trim(), input.plainText.trim()].filter(
     (part): part is string => Boolean(part && part.length > 0),
   );
   return parts.join('\n\n').slice(0, MAX_EMBEDDING_INPUT_CHARS);

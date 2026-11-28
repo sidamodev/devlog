@@ -41,6 +41,30 @@ export const findPostList = async (cursor: number | undefined, pageSize: number)
   });
 };
 
+export const findPopularPostList = async (limit: number) => {
+  return prisma.post.findMany({
+    take: limit,
+    orderBy: [{ likeCount: 'desc' }, { id: 'desc' }],
+    select: postSummarySelect,
+  });
+};
+
+export const findPopularTags = async (limit: number) => {
+  return prisma.tag.findMany({
+    where: { posts: { some: {} } },
+    take: limit,
+    orderBy: [{ posts: { _count: 'desc' } }, { name: 'asc' }],
+    select: {
+      name: true,
+      _count: {
+        select: {
+          posts: true,
+        },
+      },
+    },
+  });
+};
+
 export const findPostListByAuthorId = async (authorId: string, cursor: number | undefined, pageSize: number) => {
   return prisma.post.findMany({
     where: { authorId },
@@ -96,7 +120,18 @@ export const findPostsByIds = async (ids: number[]): Promise<PostSummaryRecord[]
 export const findPostById = async (id: number) => {
   return prisma.post.findUnique({
     where: { id },
-    include: authorInclude,
+    include: {
+      ...authorInclude,
+      tags: {
+        include: {
+          tag: {
+            select: {
+              name: true,
+            },
+          },
+        },
+      },
+    },
   });
 };
 
@@ -109,6 +144,7 @@ type CreatePostRecordInput = {
   body: Prisma.InputJsonValue;
   plainText: string;
   readingTime: number;
+  tags: string[];
 };
 
 export const createPostRecord = async (input: CreatePostRecordInput) => {
@@ -123,6 +159,20 @@ export const createPostRecord = async (input: CreatePostRecordInput) => {
       plainText: input.plainText,
       readingTime: input.readingTime,
       thumbnail: null,
+      ...(input.tags.length > 0
+        ? {
+            tags: {
+              create: input.tags.map((name) => ({
+                tag: {
+                  connectOrCreate: {
+                    where: { name },
+                    create: { name },
+                  },
+                },
+              })),
+            },
+          }
+        : {}),
     },
     include: authorInclude,
   });

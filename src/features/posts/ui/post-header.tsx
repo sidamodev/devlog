@@ -26,10 +26,11 @@ const PostHeader = ({
           {tags.map((tag) => (
             <Badge
               key={tag}
+              asChild
               variant="secondary"
-              className="text-xs font-sans font-medium tracking-wide uppercase hover:bg-secondary/80 cursor-pointer"
+              className="text-xs font-sans font-medium tracking-wide hover:bg-secondary/80 cursor-pointer"
             >
-              {tag}
+              <Link href={`/search?q=${encodeURIComponent(tag)}`}>{tag}</Link>
             </Badge>
           ))}
         </div>

@@ -41,6 +41,7 @@ export type PostSearchResponse = {
 export type PostDetail = PostSummary & {
   isGeneratedDescription: boolean;
   body: Block[];
+  tags: string[];
   readingTime: number;
   relatedPosts?: PostSummary[];
 };

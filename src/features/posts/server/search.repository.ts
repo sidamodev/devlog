@@ -17,6 +17,13 @@ const buildKeywordConditions = (tokens: string[]): Prisma.Sql => {
       p."title" ILIKE ${pattern} ESCAPE '\\'
       OR p."description" ILIKE ${pattern} ESCAPE '\\'
       OR p."plainText" ILIKE ${pattern} ESCAPE '\\'
+      OR EXISTS (
+        SELECT 1
+        FROM "PostTag" pt
+        JOIN "Tag" t ON t."id" = pt."tagId"
+        WHERE pt."postId" = p."id"
+          AND t."name" ILIKE ${pattern} ESCAPE '\\'
+      )
     )`;
   });
 
@@ -33,6 +40,13 @@ const buildKeywordScore = (tokens: string[], fullQuery: string): Prisma.Sql => {
   for (const token of tokens) {
     const pattern = toContainsPattern(token);
     terms.push(
+      Prisma.sql`CASE WHEN EXISTS (
+        SELECT 1
+        FROM "PostTag" pt
+        JOIN "Tag" t ON t."id" = pt."tagId"
+        WHERE pt."postId" = p."id"
+          AND t."name" ILIKE ${pattern} ESCAPE '\\'
+      ) THEN 6 ELSE 0 END`,
       Prisma.sql`CASE WHEN p."title" ILIKE ${pattern} ESCAPE '\\' THEN 4 ELSE 0 END`,
       Prisma.sql`CASE WHEN p."description" ILIKE ${pattern} ESCAPE '\\' THEN 2 ELSE 0 END`,
       Prisma.sql`CASE WHEN p."plainText" ILIKE ${pattern} ESCAPE '\\' THEN 1 ELSE 0 END`,

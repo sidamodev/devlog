@@ -51,6 +51,14 @@ const loadDetailFixtures = async (): Promise<Readonly<PostDetailFixture[]>> => {
   return details;
 };
 
+const SEED_TAGS_BY_POST_ID: Record<number, string[]> = {
+  1: ['Next.js', 'Server Actions', 'React'],
+  2: ['React Query', 'SWR', '상태 관리'],
+  3: ['Tailwind', 'CSS', 'UI'],
+  4: ['Prisma', '성능 최적화', 'N+1'],
+  5: ['shadcn/ui', 'React', 'UI'],
+};
+
 async function main() {
   console.log('Seeding database...');
   const detailFixtures = await loadDetailFixtures();
@@ -67,6 +75,8 @@ async function main() {
 
   await prisma.$transaction([
     prisma.postRelation.deleteMany(),
+    prisma.postTag.deleteMany(),
+    prisma.tag.deleteMany(),
     prisma.postBookmark.deleteMany(),
     prisma.postLike.deleteMany(),
     prisma.comment.deleteMany(),
@@ -104,6 +114,8 @@ async function main() {
       throw new Error(`Detail fixture not found for post id: ${item.id}`);
     }
 
+    const seedTags = SEED_TAGS_BY_POST_ID[item.id] ?? [];
+
     await prisma.post.create({
       data: {
         authorId: userId,
@@ -119,6 +131,20 @@ async function main() {
         commentCount: item.commentCount,
         bookmarkCount: item.bookmarkCount,
         createdAt: new Date(item.createdAt),
+        ...(seedTags.length > 0
+          ? {
+              tags: {
+                create: seedTags.map((name) => ({
+                  tag: {
+                    connectOrCreate: {
+                      where: { name },
+                      create: { name },
+                    },
+                  },
+                })),
+              },
+            }
+          : {}),
       },
     });
   }

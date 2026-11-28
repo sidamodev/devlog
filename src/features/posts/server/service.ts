@@ -24,6 +24,8 @@ import { after } from 'next/server';
 import {
   createPostRecord,
   findBookmarkedPostListByUserId,
+  findPopularPostList,
+  findPopularTags,
   findPostById,
   findPostList,
   findPostListByAuthorId,
@@ -137,6 +139,24 @@ export const getPostListResponse = async (rawCursor?: string): Promise<PostListR
   return buildPaginatedPostResponse(posts.map((post) => ({ cursorId: post.id, post })));
 };
 
+export const getPopularPosts = async (limit = 5): Promise<PostSummary[]> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts');
+
+  const posts = await findPopularPostList(limit);
+  return posts.map(toPostSummary);
+};
+
+export const getPopularTags = async (limit = 8): Promise<string[]> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts');
+
+  const tags = await findPopularTags(limit);
+  return tags.map((tag) => tag.name);
+};
+
 export const getAuthorPostListResponse = async (
   authorId: string,
   rawCursor?: string,
@@ -200,6 +220,7 @@ export const getPostDetail = async (slug: string, username?: string): Promise<Po
     createdAt: post.createdAt.toISOString(),
     updatedAt: post.updatedAt.toISOString(),
     body: post.body as Block[],
+    tags: post.tags.map(({ tag }) => tag.name),
   };
 };
 
@@ -224,7 +245,7 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       };
     }
 
-    const { title, body, description: userDescription } = validated.data;
+    const { title, body, description: userDescription, tags } = validated.data;
     const isGeneratedDescription = !userDescription;
     const description = userDescription ?? buildPostDescriptionFromBlocks(body, DESCRIPTION_MAX_LENGTH);
     const plainText = collectTextFromBlocks(body);
@@ -237,10 +258,11 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       body: toPrismaInputJson(body),
       plainText,
       readingTime: getReadingTime(plainText, countImageBlocks(body)),
+      tags,
     });
 
     if (isEmbeddingEnabled()) {
-      const embeddingSource = buildPostEmbeddingText({ title, description, plainText });
+      const embeddingSource = buildPostEmbeddingText({ title, description, tags, plainText });
       after(async () => {
         try {
           const vector = await generateEmbedding(embeddingSource, 'document');
