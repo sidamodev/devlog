@@ -38,7 +38,6 @@ model Post {
   relatedTo   PostRelation[] @relation("RelatedTo")
 
   @@index([authorId, createdAt])
-  @@index([createdAt, id])
 }
 
 model PostBookmark {
@@ -50,6 +49,7 @@ model PostBookmark {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([postId, userId])
   @@index([userId, createdAt])
 }
 
@@ -62,6 +62,7 @@ model PostLike {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([postId, userId])
   @@index([userId, createdAt])
 }
 
