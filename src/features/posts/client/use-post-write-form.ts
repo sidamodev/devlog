@@ -11,7 +11,7 @@ import { validateCreatePostInput } from '@/features/posts/shared/create-post.sch
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useMemo, useReducer, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useReducer, useRef, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 
 type FormValues = {
@@ -19,12 +19,10 @@ type FormValues = {
   description: string;
   tags: string[];
   tagInput: string;
-  body: Block[];
 };
 
 type FormState = {
   isSubmitting: boolean;
-  editorKey: number;
   values: FormValues;
   fieldErrors: CreatePostFieldErrors;
 };
@@ -36,7 +34,6 @@ type Action =
   | { type: 'TAGS_INPUT_PARSED'; tagInput: string; tagsToAdd: string[] }
   | { type: 'TAG_REMOVED'; tag: string }
   | { type: 'TAG_LAST_REMOVED' }
-  | { type: 'BODY_CHANGED'; body: Block[] }
   | { type: 'SET_ERRORS'; errors: CreatePostFieldErrors }
   | { type: 'SUBMIT_STARTED' }
   | { type: 'SUBMIT_ENDED' }
@@ -54,13 +51,11 @@ const resolveInitialDescription = ({ initialDescription, isGeneratedDescription 
 
 const createInitialState = (options: UsePostWriteFormOptions): FormState => ({
   isSubmitting: false,
-  editorKey: 0,
   values: {
     title: '',
     description: resolveInitialDescription(options),
     tags: [],
     tagInput: '',
-    body: [],
   },
   fieldErrors: {},
 });
@@ -106,22 +101,35 @@ const toErrorToastMessage = (fieldErrors: CreatePostFieldErrors): string => {
   return CREATE_POST_MESSAGES.invalidInput;
 };
 
+const clearFieldError = (
+  fieldErrors: CreatePostFieldErrors,
+  field: keyof CreatePostFieldErrors,
+): CreatePostFieldErrors => {
+  if (!fieldErrors[field]) return fieldErrors;
+  const next = { ...fieldErrors };
+  delete next[field];
+  return next;
+};
+
 const reducer = (state: FormState, action: Action): FormState => {
   switch (action.type) {
     case 'TITLE_CHANGED':
       return {
         ...state,
         values: { ...state.values, title: action.title },
+        fieldErrors: clearFieldError(state.fieldErrors, 'title'),
       };
     case 'DESCRIPTION_CHANGED':
       return {
         ...state,
         values: { ...state.values, description: action.description },
+        fieldErrors: clearFieldError(state.fieldErrors, 'description'),
       };
     case 'TAG_INPUT_CHANGED':
       return {
         ...state,
         values: { ...state.values, tagInput: action.tagInput },
+        fieldErrors: clearFieldError(state.fieldErrors, 'tags'),
       };
     case 'TAGS_INPUT_PARSED':
       return {
@@ -131,6 +139,7 @@ const reducer = (state: FormState, action: Action): FormState => {
           tagInput: action.tagInput,
           tags: appendUniqueTags(state.values.tags, action.tagsToAdd),
         },
+        fieldErrors: clearFieldError(state.fieldErrors, 'tags'),
       };
     case 'TAG_REMOVED':
       return {
@@ -139,6 +148,7 @@ const reducer = (state: FormState, action: Action): FormState => {
           ...state.values,
           tags: state.values.tags.filter((tag) => tag !== action.tag),
         },
+        fieldErrors: clearFieldError(state.fieldErrors, 'tags'),
       };
     case 'TAG_LAST_REMOVED':
       return {
@@ -147,11 +157,7 @@ const reducer = (state: FormState, action: Action): FormState => {
           ...state.values,
           tags: state.values.tags.slice(0, -1),
         },
-      };
-    case 'BODY_CHANGED':
-      return {
-        ...state,
-        values: { ...state.values, body: action.body },
+        fieldErrors: clearFieldError(state.fieldErrors, 'tags'),
       };
     case 'SET_ERRORS':
       return {
@@ -182,6 +188,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reducer, options, createInitialState);
+  const bodyRef = useRef<Block[]>([]);
 
   const titleLength = useMemo(() => state.values.title.trim().length, [state.values.title]);
   const isTagLimitReached = state.values.tags.length >= TAG_MAX_COUNT;
@@ -219,6 +226,8 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   };
 
   const onTagInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.nativeEvent.isComposing) return;
+
     if (event.key === ',' || event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       if (isTagLimitReached) return;
@@ -254,9 +263,9 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
     dispatch({ type: 'TAG_REMOVED', tag });
   };
 
-  const onBodyChange = (body: Block[]) => {
-    dispatch({ type: 'BODY_CHANGED', body });
-  };
+  const onBodyChange = useCallback((body: Block[]) => {
+    bodyRef.current = body;
+  }, []);
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -264,7 +273,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
 
     const validated = validateCreatePostInput({
       title: state.values.title,
-      body: state.values.body,
+      body: bodyRef.current,
       description: state.values.description,
       tags: getTagsWithPendingInput(state.values),
     });
@@ -318,7 +327,6 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
 
   return {
     isSubmitting: state.isSubmitting,
-    editorKey: state.editorKey,
     title: state.values.title,
     description: state.values.description,
     tags: state.values.tags,

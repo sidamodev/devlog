@@ -4,11 +4,11 @@ import Editor from '@/components/editor';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TITLE_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
 import { usePostWriteForm } from '@/features/posts/client/use-post-write-form';
+import { DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TITLE_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
 import { cn } from '@/lib/utils';
 import { Tag, X } from 'lucide-react';
-import { type ChangeEvent } from 'react';
+import { useRef, type ChangeEvent, type KeyboardEvent } from 'react';
 
 type PostWriteFormProps = {
   initialDescription?: string;
@@ -16,9 +16,11 @@ type PostWriteFormProps = {
 };
 
 const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWriteFormProps) => {
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const focusEditorRef = useRef<(() => void) | null>(null);
+
   const {
     isSubmitting,
-    editorKey,
     title,
     description,
     tags,
@@ -44,6 +46,22 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
     onChange(textarea.value);
   };
 
+  const handleTitleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      descriptionRef.current?.focus();
+    }
+  };
+
+  const handleDescriptionKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      focusEditorRef.current?.();
+    }
+  };
+
   const renderTagChip = (tag: string) => (
     <span
       role="button"
@@ -65,12 +83,13 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
 
   return (
     <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit} noValidate>
-      <div className="mt-2 flex items-center justify-end gap-3">
-        <Button type="submit" disabled={isSubmitting} className="w-16">
+      <div className="pointer-events-none sticky top-20 z-10 flex items-center justify-end gap-3">
+        <Button type="submit" disabled={isSubmitting} className="pointer-events-auto min-w-20">
           {isSubmitting ? '등록 중...' : '글쓰기'}
         </Button>
       </div>
-      <section aria-label="제목 입력란" className="flex flex-col gap-2 relative">
+
+      <section aria-label="제목 입력란" className="relative flex flex-col gap-2">
         <label htmlFor="title" className="sr-only">
           제목
         </label>
@@ -80,10 +99,11 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
           placeholder="제목"
           value={title}
           onChange={(e) => handleTextareaChange(e, onTitleChange)}
+          onKeyDown={handleTitleKeyDown}
           maxLength={TITLE_MAX_LENGTH}
           rows={1}
           aria-invalid={Boolean(fieldErrors.title?.length)}
-          className="min-h-14 w-full resize-none overflow-hidden border-none bg-transparent px-0 py-2 text-4xl sm:text-5xl leading-tight font-extrabold shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0"
+          className="min-h-14 w-full resize-none overflow-hidden border-none bg-transparent px-0 py-2 text-3xl sm:text-5xl leading-tight font-extrabold shadow-none outline-none placeholder:text-muted-foreground focus-visible:ring-0"
         />
         <p
           className={cn(
@@ -95,20 +115,22 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
         </p>
       </section>
 
-      <section aria-label="설명 입력란" className="flex flex-col gap-2 relative">
+      <section aria-label="설명 입력란" className="relative flex flex-col gap-2">
         <label htmlFor="description" className="sr-only">
           설명
         </label>
         <textarea
+          ref={descriptionRef}
           id="description"
           name="description"
           placeholder="설명 (선택)"
           value={description}
           onChange={(e) => handleTextareaChange(e, onDescriptionChange)}
+          onKeyDown={handleDescriptionKeyDown}
           maxLength={DESCRIPTION_MAX_LENGTH}
           rows={1}
           aria-invalid={Boolean(fieldErrors.description?.length)}
-          className="w-full resize-none border-none bg-transparent px-0 py-1 text-sm text-muted-foreground outline-none placeholder:text-muted-foreground"
+          className="w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-sm text-muted-foreground outline-none placeholder:text-muted-foreground"
         />
         <p
           className={cn(
@@ -122,11 +144,11 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
 
       <section aria-label="태그 입력란" className="flex flex-col gap-2">
         <div
-          className="min-h-9 bg-transparent px-2 py-1 flex flex-wrap items-center gap-1"
+          className="min-h-9 bg-transparent px-0 py-1 flex flex-wrap items-center gap-1.5"
           aria-invalid={Boolean(fieldErrors.tags?.length)}
         >
-          <label htmlFor="tags" className="inline-flex h-7 items-center text-sm font-medium">
-            <Tag className="size-3" aria-hidden="true" />
+          <label htmlFor="tags" className="inline-flex h-7 items-center text-muted-foreground">
+            <Tag className="size-3.5" aria-hidden="true" />
           </label>
           <TooltipProvider>
             {tags.map((tag) =>
@@ -154,7 +176,7 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
             onChange={(e) => onTagInputChange(e.target.value)}
             onKeyDown={onTagInputKeyDown}
             onBlur={onTagInputBlur}
-            className="flex-1 min-w-64 placeholder:text-muted-foreground border-none bg-transparent px-1 py-1 text-sm outline-none"
+            className="min-w-32 flex-1 placeholder:text-muted-foreground border-none bg-transparent px-1 py-1 text-sm outline-none"
             aria-invalid={Boolean(fieldErrors.tags?.length)}
             disabled={isTagLimitReached && !tagInput}
           />
@@ -164,8 +186,8 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
       <Separator />
 
       <section aria-label="본문 입력" className="flex flex-col gap-2">
-        <div className="min-h-72">
-          <Editor key={editorKey} onChange={onBodyChange} />
+        <div className="min-h-80 pb-16">
+          <Editor onChange={onBodyChange} focusRef={focusEditorRef} />
         </div>
       </section>
     </form>

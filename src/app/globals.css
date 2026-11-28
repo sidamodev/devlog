@@ -136,22 +136,24 @@
 }
 
 @layer components {
+  .bn-root {
+    --bn-font-family: var(--font-pretendard), sans-serif;
+  }
+
   .bn-editor {
     background-color: transparent !important;
-    padding-inline: 0 !important;
+    padding-left: 3.25rem !important;
+    padding-right: 0 !important;
+  }
+
+  @media (min-width: 1024px) {
+    .bn-editor {
+      padding-inline: 0 !important;
+    }
   }
 
   .bn-suggestion-menu {
-    @apply max-h-96!;
-  }
-  .bn-suggestion-menu-item {
-    @apply text-xs! p-0.5!;
-  }
-  .bn-formatting-toolbar {
-    @apply gap-0.5!;
-  }
-  .bn-formatting-toolbar button {
-    @apply h-7! min-w-7!;
+    max-height: min(22rem, 50dvh);
   }
 
   .code-block pre,

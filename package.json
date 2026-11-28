@@ -11,10 +11,10 @@
     "search:backfill": "tsx prisma/backfill-search.ts"
   },
   "dependencies": {
-    "@blocknote/code-block": "^0.46.2",
-    "@blocknote/core": "^0.46.2",
-    "@blocknote/react": "^0.46.2",
-    "@blocknote/shadcn": "^0.46.2",
+    "@blocknote/code-block": "^0.57.0",
+    "@blocknote/core": "^0.57.0",
+    "@blocknote/react": "^0.57.0",
+    "@blocknote/shadcn": "^0.57.0",
     "@prisma/adapter-pg": "^7.4.1",
     "@prisma/client": "^7.4.1",
     "@tanstack/react-query": "^5.90.21",

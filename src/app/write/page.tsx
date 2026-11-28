@@ -19,7 +19,7 @@ async function WritePageContent() {
 
 const WritePage = () => {
   return (
-    <div className="flex w-full justify-center overflow-clip sm:max-w-2xl">
+    <div className="flex w-full max-w-3xl justify-center">
       <Suspense fallback={null}>
         <WritePageContent />
       </Suspense>

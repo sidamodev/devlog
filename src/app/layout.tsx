@@ -4,7 +4,7 @@ import AppNav, { AppNavFallback } from '@/components/navigation/app-nav';
 import { getCurrentUser } from '@/features/users/server/service';
 import { THEME_INIT_SCRIPT } from '@/lib/theme-script';
 import { Analytics } from '@vercel/analytics/next';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fira_Code } from 'next/font/google';
 import localFont from 'next/font/local';
 import { Suspense } from 'react';
@@ -26,6 +26,12 @@ const firaCode = Fira_Code({
 export const metadata: Metadata = {
   title: 'devlog',
   description: 'Blog by sdiamodev',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  interactiveWidget: 'resizes-content',
 };
 
 async function AppNavWithProfile() {
