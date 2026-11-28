@@ -1,6 +1,5 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
 import { Kbd } from '@/components/ui/kbd';
 import { useSearchPosts } from '@/features/posts/client/use-search-posts';
 import type { PostSearchResponse } from '@/features/posts/shared/post.types';
@@ -81,11 +80,11 @@ export function SearchView({ initialQuery, initialPage }: SearchViewProps) {
   };
 
   const posts = data?.pages.flatMap((page) => page.data) ?? [];
-  const searchMode = data?.pages[0]?.mode;
+  const showResultCount = Boolean(activeQuery && !isLoading && !isError && posts.length > 0);
 
   return (
     <section aria-label="게시글 검색" className="w-full sm:max-w-3xl">
-      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-4 px-4 pt-4 pb-3 backdrop-blur-xl">
+      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-2 px-4 pt-4 pb-3 backdrop-blur-xl">
         <form onSubmit={handleSubmit} role="search">
           <label htmlFor="post-search-input" className="sr-only">
             게시글 검색
@@ -117,6 +116,15 @@ export function SearchView({ initialQuery, initialPage }: SearchViewProps) {
             )}
           </div>
         </form>
+
+        {showResultCount ? (
+          <div className="mt-3 flex items-center justify-between px-2 sm:px-6">
+            <p className="text-xs text-muted-foreground">
+              &ldquo;{activeQuery}&rdquo; 검색 결과{' '}
+              <span className="font-medium text-foreground tabular-nums">{posts.length}</span>건{hasNextPage ? '+' : ''}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       {!activeQuery ? (
@@ -141,30 +149,16 @@ export function SearchView({ initialQuery, initialPage }: SearchViewProps) {
           <p className="mt-1 text-xs text-muted-foreground">다른 키워드나 더 짧은 표현으로 다시 검색해보세요.</p>
         </div>
       ) : (
-        <>
-          <div className="mb-2 flex items-center justify-between px-2 sm:px-6">
-            <p className="text-xs text-muted-foreground">
-              &ldquo;{activeQuery}&rdquo; 검색 결과{' '}
-              <span className="font-medium text-foreground tabular-nums">{posts.length}</span>건{hasNextPage ? '+' : ''}
-            </p>
-            {searchMode === 'hybrid' ? (
-              <Badge variant="secondary" className="text-[11px] font-normal">
-                의미 + 키워드
-              </Badge>
-            ) : null}
-          </div>
-
-          <ul className="flex flex-col rounded-3xl border bg-card p-4 sm:border-0 sm:bg-transparent sm:p-6 divide-y divide-border/40">
-            {posts.map((post) => (
-              <li key={post.id} className="py-4">
-                <PostListItem post={post} />
-              </li>
-            ))}
-            <li ref={sentinelRef} className="flex min-h-5 items-center justify-center py-4">
-              {hasNextPage ? <LuLoader className="size-5 animate-spin text-muted-foreground" /> : null}
+        <ul className="flex flex-col rounded-3xl border bg-card p-4 sm:border-0 sm:bg-transparent sm:p-6 divide-y divide-border/40">
+          {posts.map((post) => (
+            <li key={post.id} className="py-4">
+              <PostListItem post={post} />
             </li>
-          </ul>
-        </>
+          ))}
+          <li ref={sentinelRef} className="flex min-h-5 items-center justify-center py-4">
+            {hasNextPage ? <LuLoader className="size-5 animate-spin text-muted-foreground" /> : null}
+          </li>
+        </ul>
       )}
     </section>
   );
