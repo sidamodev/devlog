@@ -1,5 +1,7 @@
 import { prisma } from '../src/lib/prisma';
 import type { Prisma } from '../generated/prisma/client';
+import type { Block } from '@blocknote/core';
+import { collectTextFromBlocks } from '../src/features/posts/shared/post-content.utils';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -111,6 +113,7 @@ async function main() {
         description: item.description,
         isGeneratedDescription: false,
         body: detail.body,
+        plainText: collectTextFromBlocks(Array.isArray(detail.body) ? (detail.body as Block[]) : []),
         readingTime: item.readingTime,
         likeCount: item.likeCount,
         commentCount: item.commentCount,

@@ -19,8 +19,10 @@ model Post {
   title                  String
   thumbnail              String?
   description            String
-  isGeneratedDescription Boolean @default(true)
+  isGeneratedDescription Boolean                      @default(true)
   body                   Json
+  plainText              String                       @default("")
+  embedding              Unsupported("vector(768)")?
   readingTime            Int
 
   likeCount     Int @default(0)

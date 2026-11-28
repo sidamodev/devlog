@@ -98,6 +98,18 @@ export const sumPostLikesByAuthorId = async (authorId: string) => {
   });
 };
 
+export const findPostsByIds = async (ids: number[]): Promise<PostSummaryRecord[]> => {
+  if (ids.length === 0) return [];
+
+  const records = await prisma.post.findMany({
+    where: { id: { in: ids } },
+    select: postSummarySelect,
+  });
+
+  const byId = new Map(records.map((record) => [record.id, record]));
+  return ids.map((id) => byId.get(id)).filter((record): record is PostSummaryRecord => Boolean(record));
+};
+
 export const findPostById = async (id: number) => {
   return prisma.post.findUnique({
     where: { id },
@@ -112,6 +124,7 @@ type CreatePostRecordInput = {
   description: string;
   isGeneratedDescription: boolean;
   body: Prisma.InputJsonValue;
+  plainText: string;
   readingTime: number;
 };
 
@@ -124,9 +137,18 @@ export const createPostRecord = async (input: CreatePostRecordInput) => {
       description: input.description,
       isGeneratedDescription: input.isGeneratedDescription,
       body: input.body,
+      plainText: input.plainText,
       readingTime: input.readingTime,
       thumbnail: null,
     },
     include: authorInclude,
   });
+};
+
+export const updatePostEmbedding = async (postId: number, vectorLiteral: string) => {
+  await prisma.$executeRaw`
+    UPDATE "Post"
+    SET "embedding" = ${vectorLiteral}::vector
+    WHERE "id" = ${postId}
+  `;
 };

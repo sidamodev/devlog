@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "search:backfill": "tsx prisma/backfill-search.ts"
   },
   "dependencies": {
     "@blocknote/code-block": "^0.46.2",

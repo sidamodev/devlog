@@ -11,9 +11,16 @@ import {
 } from '@/features/posts/shared/post-content.utils';
 import type { CreatePostResult } from '@/features/posts/shared/post.contracts';
 import type { PostDetail, PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
+import {
+  buildPostEmbeddingText,
+  generateEmbedding,
+  isEmbeddingEnabled,
+  toPgVectorLiteral,
+} from '@/lib/embedding';
 import { hashids } from '@/lib/hashid';
 import { toPrismaInputJson } from '@/lib/prisma-json';
 import { cacheLife, cacheTag } from 'next/cache';
+import { after } from 'next/server';
 import {
   createPostRecord,
   findBookmarkedPostListByUserId,
@@ -22,6 +29,7 @@ import {
   findPostList,
   findPostListByAuthorId,
   sumPostLikesByAuthorId,
+  updatePostEmbedding,
   type PostSummaryRecord,
 } from './repository';
 
@@ -48,7 +56,7 @@ const decodeHashId = (hash: string): number | undefined => {
 /** post id와 slug 텍스트로 공개용 slug 문자열을 만듭니다. */
 const toUrlSlug = (slug: string, id: number): string => `${slug}-${hashids.encode(id)}`;
 
-const toPostSummary = (post: PostSummaryRecord): PostSummary => ({
+export const toPostSummary = (post: PostSummaryRecord): PostSummary => ({
   id: post.id,
   title: post.title,
   slug: toUrlSlug(post.slug, post.id),
@@ -252,8 +260,23 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       description,
       isGeneratedDescription,
       body: toPrismaInputJson(body),
+      plainText,
       readingTime: getReadingTime(plainText, countImageBlocks(body)),
     });
+
+    if (isEmbeddingEnabled()) {
+      const embeddingSource = buildPostEmbeddingText({ title, description, plainText });
+      after(async () => {
+        try {
+          const vector = await generateEmbedding(embeddingSource, 'document');
+          if (vector) {
+            await updatePostEmbedding(created.id, toPgVectorLiteral(vector));
+          }
+        } catch {
+          // 임베딩 실패가 게시글 등록을 막지 않도록 무시 (백필 스크립트로 보완 가능)
+        }
+      });
+    }
 
     return {
       ok: true,
