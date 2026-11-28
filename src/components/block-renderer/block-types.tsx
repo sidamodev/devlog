@@ -187,6 +187,7 @@ export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
         src={url}
         alt={caption ?? 'Post image'}
         className="h-auto max-w-full object-contain"
+        loading="eager"
         width={0}
         height={0}
         sizes="100vw"

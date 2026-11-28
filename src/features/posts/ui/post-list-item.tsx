@@ -34,6 +34,7 @@ const PostListItem = ({ post }: { post: PostSummary }) => {
               <Image
                 src={post.thumbnail}
                 alt={post.title}
+                loading="eager"
                 fill
                 sizes="(max-width: 640px) 180px, 126px"
                 className="object-cover transition-opacity group-hover:opacity-80"
