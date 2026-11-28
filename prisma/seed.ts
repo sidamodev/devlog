@@ -3,7 +3,7 @@ import type { Prisma } from '../generated/prisma/client';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { POST_LIST_FIXTURE } from '../src/mocks/fixtures/post-list';
+import { POST_LIST_FIXTURE } from './fixtures/post-list';
 
 type PostDetailFixture = {
   id: number;
@@ -11,7 +11,7 @@ type PostDetailFixture = {
 };
 
 const toInputJson = (value: unknown): Prisma.InputJsonValue => value as Prisma.InputJsonValue;
-const DETAIL_FIXTURE_DIR = path.resolve(process.cwd(), 'src/mocks/fixtures/detail');
+const DETAIL_FIXTURE_DIR = path.resolve(process.cwd(), 'prisma/fixtures/detail');
 
 const isPostDetailFixture = (value: unknown): value is PostDetailFixture =>
   typeof value === 'object' &&
