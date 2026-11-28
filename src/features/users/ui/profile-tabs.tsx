@@ -8,7 +8,6 @@ import type { PostListResponse } from '@/features/posts/shared/post.types';
 import PostListItem from '@/features/posts/ui/post-list-item';
 import useIntersectionObserver from '@/hooks/useIntersectionObserver';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { LuLoader, LuPenLine } from 'react-icons/lu';
 
@@ -98,14 +97,13 @@ const ProfileTabPanel = ({
 };
 
 export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, counts }: ProfileTabsProps) {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<ProfileTab>(initialTab);
 
   const handleTabChange = (next: string) => {
     const nextTab = next as ProfileTab;
     setActiveTab(nextTab);
     const targetUrl = nextTab === 'posts' ? `/@${username}` : `/@${username}?tab=${nextTab}`;
-    router.replace(targetUrl, { scroll: false });
+    window.history.replaceState(null, '', targetUrl);
   };
 
   return (
