@@ -7,18 +7,27 @@ import Link from 'next/link';
 import { AiOutlineLike } from 'react-icons/ai';
 import { IoChatbubbleOutline, IoStarOutline } from 'react-icons/io5';
 
-const PostListItem = ({ post }: { post: PostSummary }) => {
+type PostListItemProps = {
+  post: PostSummary;
+  hideAuthor?: boolean;
+};
+
+const PostListItem = ({ post, hideAuthor = false }: PostListItemProps) => {
   return (
     <article className="flex flex-col">
       <header className="flex items-center gap-2 text-sm mb-2">
-        <Link href={`/@${post.author.username}`} className="flex items-center gap-1 hover:underline">
-          <Avatar className="size-5 sm:size-6">
-            <AvatarImage src={post.author.image ?? undefined} />
-            <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
-          </Avatar>
-          <span className="font-medium tracking-tight text-foreground">{post.author.name}</span>
-        </Link>
-        <span className="text-muted-foreground">·</span>
+        {!hideAuthor ? (
+          <>
+            <Link href={`/@${post.author.username}`} className="flex items-center gap-1 hover:underline">
+              <Avatar className="size-5 sm:size-6">
+                <AvatarImage src={post.author.image ?? undefined} />
+                <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <span className="font-medium tracking-tight text-foreground">{post.author.name}</span>
+            </Link>
+            <span className="text-muted-foreground">·</span>
+          </>
+        ) : null}
         <RelativeTime date={post.createdAt} className="text-xs text-muted-foreground" />
       </header>
 

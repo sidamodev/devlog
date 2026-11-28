@@ -2,6 +2,7 @@ import { RelativeTime } from '@/components/relative-time';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type { PostDetail } from '@/features/posts/shared/post.types';
+import Link from 'next/link';
 import { LuClock } from 'react-icons/lu';
 
 type PostHeaderProps = Omit<PostDetail, 'body'> & {
@@ -45,13 +46,20 @@ const PostHeader = ({
 
       {/* Author Info */}
       <div className="flex items-center gap-2 pt-6 border-t border-border">
-        <Avatar className="h-10 w-10">
-          <AvatarImage src={author.image ?? undefined} alt={author.name} />
-          <AvatarFallback className="font-sans text-sm">{author.name.charAt(0)}</AvatarFallback>
-        </Avatar>
+        <Link href={`/@${author.username}`} className="hover:brightness-90 transition rounded-full overflow-hidden">
+          <Avatar className="h-10 w-10">
+            <AvatarImage src={author.image ?? undefined} alt={author.name} />
+            <AvatarFallback className="font-sans text-sm">{author.name.charAt(0)}</AvatarFallback>
+          </Avatar>
+        </Link>
 
         <div className="flex flex-col">
-          <span className="font-sans font-medium text-foreground text-sm">{author.name}</span>
+          <Link
+            href={`/@${author.username}`}
+            className="font-sans font-medium text-foreground text-sm hover:underline"
+          >
+            {author.name}
+          </Link>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <RelativeTime date={createdAt} />
             <span>·</span>

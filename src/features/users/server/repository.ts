@@ -15,8 +15,21 @@ const usernameSeedSelect = {
   email: true,
 } as const;
 
+const publicProfileSelect = {
+  ...publicUserSelect,
+  createdAt: true,
+  _count: {
+    select: {
+      posts: true,
+      likes: true,
+      bookmarks: true,
+    },
+  },
+} as const;
+
 export type CurrentUser = Prisma.UserGetPayload<{ select: typeof usernameSeedSelect }>;
 export type PublicUser = Prisma.UserGetPayload<{ select: typeof publicUserSelect }>;
+export type PublicProfileUser = Prisma.UserGetPayload<{ select: typeof publicProfileSelect }>;
 
 const isUniqueConstraintError = (error: unknown) =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002';
@@ -32,6 +45,13 @@ export const findUserById = async (userId: string): Promise<CurrentUser | null> 
   return prisma.user.findUnique({
     where: { id: userId },
     select: usernameSeedSelect,
+  });
+};
+
+export const findUserProfileByUsername = async (username: string): Promise<PublicProfileUser | null> => {
+  return prisma.user.findUnique({
+    where: { username },
+    select: publicProfileSelect,
   });
 };
 

@@ -14,7 +14,16 @@ import type { PostDetail, PostListResponse, PostSummary } from '@/features/posts
 import { hashids } from '@/lib/hashid';
 import { toPrismaInputJson } from '@/lib/prisma-json';
 import { cacheLife, cacheTag } from 'next/cache';
-import { createPostRecord, findPostById, findPostList } from './repository';
+import {
+  createPostRecord,
+  findBookmarkedPostListByUserId,
+  findLikedPostListByUserId,
+  findPostById,
+  findPostList,
+  findPostListByAuthorId,
+  sumPostLikesByAuthorId,
+  type PostSummaryRecord,
+} from './repository';
 
 const PAGE_SIZE = 10;
 
@@ -38,6 +47,43 @@ const decodeHashId = (hash: string): number | undefined => {
 
 /** post id와 slug 텍스트로 공개용 slug 문자열을 만듭니다. */
 const toUrlSlug = (slug: string, id: number): string => `${slug}-${hashids.encode(id)}`;
+
+const toPostSummary = (post: PostSummaryRecord): PostSummary => ({
+  id: post.id,
+  title: post.title,
+  slug: toUrlSlug(post.slug, post.id),
+  authorId: post.authorId,
+  author: {
+    id: post.author.id,
+    username: post.author.username ?? '',
+    name: post.author.name ?? '',
+    image: post.author.image,
+  },
+  createdAt: post.createdAt.toISOString(),
+  updatedAt: post.updatedAt.toISOString(),
+  thumbnail: post.thumbnail,
+  description: post.isGeneratedDescription ? `${post.description}…` : post.description,
+  likeCount: post.likeCount,
+  commentCount: post.commentCount,
+  bookmarkCount: post.bookmarkCount,
+});
+
+const buildPaginatedPostResponse = (
+  records: Array<{ cursorId: number; post: PostSummaryRecord }>,
+): PostListResponse => {
+  const hasNextPage = records.length > PAGE_SIZE;
+  const page = hasNextPage ? records.slice(0, PAGE_SIZE) : records;
+  const data = page.map(({ post }) => toPostSummary(post));
+
+  return {
+    data,
+    pageInfo: {
+      hasNextPage,
+      count: data.length,
+      nextCursor: hasNextPage ? encodeCursor(page[page.length - 1].cursorId) : undefined,
+    },
+  };
+};
 
 // ---------------------------------------------------------------------------
 // Cursor helpers
@@ -81,38 +127,52 @@ export const getPostListResponse = async (rawCursor?: string): Promise<PostListR
   cacheTag('posts');
 
   const posts = await findPostList(decodeCursor(rawCursor), PAGE_SIZE);
+  return buildPaginatedPostResponse(posts.map((post) => ({ cursorId: post.id, post })));
+};
 
-  const hasNextPage = posts.length > PAGE_SIZE;
-  const page = hasNextPage ? posts.slice(0, PAGE_SIZE) : posts;
+export const getAuthorPostListResponse = async (
+  authorId: string,
+  rawCursor?: string,
+): Promise<PostListResponse> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts', `user-posts-${authorId}`);
 
-  const data: PostSummary[] = page.map((post) => ({
-    id: post.id,
-    title: post.title,
-    slug: toUrlSlug(post.slug, post.id),
-    authorId: post.authorId,
-    author: {
-      id: post.author.id,
-      username: post.author.username ?? '',
-      name: post.author.name ?? '',
-      image: post.author.image,
-    },
-    createdAt: post.createdAt.toISOString(),
-    updatedAt: post.updatedAt.toISOString(),
-    thumbnail: post.thumbnail,
-    description: post.isGeneratedDescription ? `${post.description}…` : post.description,
-    likeCount: post.likeCount,
-    commentCount: post.commentCount,
-    bookmarkCount: post.bookmarkCount,
-  }));
+  const posts = await findPostListByAuthorId(authorId, decodeCursor(rawCursor), PAGE_SIZE);
+  return buildPaginatedPostResponse(posts.map((post) => ({ cursorId: post.id, post })));
+};
 
-  return {
-    data,
-    pageInfo: {
-      hasNextPage,
-      count: data.length,
-      nextCursor: hasNextPage ? encodeCursor(page[page.length - 1].id) : undefined,
-    },
-  };
+export const getLikedPostListResponse = async (
+  userId: string,
+  rawCursor?: string,
+): Promise<PostListResponse> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts', `user-likes-${userId}`);
+
+  const likes = await findLikedPostListByUserId(userId, decodeCursor(rawCursor), PAGE_SIZE);
+  return buildPaginatedPostResponse(likes);
+};
+
+export const getBookmarkedPostListResponse = async (
+  userId: string,
+  rawCursor?: string,
+): Promise<PostListResponse> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts', `user-bookmarks-${userId}`);
+
+  const bookmarks = await findBookmarkedPostListByUserId(userId, decodeCursor(rawCursor), PAGE_SIZE);
+  return buildPaginatedPostResponse(bookmarks);
+};
+
+export const getAuthorReceivedLikeCount = async (authorId: string): Promise<number> => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag('posts', `user-posts-${authorId}`);
+
+  const aggregate = await sumPostLikesByAuthorId(authorId);
+  return aggregate._sum.likeCount ?? 0;
 };
 
 /**

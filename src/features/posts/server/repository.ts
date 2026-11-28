@@ -14,25 +14,86 @@ const authorInclude = {
   },
 } as const;
 
+const postSummarySelect = {
+  id: true,
+  title: true,
+  slug: true,
+  ...authorInclude,
+  authorId: true,
+  createdAt: true,
+  updatedAt: true,
+  thumbnail: true,
+  description: true,
+  isGeneratedDescription: true,
+  likeCount: true,
+  commentCount: true,
+  bookmarkCount: true,
+} as const;
+
+export type PostSummaryRecord = Prisma.PostGetPayload<{ select: typeof postSummarySelect }>;
+
 export const findPostList = async (cursor: number | undefined, pageSize: number) => {
   return prisma.post.findMany({
     take: pageSize + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     orderBy: [{ id: 'desc' }],
+    select: postSummarySelect,
+  });
+};
+
+export const findPostListByAuthorId = async (authorId: string, cursor: number | undefined, pageSize: number) => {
+  return prisma.post.findMany({
+    where: { authorId },
+    take: pageSize + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    orderBy: [{ id: 'desc' }],
+    select: postSummarySelect,
+  });
+};
+
+export const findLikedPostListByUserId = async (userId: string, cursor: number | undefined, pageSize: number) => {
+  const likes = await prisma.postLike.findMany({
+    where: { userId },
+    take: pageSize + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    orderBy: [{ id: 'desc' }],
     select: {
       id: true,
-      title: true,
-      slug: true,
-      ...authorInclude,
-      authorId: true,
-      createdAt: true,
-      updatedAt: true,
-      thumbnail: true,
-      description: true,
-      isGeneratedDescription: true,
+      post: {
+        select: postSummarySelect,
+      },
+    },
+  });
+
+  return likes.map(({ id, post }) => ({ cursorId: id, post }));
+};
+
+export const findBookmarkedPostListByUserId = async (
+  userId: string,
+  cursor: number | undefined,
+  pageSize: number,
+) => {
+  const bookmarks = await prisma.postBookmark.findMany({
+    where: { userId },
+    take: pageSize + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+    orderBy: [{ id: 'desc' }],
+    select: {
+      id: true,
+      post: {
+        select: postSummarySelect,
+      },
+    },
+  });
+
+  return bookmarks.map(({ id, post }) => ({ cursorId: id, post }));
+};
+
+export const sumPostLikesByAuthorId = async (authorId: string) => {
+  return prisma.post.aggregate({
+    where: { authorId },
+    _sum: {
       likeCount: true,
-      commentCount: true,
-      bookmarkCount: true,
     },
   });
 };

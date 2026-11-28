@@ -8,6 +8,12 @@ const kstDateFormatter = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
+const kstJoinedDateFormatter = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul',
+  year: 'numeric',
+  month: 'long',
+});
+
 /**
  * 현재 시각(`new Date()`)을 참조하지 않는 결정적 날짜 포맷(`yyyy.MM.dd`, KST).
  * SSR / 프리렌더 단계에서 안전하게 사용할 수 있습니다.
@@ -16,6 +22,16 @@ export function formatStaticDate(date: Date | string): string {
   const d = typeof date === 'string' ? new Date(date) : date;
   if (Number.isNaN(d.getTime())) return '';
   return kstDateFormatter.format(d).replace(/-/g, '.');
+}
+
+/**
+ * 프로필 가입일용 결정적 연·월 포맷(`2026년 5월`, KST).
+ * 현재 시각을 참조하지 않으므로 SSR / 프리렌더에서도 안전합니다.
+ */
+export function formatJoinedDate(date: Date | string): string {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) return '';
+  return kstJoinedDateFormatter.format(d);
 }
 
 export function formatDate(date: Date | string, now: Date = new Date()): string {

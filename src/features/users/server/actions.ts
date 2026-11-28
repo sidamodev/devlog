@@ -2,7 +2,7 @@
 
 import { claimUsername } from '@/features/users/server/repository';
 import { USERNAME_MESSAGES, validateUsername } from '@/features/users/shared/username.utils';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { getCurrentUser } from './service';
 
 export type CompleteUsernameSetupResult =
@@ -61,11 +61,13 @@ export const completeUsernameSetupAction = async (input: {
       };
     }
 
+    const finalUsername = claimedUser.username ?? validated.normalized;
+    updateTag(`user-${finalUsername.toLowerCase()}`);
     revalidatePath('/', 'layout');
 
     return {
       ok: true,
-      username: claimedUser.username ?? validated.normalized,
+      username: finalUsername,
     };
   } catch {
     return {
