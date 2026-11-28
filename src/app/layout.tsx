@@ -2,6 +2,7 @@ import Providers from '@/app/providers';
 import AppHeader from '@/components/header/app-header';
 import AppNav from '@/components/navigation/app-nav';
 import { getCurrentUser } from '@/features/users/server/service';
+import { THEME_INIT_SCRIPT } from '@/lib/theme-script';
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { Fira_Code } from 'next/font/google';
@@ -39,6 +40,9 @@ export default async function RootLayout({
 
   return (
     <html lang="ko" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${pretendard.variable} ${firaCode.variable} font-sans antialiased bg-accent/60 dark:bg-background`}
       >

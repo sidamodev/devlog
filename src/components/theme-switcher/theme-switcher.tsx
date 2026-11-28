@@ -1,20 +1,15 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { useTheme } from '@/providers/theme-provider';
 import { LuMoon, LuSun } from 'react-icons/lu';
 
 const ThemeSwitcher = () => {
-  const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  if (!resolvedTheme) {
+    return <div className="h-8 w-8" aria-hidden="true" />;
+  }
 
   return (
     <Button

@@ -10,7 +10,7 @@ const Providers = ({ children }: { children: React.ReactNode }) => {
   return (
     <MSWProvider>
       <QueryClientProvider client={queryClient}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider>
           {children}
           <Toaster />
         </ThemeProvider>
