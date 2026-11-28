@@ -1,4 +1,5 @@
 import { searchPosts } from '@/features/posts/server/search.service';
+import { getPopularPosts, getPopularTags } from '@/features/posts/server/service';
 import { SearchView } from '@/features/posts/ui/search-view';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
@@ -26,16 +27,28 @@ export const generateMetadata = async ({ searchParams }: SearchPageProps): Promi
 
 const SearchSkeleton = () => (
   <section aria-hidden="true" className="w-full sm:max-w-3xl">
-    <div className="mb-6 h-13 w-full rounded-2xl border bg-muted/50 animate-pulse" />
+    <div className="mb-6 h-11 w-full rounded-full border bg-muted/50 animate-pulse" />
   </section>
 );
 
 async function SearchContent({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
   const initialQuery = q?.trim() ?? '';
-  const initialPage = initialQuery ? await searchPosts(initialQuery, 1) : undefined;
 
-  return <SearchView initialQuery={initialQuery} initialPage={initialPage} />;
+  const [popularPosts, popularTags, initialPage] = await Promise.all([
+    getPopularPosts(5),
+    getPopularTags(8),
+    initialQuery ? searchPosts(initialQuery, 1) : Promise.resolve(undefined),
+  ]);
+
+  return (
+    <SearchView
+      initialQuery={initialQuery}
+      initialPage={initialPage}
+      popularPosts={popularPosts}
+      suggestedTopics={popularTags}
+    />
+  );
 }
 
 const SearchPage = ({ searchParams }: SearchPageProps) => {
