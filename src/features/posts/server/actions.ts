@@ -4,13 +4,15 @@ import type {
   CreatePostFailure,
   CreatePostInput,
   CreatePostSuccess,
+  DeletePostResult,
   TogglePostBookmarkResult,
   TogglePostLikeResult,
+  UpdatePostResult,
 } from '@/features/posts/shared/post.contracts';
 import { getCurrentUser } from '@/features/users/server/service';
 import { POST_MESSAGES } from '@/features/posts/shared/post.rules';
 import { togglePostBookmarkRecord, togglePostLikeRecord } from '@/features/posts/server/repository';
-import { createPost } from '@/features/posts/server/service';
+import { createPost, deletePost, updatePost } from '@/features/posts/server/service';
 import { revalidatePath, updateTag } from 'next/cache';
 
 export type CreatePostActionResult = CreatePostSuccess | CreatePostFailure;
@@ -64,6 +66,72 @@ export const createPostAction = async (input: {
 
   updateTag('posts');
   revalidatePath('/');
+  if (currentUser.username) {
+    revalidatePath(`/profile/${currentUser.username}`);
+  }
+  return result;
+};
+
+export const updatePostAction = async (
+  postId: number,
+  input: {
+    title: string;
+    body: unknown;
+    description?: string;
+    tags?: string[];
+  },
+): Promise<UpdatePostResult> => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return {
+      ok: false,
+      error: {
+        code: 'UNAUTHORIZED',
+        message: POST_MESSAGES.updateAuthRequired,
+      },
+    };
+  }
+
+  const result = await updatePost(postId, toActionInput(input), currentUser.id);
+  if (!result.ok) {
+    return result;
+  }
+
+  updateTag('posts');
+  updateTag(`post-${postId}`);
+  revalidatePath('/');
+  revalidatePath(`/write/${postId}`);
+  if (currentUser.username) {
+    revalidatePath(`/profile/${currentUser.username}`);
+    revalidatePath(`/profile/${currentUser.username}/${result.post.slug}`);
+  }
+  return result;
+};
+
+export const deletePostAction = async (postId: number): Promise<DeletePostResult> => {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return {
+      ok: false,
+      error: {
+        code: 'UNAUTHORIZED',
+        message: POST_MESSAGES.deleteAuthRequired,
+      },
+    };
+  }
+
+  const result = await deletePost(postId, currentUser.id);
+  if (!result.ok) {
+    return result;
+  }
+
+  updateTag('posts');
+  updateTag(`post-${postId}`);
+  updateTag(`post-comments-${postId}`);
+  revalidatePath('/');
+  if (result.authorUsername) {
+    revalidatePath(`/profile/${result.authorUsername}`);
+  }
   return result;
 };
 

@@ -179,6 +179,95 @@ export const createPostRecord = async (input: CreatePostRecordInput) => {
   });
 };
 
+type UpdatePostRecordInput = Omit<CreatePostRecordInput, 'authorId'> & {
+  postId: number;
+  authorId: string;
+};
+
+export const updatePostRecord = async (input: UpdatePostRecordInput) => {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.post.findUnique({
+      where: { id: input.postId },
+      select: { id: true, authorId: true },
+    });
+
+    if (!existing) {
+      return { status: 'NOT_FOUND' as const };
+    }
+
+    if (existing.authorId !== input.authorId) {
+      return { status: 'FORBIDDEN' as const };
+    }
+
+    const post = await tx.post.update({
+      where: { id: input.postId },
+      data: {
+        slug: input.slug,
+        title: input.title,
+        description: input.description,
+        isGeneratedDescription: input.isGeneratedDescription,
+        body: input.body,
+        plainText: input.plainText,
+        readingTime: input.readingTime,
+        thumbnail: input.thumbnail,
+        tags: {
+          deleteMany: {},
+          ...(input.tags.length > 0
+            ? {
+                create: input.tags.map((name) => ({
+                  tag: {
+                    connectOrCreate: {
+                      where: { name },
+                      create: { name },
+                    },
+                  },
+                })),
+              }
+            : {}),
+        },
+      },
+      include: authorInclude,
+    });
+
+    return { status: 'OK' as const, post };
+  });
+};
+
+export const deletePostRecord = async ({ postId, authorId }: { postId: number; authorId: string }) => {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.post.findUnique({
+      where: { id: postId },
+      select: {
+        id: true,
+        authorId: true,
+        author: {
+          select: {
+            username: true,
+          },
+        },
+      },
+    });
+
+    if (!existing) {
+      return { status: 'NOT_FOUND' as const };
+    }
+
+    if (existing.authorId !== authorId) {
+      return { status: 'FORBIDDEN' as const };
+    }
+
+    await tx.post.delete({
+      where: { id: postId },
+    });
+
+    return {
+      status: 'OK' as const,
+      postId: existing.id,
+      authorUsername: existing.author.username ?? '',
+    };
+  });
+};
+
 export const updatePostEmbedding = async (postId: number, vectorLiteral: string) => {
   await prisma.$executeRaw`
     UPDATE "Post"

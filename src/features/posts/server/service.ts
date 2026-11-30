@@ -10,7 +10,7 @@ import {
   extractFirstImageUrl,
   getReadingTime,
 } from '@/features/posts/shared/post-content.utils';
-import type { CreatePostResult } from '@/features/posts/shared/post.contracts';
+import type { CreatePostResult, DeletePostResult, UpdatePostResult } from '@/features/posts/shared/post.contracts';
 import type { PostDetail, PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
 import {
   buildPostEmbeddingText,
@@ -24,6 +24,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { after } from 'next/server';
 import {
   createPostRecord,
+  deletePostRecord,
   findBookmarkedPostListByUserId,
   findPopularPostList,
   findPopularTags,
@@ -32,6 +33,7 @@ import {
   findPostListByAuthorId,
   sumPostLikesByAuthorId,
   updatePostEmbedding,
+  updatePostRecord,
   type PostSummaryRecord,
 } from './repository';
 
@@ -304,6 +306,189 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       error: {
         code: 'INTERNAL_ERROR',
         message: POST_MESSAGES.internalError,
+      },
+    };
+  }
+};
+
+export type EditablePost = {
+  id: number;
+  slug: string;
+  title: string;
+  description: string;
+  isGeneratedDescription: boolean;
+  body: Block[];
+  tags: string[];
+  updatedAt: string;
+};
+
+export const getPostForEdit = async (postId: number, authorId: string): Promise<EditablePost | null> => {
+  if (!Number.isInteger(postId) || postId <= 0) return null;
+
+  const post = await findPostById(postId);
+  if (!post || post.authorId !== authorId) return null;
+
+  return {
+    id: post.id,
+    slug: toUrlSlug(post.slug, post.id),
+    title: post.title,
+    description: post.description,
+    isGeneratedDescription: post.isGeneratedDescription,
+    body: post.body as Block[],
+    tags: post.tags.map(({ tag }) => tag.name),
+    updatedAt: post.updatedAt.toISOString(),
+  };
+};
+
+export const updatePost = async (postId: number, input: unknown, authorId: string): Promise<UpdatePostResult> => {
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return {
+      ok: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: POST_MESSAGES.postNotFound,
+      },
+    };
+  }
+
+  try {
+    const validated = validatePostInput(input);
+    if (!validated.success) {
+      return {
+        ok: false,
+        error: {
+          code: 'VALIDATION_ERROR',
+          message: POST_MESSAGES.invalidInput,
+          fieldErrors: validated.fieldErrors,
+        },
+      };
+    }
+
+    const { title, body, description: userDescription, tags } = validated.data;
+    const isGeneratedDescription = !userDescription;
+    const description = userDescription ?? buildPostDescriptionFromBlocks(body, DESCRIPTION_MAX_LENGTH);
+    const plainText = collectTextFromBlocks(body);
+    const thumbnail = extractFirstImageUrl(body);
+
+    const updated = await updatePostRecord({
+      postId,
+      authorId,
+      slug: toBaseSlug(title),
+      title,
+      description,
+      isGeneratedDescription,
+      body: toPrismaInputJson(body),
+      plainText,
+      thumbnail,
+      readingTime: getReadingTime(plainText, countImageBlocks(body)),
+      tags,
+    });
+
+    if (updated.status === 'NOT_FOUND') {
+      return {
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: POST_MESSAGES.postNotFound,
+        },
+      };
+    }
+
+    if (updated.status === 'FORBIDDEN') {
+      return {
+        ok: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: POST_MESSAGES.forbidden,
+        },
+      };
+    }
+
+    if (isEmbeddingEnabled()) {
+      const embeddingSource = buildPostEmbeddingText({ title, description, tags, plainText });
+      after(async () => {
+        try {
+          const vector = await generateEmbedding(embeddingSource, 'document');
+          if (vector) {
+            await updatePostEmbedding(updated.post.id, toPgVectorLiteral(vector));
+          }
+        } catch {
+          // 임베딩 실패가 게시글 수정을 막지 않도록 무시
+        }
+      });
+    }
+
+    return {
+      ok: true,
+      post: {
+        id: updated.post.id,
+        slug: toUrlSlug(updated.post.slug, updated.post.id),
+        title: updated.post.title,
+        updatedAt: updated.post.updatedAt.toISOString(),
+        author: {
+          id: updated.post.author.id,
+          username: updated.post.author.username ?? '',
+          name: updated.post.author.name ?? '',
+          image: updated.post.author.image,
+        },
+      },
+    };
+  } catch {
+    return {
+      ok: false,
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: POST_MESSAGES.updateError,
+      },
+    };
+  }
+};
+
+export const deletePost = async (postId: number, authorId: string): Promise<DeletePostResult> => {
+  if (!Number.isInteger(postId) || postId <= 0) {
+    return {
+      ok: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: POST_MESSAGES.postNotFound,
+      },
+    };
+  }
+
+  try {
+    const deleted = await deletePostRecord({ postId, authorId });
+
+    if (deleted.status === 'NOT_FOUND') {
+      return {
+        ok: false,
+        error: {
+          code: 'NOT_FOUND',
+          message: POST_MESSAGES.postNotFound,
+        },
+      };
+    }
+
+    if (deleted.status === 'FORBIDDEN') {
+      return {
+        ok: false,
+        error: {
+          code: 'FORBIDDEN',
+          message: POST_MESSAGES.forbidden,
+        },
+      };
+    }
+
+    return {
+      ok: true,
+      postId: deleted.postId,
+      authorUsername: deleted.authorUsername,
+    };
+  } catch {
+    return {
+      ok: false,
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: POST_MESSAGES.deleteError,
       },
     };
   }

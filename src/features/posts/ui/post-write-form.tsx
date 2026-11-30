@@ -1,5 +1,6 @@
 'use client';
 
+import type { Block } from '@blocknote/core';
 import Editor from '@/components/editor';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
@@ -8,18 +9,37 @@ import { usePostWriteForm } from '@/features/posts/client/use-post-write-form';
 import { DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TITLE_MAX_LENGTH } from '@/features/posts/shared/post.rules';
 import { cn } from '@/lib/utils';
 import { Tag, X } from 'lucide-react';
-import { useRef, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent, type KeyboardEvent } from 'react';
 
 type PostWriteFormProps = {
+  postId?: number;
+  initialTitle?: string;
   initialDescription?: string;
   isGeneratedDescription?: boolean;
+  initialTags?: string[];
+  initialBody?: Block[];
 };
 
-const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWriteFormProps) => {
+const adjustTextareaHeight = (textarea: HTMLTextAreaElement | null) => {
+  if (!textarea) return;
+  textarea.style.height = '0px';
+  textarea.style.height = `${textarea.scrollHeight}px`;
+};
+
+const PostWriteForm = ({
+  postId,
+  initialTitle,
+  initialDescription,
+  isGeneratedDescription,
+  initialTags,
+  initialBody,
+}: PostWriteFormProps) => {
+  const titleRef = useRef<HTMLTextAreaElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const focusEditorRef = useRef<(() => void) | null>(null);
 
   const {
+    isEditMode,
     isSubmitting,
     title,
     description,
@@ -36,13 +56,24 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
     onTagRemove,
     onBodyChange,
     handleSubmit,
-  } = usePostWriteForm({ initialDescription, isGeneratedDescription });
+  } = usePostWriteForm({
+    postId,
+    initialTitle,
+    initialDescription,
+    isGeneratedDescription,
+    initialTags,
+    initialBody,
+  });
+
+  useEffect(() => {
+    adjustTextareaHeight(titleRef.current);
+    adjustTextareaHeight(descriptionRef.current);
+  }, []);
 
   // Textarea의 높이를 내용에 맞게 자동으로 조절하는 핸들러
   const handleTextareaChange = (e: ChangeEvent<HTMLTextAreaElement>, onChange: (value: string) => void) => {
     const textarea = e.currentTarget;
-    textarea.style.height = '0px';
-    textarea.style.height = `${textarea.scrollHeight}px`;
+    adjustTextareaHeight(textarea);
     onChange(textarea.value);
   };
 
@@ -85,7 +116,7 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
     <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit} noValidate>
       <div className="pointer-events-none sticky top-20 z-10 flex items-center justify-end gap-3">
         <Button type="submit" disabled={isSubmitting} className="pointer-events-auto min-w-20">
-          {isSubmitting ? '등록 중...' : '글쓰기'}
+          {isEditMode ? (isSubmitting ? '수정 중...' : '수정') : isSubmitting ? '등록 중...' : '글쓰기'}
         </Button>
       </div>
 
@@ -94,6 +125,7 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
           제목
         </label>
         <textarea
+          ref={titleRef}
           id="title"
           name="title"
           placeholder="제목"
@@ -187,7 +219,7 @@ const PostWriteForm = ({ initialDescription, isGeneratedDescription }: PostWrite
 
       <section aria-label="본문 입력" className="flex flex-col gap-2">
         <div className="min-h-80 pb-16">
-          <Editor onChange={onBodyChange} focusRef={focusEditorRef} />
+          <Editor initialContent={initialBody} onChange={onBodyChange} focusRef={focusEditorRef} />
         </div>
       </section>
     </form>

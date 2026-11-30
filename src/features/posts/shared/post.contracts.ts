@@ -33,6 +33,52 @@ export type CreatePostFailure = {
 
 export type CreatePostResult = CreatePostSuccess | CreatePostFailure;
 
+export type UpdatePostInput = CreatePostInput;
+export type UpdatePostErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'NOT_FOUND'
+  | 'INTERNAL_ERROR';
+
+export type UpdatePostSuccess = {
+  ok: true;
+  post: {
+    id: number;
+    slug: string;
+    title: string;
+    updatedAt: string;
+    author: Author;
+  };
+};
+
+export type UpdatePostFailure = {
+  ok: false;
+  error: {
+    code: UpdatePostErrorCode;
+    message: string;
+    fieldErrors?: PostFieldErrors;
+  };
+};
+
+export type UpdatePostResult = UpdatePostSuccess | UpdatePostFailure;
+
+export type DeletePostErrorCode = 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'INTERNAL_ERROR';
+
+export type DeletePostResult =
+  | {
+      ok: true;
+      postId: number;
+      authorUsername: string;
+    }
+  | {
+      ok: false;
+      error: {
+        code: DeletePostErrorCode;
+        message: string;
+      };
+    };
+
 export type ViewerInfo = {
   id: string;
   username: string | null;

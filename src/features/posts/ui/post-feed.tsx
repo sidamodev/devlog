@@ -26,6 +26,7 @@ type PostFeedProps = {
   canFetchNextPage?: boolean;
   onFetchNextPage?: () => void;
   hideAuthor?: boolean;
+  renderItemActions?: (post: PostSummary) => ReactNode;
   onItemClick?: (post: PostSummary) => void;
   emptyState: ReactNode;
 };
@@ -42,6 +43,7 @@ export function PostFeed({
   canFetchNextPage = true,
   onFetchNextPage,
   hideAuthor = false,
+  renderItemActions,
   onItemClick,
   emptyState,
 }: PostFeedProps) {
@@ -83,7 +85,11 @@ export function PostFeed({
             className="pt-5 pb-3.5 first:pt-1 sm:pt-6 sm:pb-4"
             onClick={onItemClick ? () => onItemClick(post) : undefined}
           >
-            <PostListItem post={post} hideAuthor={hideAuthor} />
+            <PostListItem
+              post={post}
+              hideAuthor={hideAuthor}
+              extraActions={renderItemActions?.(post)}
+            />
           </li>
         ))}
       </ul>

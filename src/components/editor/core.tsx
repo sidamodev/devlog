@@ -25,18 +25,25 @@ const HIDDEN_SLASH_MENU_KEYS = [
   'heading_6',
 ] as const;
 
+const editorSchema = BlockNoteSchema.create().extend({
+  blockSpecs: { codeBlock: createCodeBlockSpec(codeBlockOptions) },
+});
+
 export type EditorCoreProps = {
+  initialContent?: Block[];
   onChange?: (blocks: Block[]) => void;
   focusRef?: RefObject<(() => void) | null>;
 };
 
-const EditorCore = ({ onChange, focusRef }: EditorCoreProps) => {
+const EditorCore = ({ initialContent, onChange, focusRef }: EditorCoreProps) => {
   const { resolvedTheme } = useTheme();
   const editor = useCreateBlockNote({
     dictionary: ko,
-    schema: BlockNoteSchema.create().extend({
-      blockSpecs: { codeBlock: createCodeBlockSpec(codeBlockOptions) },
-    }),
+    schema: editorSchema,
+    initialContent:
+      initialContent && initialContent.length > 0
+        ? (initialContent as (typeof editorSchema.PartialBlock)[])
+        : undefined,
     sideMenu: {
       hoverMargin: 64,
     },

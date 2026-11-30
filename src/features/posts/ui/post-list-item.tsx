@@ -4,13 +4,15 @@ import type { PostSummary } from '@/features/posts/shared/post.types';
 import { PostActionBar } from '@/features/posts/ui/post-action-bar';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 type PostListItemProps = {
   post: PostSummary;
   hideAuthor?: boolean;
+  extraActions?: ReactNode;
 };
 
-const PostListItem = ({ post, hideAuthor = false }: PostListItemProps) => {
+const PostListItem = ({ post, hideAuthor = false, extraActions }: PostListItemProps) => {
   return (
     <article className="flex flex-col">
       <header className="mb-2.5 flex items-center gap-2 text-sm">
@@ -72,6 +74,7 @@ const PostListItem = ({ post, hideAuthor = false }: PostListItemProps) => {
           commentCount={post.commentCount}
           bookmarkCount={post.bookmarkCount}
           commentHref={`/@${post.author.username}/${post.slug}#comments`}
+          extraActions={extraActions}
         />
       </footer>
     </article>

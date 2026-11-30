@@ -5,7 +5,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
 import { useProfilePostList } from '@/features/posts/client/use-profile-post-list';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
-import type { PostListResponse } from '@/features/posts/shared/post.types';
+import type { PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
+import { PostAuthorMenu } from '@/features/posts/ui/post-author-menu';
 import { PostFeed } from '@/features/posts/ui/post-feed';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
@@ -28,6 +29,7 @@ type ProfileTabPanelProps = {
   isActive: boolean;
   initialPage?: PostListResponse;
   hideAuthor?: boolean;
+  renderItemActions?: (post: PostSummary) => ReactNode;
   emptyTitle: string;
   emptyAction?: ReactNode;
 };
@@ -38,6 +40,7 @@ const ProfileTabPanel = ({
   isActive,
   initialPage,
   hideAuthor = false,
+  renderItemActions,
   emptyTitle,
   emptyAction,
 }: ProfileTabPanelProps) => {
@@ -72,6 +75,7 @@ const ProfileTabPanel = ({
       canFetchNextPage={isActive}
       onFetchNextPage={() => void fetchNextPage()}
       hideAuthor={hideAuthor}
+      renderItemActions={renderItemActions}
       emptyState={
         <div className="flex min-h-48 flex-col items-center justify-center px-4 py-12 text-center">
           <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
@@ -130,6 +134,7 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           isActive={activeTab === 'posts'}
           initialPage={initialTab === 'posts' ? initialPage : undefined}
           hideAuthor
+          renderItemActions={(post) => <PostAuthorMenu postId={post.id} postTitle={post.title} />}
           emptyTitle="아직 작성한 글이 없습니다."
           emptyAction={
             <Button asChild>

@@ -1,19 +1,15 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
 import { PostActionBar } from '@/features/posts/ui/post-action-bar';
+import { PostAuthorMenu } from '@/features/posts/ui/post-author-menu';
 import { cn } from '@/lib/utils';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { LuCheck, LuEllipsis, LuLink2, LuPencil, LuTrash2 } from 'react-icons/lu';
+import { LuCheck, LuLink2 } from 'react-icons/lu';
 import { toast } from 'sonner';
 
 export const APP_HEADER_ID = 'app-header';
@@ -96,7 +92,16 @@ function PostShareButton({ tooltipSide = 'top' }: { tooltipSide?: 'top' | 'botto
   );
 }
 
-function PostAuthorMoreMenu({ postAuthorId }: { postAuthorId: string }) {
+function PostAuthorMoreMenu({
+  postId,
+  postAuthorId,
+  postTitle,
+}: {
+  postId: number;
+  postAuthorId: string;
+  postTitle?: string;
+}) {
+  const router = useRouter();
   const { data: reactions } = useViewerReactions();
   const isAuthor = reactions?.authenticated && reactions.viewer?.id === postAuthorId;
 
@@ -105,41 +110,22 @@ function PostAuthorMoreMenu({ postAuthorId }: { postAuthorId: string }) {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="게시글 관리 메뉴"
-          className="size-8 rounded-full text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <LuEllipsis className="size-4" aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-36">
-        <DropdownMenuItem disabled className="justify-between">
-          <span className="flex items-center gap-2">
-            <LuPencil className="size-3.5" />
-            수정
-          </span>
-          <span className="text-[11px] text-muted-foreground">준비중</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem disabled className="justify-between text-destructive focus:text-destructive">
-          <span className="flex items-center gap-2">
-            <LuTrash2 className="size-3.5" />
-            삭제
-          </span>
-          <span className="text-[11px] text-muted-foreground">준비중</span>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <PostAuthorMenu
+      postId={postId}
+      postTitle={postTitle}
+      icon="horizontal"
+      onDeleted={(authorUsername) => {
+        router.replace(authorUsername ? `/@${authorUsername}` : '/');
+        router.refresh();
+      }}
+    />
   );
 }
 
 type PostHeaderActionBarProps = {
   postId: number;
   postAuthorId: string;
+  postTitle?: string;
   likeCount: number;
   commentCount: number;
   bookmarkCount: number;
@@ -148,6 +134,7 @@ type PostHeaderActionBarProps = {
 export function PostHeaderActionBar({
   postId,
   postAuthorId,
+  postTitle,
   likeCount,
   commentCount,
   bookmarkCount,
@@ -165,7 +152,7 @@ export function PostHeaderActionBar({
         extraActions={
           <>
             <PostShareButton />
-            <PostAuthorMoreMenu postAuthorId={postAuthorId} />
+            <PostAuthorMoreMenu postId={postId} postAuthorId={postAuthorId} postTitle={postTitle} />
           </>
         }
       />

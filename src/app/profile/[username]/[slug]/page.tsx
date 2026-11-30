@@ -94,6 +94,7 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
           <PostHeaderActionBar
             postId={post.id}
             postAuthorId={post.authorId}
+            postTitle={post.title}
             likeCount={post.likeCount}
             commentCount={commentCount}
             bookmarkCount={post.bookmarkCount}

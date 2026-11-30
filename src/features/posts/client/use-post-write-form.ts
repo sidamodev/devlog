@@ -1,13 +1,13 @@
 'use client';
 
 import type { Block } from '@blocknote/core';
-import { createPostAction } from '@/features/posts/server/actions';
+import { createPostAction, updatePostAction } from '@/features/posts/server/actions';
 import { POST_MESSAGES, TAG_MAX_COUNT, type PostFieldErrors } from '@/features/posts/shared/post.rules';
 import { validatePostInput } from '@/features/posts/shared/post.schema';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useCallback, useMemo, useReducer, useRef, type KeyboardEvent } from 'react';
+import { useCallback, useMemo, useReducer, useRef, useTransition, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 
 type FormValues = {
@@ -32,12 +32,15 @@ type Action =
   | { type: 'TAG_LAST_REMOVED' }
   | { type: 'SET_ERRORS'; errors: PostFieldErrors }
   | { type: 'SUBMIT_STARTED' }
-  | { type: 'SUBMIT_ENDED' }
-  | { type: 'SUBMIT_SUCCEEDED' };
+  | { type: 'SUBMIT_ENDED' };
 
-type UsePostWriteFormOptions = {
+export type UsePostWriteFormOptions = {
+  postId?: number;
+  initialTitle?: string;
   initialDescription?: string;
   isGeneratedDescription?: boolean;
+  initialTags?: string[];
+  initialBody?: Block[];
 };
 
 const resolveInitialDescription = ({ initialDescription, isGeneratedDescription }: UsePostWriteFormOptions): string => {
@@ -48,15 +51,16 @@ const resolveInitialDescription = ({ initialDescription, isGeneratedDescription 
 const createInitialState = (options: UsePostWriteFormOptions): FormState => ({
   isSubmitting: false,
   values: {
-    title: '',
+    title: options.initialTitle ?? '',
     description: resolveInitialDescription(options),
-    tags: [],
+    tags: options.initialTags ?? [],
     tagInput: '',
   },
   fieldErrors: {},
 });
 
-const postSuccessMessage = '게시글이 등록되었습니다.';
+const postCreateSuccessMessage = '게시글이 등록되었습니다.';
+const postUpdateSuccessMessage = '게시글이 수정되었습니다.';
 
 const appendUniqueTags = (currentTags: string[], tagsToAdd: string[]): string[] => {
   if (tagsToAdd.length === 0) return currentTags;
@@ -167,11 +171,6 @@ const reducer = (state: FormState, action: Action): FormState => {
         ...state,
         isSubmitting: false,
       };
-    case 'SUBMIT_SUCCEEDED':
-      return {
-        ...state,
-        isSubmitting: true,
-      };
     default:
       return state;
   }
@@ -181,7 +180,10 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reducer, options, createInitialState);
-  const bodyRef = useRef<Block[]>([]);
+  const [isNavigating, startTransition] = useTransition();
+  const bodyRef = useRef<Block[]>(options.initialBody ?? []);
+  const isEditMode = typeof options.postId === 'number';
+  const isSubmitting = state.isSubmitting || isNavigating;
 
   const titleLength = useMemo(() => state.values.title.trim().length, [state.values.title]);
   const isTagLimitReached = state.values.tags.length >= TAG_MAX_COUNT;
@@ -219,7 +221,12 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   };
 
   const onTagInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
+    if (event.nativeEvent.isComposing) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+      }
+      return;
+    }
 
     if (event.key === ',' || event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
@@ -262,7 +269,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (state.isSubmitting) return;
+    if (isSubmitting) return;
 
     const validated = validatePostInput({
       title: state.values.title,
@@ -281,12 +288,16 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
 
     try {
       dispatch({ type: 'SUBMIT_STARTED' });
-      const result = await createPostAction({
+      const payload = {
         title: validated.data.title,
         body: validated.data.body,
         description: validated.data.description,
         tags: validated.data.tags,
-      });
+      };
+      const result =
+        options.postId !== undefined
+          ? await updatePostAction(options.postId, payload)
+          : await createPostAction(payload);
 
       if (!result.ok) {
         if (result.error.code === 'USERNAME_REQUIRED') {
@@ -308,18 +319,21 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
         return;
       }
 
-      dispatch({ type: 'SUBMIT_SUCCEEDED' });
-      await queryClient.invalidateQueries({ queryKey: postKeys.lists() });
-      toast.success(postSuccessMessage);
-      router.push(`/@${result.post.author.username}/${result.post.slug}`);
+      void queryClient.invalidateQueries({ queryKey: postKeys.lists() });
+      toast.success(isEditMode ? postUpdateSuccessMessage : postCreateSuccessMessage);
+      startTransition(() => {
+        router.push(`/@${result.post.author.username}/${result.post.slug}`);
+      });
+      dispatch({ type: 'SUBMIT_ENDED' });
     } catch {
-      toast.error(POST_MESSAGES.internalError);
+      toast.error(isEditMode ? POST_MESSAGES.updateError : POST_MESSAGES.internalError);
       dispatch({ type: 'SUBMIT_ENDED' });
     }
   };
 
   return {
-    isSubmitting: state.isSubmitting,
+    isEditMode,
+    isSubmitting,
     title: state.values.title,
     description: state.values.description,
     tags: state.values.tags,
