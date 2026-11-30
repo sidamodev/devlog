@@ -8,6 +8,7 @@ export const GET = async () => {
   if (!currentUser) {
     const payload: ViewerReactionsResponse = {
       authenticated: false,
+      viewer: null,
       likedPostIds: [],
       bookmarkedPostIds: [],
     };
@@ -17,6 +18,12 @@ export const GET = async () => {
   const { likedPostIds, bookmarkedPostIds } = await findViewerReactionIds(currentUser.id);
   const payload: ViewerReactionsResponse = {
     authenticated: true,
+    viewer: {
+      id: currentUser.id,
+      username: currentUser.username,
+      name: currentUser.name,
+      image: currentUser.image,
+    },
     likedPostIds,
     bookmarkedPostIds,
   };

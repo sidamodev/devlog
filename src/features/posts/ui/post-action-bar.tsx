@@ -4,13 +4,13 @@ import { LoginModal } from '@/components/auth/login-modal';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
+  usePostCounts,
   useTogglePostBookmark,
   useTogglePostLike,
   useViewerReactions,
 } from '@/features/posts/client/use-post-reactions';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { useState } from 'react';
 import { AiFillLike, AiOutlineLike } from 'react-icons/ai';
 import { IoBookmark, IoBookmarkOutline, IoChatbubbleOutline } from 'react-icons/io5';
 
@@ -20,7 +20,9 @@ type PostActionBarProps = {
   commentCount: number;
   bookmarkCount: number;
   commentHref?: string;
+  onCommentClick?: () => void;
   size?: 'sm' | 'md';
+  variant?: 'bar' | 'pill';
   className?: string;
 };
 
@@ -30,22 +32,23 @@ export function PostActionBar({
   commentCount,
   bookmarkCount,
   commentHref,
+  onCommentClick,
   size = 'sm',
+  variant = 'bar',
   className,
 }: PostActionBarProps) {
   const { data: reactions } = useViewerReactions();
+  const { data: syncedCounts } = usePostCounts(postId);
   const likeMutation = useTogglePostLike(postId);
   const bookmarkMutation = useTogglePostBookmark(postId);
-
-  const [overrideLikeCount, setOverrideLikeCount] = useState<number | null>(null);
-  const [overrideBookmarkCount, setOverrideBookmarkCount] = useState<number | null>(null);
 
   const isAuthenticated = reactions?.authenticated ?? false;
   const isLiked = reactions?.likedPostIds.includes(postId) ?? false;
   const isBookmarked = reactions?.bookmarkedPostIds.includes(postId) ?? false;
 
-  const displayedLikeCount = overrideLikeCount ?? likeCount;
-  const displayedBookmarkCount = overrideBookmarkCount ?? bookmarkCount;
+  const displayedLikeCount = syncedCounts?.likeCount ?? likeCount;
+  const displayedCommentCount = syncedCounts?.commentCount ?? commentCount;
+  const displayedBookmarkCount = syncedCounts?.bookmarkCount ?? bookmarkCount;
 
   const buttonHeightClass = size === 'md' ? 'h-9' : 'h-8';
   const iconSizeClass = size === 'md' ? 'size-[18px]' : 'size-4';
@@ -55,28 +58,14 @@ export function PostActionBar({
     if (likeMutation.isPending) return;
     const nextLiked = !isLiked;
     const nextCount = Math.max(0, displayedLikeCount + (nextLiked ? 1 : -1));
-    setOverrideLikeCount(nextCount);
-    likeMutation.mutate(
-      { nextLiked, nextCount },
-      {
-        onSuccess: (result) => setOverrideLikeCount(result.likeCount),
-        onError: () => setOverrideLikeCount(null),
-      },
-    );
+    likeMutation.mutate({ nextLiked, nextCount });
   };
 
   const handleToggleBookmark = () => {
     if (bookmarkMutation.isPending) return;
     const nextBookmarked = !isBookmarked;
     const nextCount = Math.max(0, displayedBookmarkCount + (nextBookmarked ? 1 : -1));
-    setOverrideBookmarkCount(nextCount);
-    bookmarkMutation.mutate(
-      { nextBookmarked, nextCount },
-      {
-        onSuccess: (result) => setOverrideBookmarkCount(result.bookmarkCount),
-        onError: () => setOverrideBookmarkCount(null),
-      },
-    );
+    bookmarkMutation.mutate({ nextBookmarked, nextCount });
   };
 
   const likeButton = (
@@ -90,7 +79,7 @@ export function PostActionBar({
       onClick={isAuthenticated ? handleToggleLike : undefined}
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-0.5 active:scale-95 transition-all',
+        'rounded-full px-2.5 gap-1 active:scale-95 transition-all',
         isLiked ? 'text-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
@@ -106,8 +95,38 @@ export function PostActionBar({
   const commentContent = (
     <>
       <IoChatbubbleOutline className={iconSizeClass} aria-hidden="true" />
-      <span className={countTextClass}>{commentCount}</span>
+      <span className={countTextClass}>{displayedCommentCount}</span>
     </>
+  );
+
+  const commentButton = commentHref ? (
+    <Button
+      asChild
+      variant="ghost"
+      size="sm"
+      className={cn(
+        buttonHeightClass,
+        'rounded-full px-2.5 gap-1 text-muted-foreground hover:text-foreground transition-colors',
+      )}
+    >
+      <Link href={commentHref} aria-label={`댓글 ${displayedCommentCount}개 보기`}>
+        {commentContent}
+      </Link>
+    </Button>
+  ) : (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={onCommentClick}
+      aria-label={`댓글 ${displayedCommentCount}개`}
+      className={cn(
+        buttonHeightClass,
+        'rounded-full px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
+      )}
+    >
+      {commentContent}
+    </Button>
   );
 
   const bookmarkLabel = isBookmarked ? '북마크 해제' : '북마크 저장';
@@ -135,53 +154,36 @@ export function PostActionBar({
     </Button>
   );
 
+  const bookmarkControl = isAuthenticated ? (
+    <TooltipProvider delayDuration={300}>
+      <Tooltip>
+        <TooltipTrigger asChild>{bookmarkButton}</TooltipTrigger>
+        <TooltipContent side="top">{bookmarkLabel}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  ) : (
+    <LoginModal trigger={bookmarkButton} />
+  );
+
+  if (variant === 'pill') {
+    return (
+      <div className={cn('flex items-center gap-0.5', className)}>
+        {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
+        {commentButton}
+        <div className="mx-1 h-4 w-px bg-border/80" aria-hidden="true" />
+        {bookmarkControl}
+      </div>
+    );
+  }
+
   return (
     <div className={cn('flex w-full items-center justify-between', className)}>
       <div className="-ml-2.5 flex items-center gap-1">
         {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
-
-        {commentHref ? (
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className={cn(
-              buttonHeightClass,
-              'rounded-full px-2.5 gap-0.5 text-muted-foreground hover:text-foreground transition-colors',
-            )}
-          >
-            <Link href={commentHref} aria-label={`댓글 ${commentCount}개 보기`}>
-              {commentContent}
-            </Link>
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`댓글 ${commentCount}개`}
-            className={cn(
-              buttonHeightClass,
-              'rounded-full px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
-            )}
-          >
-            {commentContent}
-          </Button>
-        )}
+        {commentButton}
       </div>
 
-      <div className="-mr-2 flex items-center">
-        {isAuthenticated ? (
-          <TooltipProvider delayDuration={300}>
-            <Tooltip>
-              <TooltipTrigger asChild>{bookmarkButton}</TooltipTrigger>
-              <TooltipContent side="top">{bookmarkLabel}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        ) : (
-          <LoginModal trigger={bookmarkButton} />
-        )}
-      </div>
+      <div className="-mr-2 flex items-center">{bookmarkControl}</div>
     </div>
   );
 }

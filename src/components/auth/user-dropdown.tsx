@@ -38,6 +38,7 @@ export function UserDropdown({ profileHref, user }: UserDropdownProps) {
         onSuccess: () => {
           queryClient.setQueryData(postKeys.viewerReactions(), {
             authenticated: false,
+            viewer: null,
             likedPostIds: [],
             bookmarkedPostIds: [],
           });

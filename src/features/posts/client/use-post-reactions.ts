@@ -16,6 +16,12 @@ import { toast } from 'sonner';
 
 type PostCollectionPage = PostListResponse | PostSearchResponse;
 
+export type PostCountsPatch = {
+  likeCount?: number;
+  commentCount?: number;
+  bookmarkCount?: number;
+};
+
 const toggleIdInList = (ids: number[], postId: number, active: boolean): number[] => {
   const exists = ids.includes(postId);
   if (active) {
@@ -24,11 +30,12 @@ const toggleIdInList = (ids: number[], postId: number, active: boolean): number[
   return exists ? ids.filter((id) => id !== postId) : ids;
 };
 
-const patchPostCountsInInfiniteCaches = (
-  queryClient: QueryClient,
-  postId: number,
-  patch: { likeCount?: number; bookmarkCount?: number },
-) => {
+export const patchPostCounts = (queryClient: QueryClient, postId: number, patch: PostCountsPatch) => {
+  queryClient.setQueryData<PostCountsPatch>(postKeys.counts(postId), (prev) => ({
+    ...prev,
+    ...patch,
+  }));
+
   const updateInfinite = (old: InfiniteData<PostCollectionPage> | undefined) => {
     if (!old?.pages) return old;
 
@@ -44,6 +51,7 @@ const patchPostCountsInInfiniteCaches = (
         return {
           ...post,
           ...(patch.likeCount !== undefined ? { likeCount: patch.likeCount } : {}),
+          ...(patch.commentCount !== undefined ? { commentCount: patch.commentCount } : {}),
           ...(patch.bookmarkCount !== undefined ? { bookmarkCount: patch.bookmarkCount } : {}),
         };
       });
@@ -59,6 +67,15 @@ const patchPostCountsInInfiniteCaches = (
     { queryKey: [...postKeys.all, 'search'] },
     updateInfinite,
   );
+};
+
+export const usePostCounts = (postId: number) => {
+  return useQuery<PostCountsPatch>({
+    queryKey: postKeys.counts(postId),
+    queryFn: () => ({}),
+    enabled: false,
+    staleTime: Infinity,
+  });
 };
 
 const isProfileBookmarkQuery = (queryKey: readonly unknown[]) =>
@@ -128,7 +145,7 @@ export const useTogglePostLike = (postId: number) => {
         });
       }
 
-      patchPostCountsInInfiniteCaches(queryClient, postId, { likeCount: optimistic.nextCount });
+      patchPostCounts(queryClient, postId, { likeCount: optimistic.nextCount });
 
       return { prevReactions, prevCount: optimistic.nextLiked ? optimistic.nextCount - 1 : optimistic.nextCount + 1 };
     },
@@ -137,7 +154,7 @@ export const useTogglePostLike = (postId: number) => {
         queryClient.setQueryData(postKeys.viewerReactions(), context.prevReactions);
       }
       if (context) {
-        patchPostCountsInInfiniteCaches(queryClient, postId, { likeCount: Math.max(0, context.prevCount) });
+        patchPostCounts(queryClient, postId, { likeCount: Math.max(0, context.prevCount) });
       }
       toast.error(error instanceof Error ? error.message : '좋아요 처리 중 오류가 발생했습니다.');
     },
@@ -150,7 +167,7 @@ export const useTogglePostLike = (postId: number) => {
             }
           : prev,
       );
-      patchPostCountsInInfiniteCaches(queryClient, result.postId, { likeCount: result.likeCount });
+      patchPostCounts(queryClient, result.postId, { likeCount: result.likeCount });
     },
   });
 };
@@ -177,7 +194,7 @@ export const useTogglePostBookmark = (postId: number) => {
         });
       }
 
-      patchPostCountsInInfiniteCaches(queryClient, postId, { bookmarkCount: optimistic.nextCount });
+      patchPostCounts(queryClient, postId, { bookmarkCount: optimistic.nextCount });
       if (!optimistic.nextBookmarked) {
         removePostFromBookmarkCache(queryClient, postId);
       }
@@ -192,7 +209,7 @@ export const useTogglePostBookmark = (postId: number) => {
         queryClient.setQueryData(postKeys.viewerReactions(), context.prevReactions);
       }
       if (context) {
-        patchPostCountsInInfiniteCaches(queryClient, postId, { bookmarkCount: Math.max(0, context.prevCount) });
+        patchPostCounts(queryClient, postId, { bookmarkCount: Math.max(0, context.prevCount) });
       }
       syncProfileBookmarkQueries(queryClient);
       toast.error(error instanceof Error ? error.message : '북마크 처리 중 오류가 발생했습니다.');
@@ -206,7 +223,7 @@ export const useTogglePostBookmark = (postId: number) => {
             }
           : prev,
       );
-      patchPostCountsInInfiniteCaches(queryClient, result.postId, { bookmarkCount: result.bookmarkCount });
+      patchPostCounts(queryClient, result.postId, { bookmarkCount: result.bookmarkCount });
       syncProfileBookmarkQueries(queryClient);
     },
   });

@@ -1,6 +1,8 @@
 import { BlockRenderer } from '@/components/block-renderer/block-renderer';
+import { getPostCommentsResponse } from '@/features/posts/server/comment.service';
 import { getPostDetail } from '@/features/posts/server/service';
 import PostContent from '@/features/posts/ui/post-content';
+import { PostFloatingActionBar, PostHeaderActionBar } from '@/features/posts/ui/post-engagement-bars';
 import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
 import { safeDecodeURIComponent } from '@/lib/safe-url';
@@ -75,6 +77,9 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
     notFound();
   }
 
+  const initialComments = await getPostCommentsResponse(post.id);
+  const commentCount = initialComments?.commentCount ?? post.commentCount;
+
   return (
     <>
       <PostHeader
@@ -86,13 +91,27 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
         readingTime={post.readingTime}
         tags={post.tags}
       />
+      <PostHeaderActionBar
+        postId={post.id}
+        likeCount={post.likeCount}
+        commentCount={commentCount}
+        bookmarkCount={post.bookmarkCount}
+      />
       <PostContent>
         <BlockRenderer blocks={post.body} />
       </PostContent>
       <PostFooter
         postId={post.id}
+        postAuthorId={post.authorId}
         likeCount={post.likeCount}
-        commentCount={post.commentCount}
+        commentCount={commentCount}
+        bookmarkCount={post.bookmarkCount}
+        initialComments={initialComments}
+      />
+      <PostFloatingActionBar
+        postId={post.id}
+        likeCount={post.likeCount}
+        commentCount={commentCount}
         bookmarkCount={post.bookmarkCount}
       />
     </>

@@ -22,7 +22,7 @@ const PostHeader = ({
   tags,
 }: PostHeaderProps) => {
   return (
-    <header className="mb-8">
+    <header className="mb-5">
       {/* Tags */}
       {tags && tags.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-6">

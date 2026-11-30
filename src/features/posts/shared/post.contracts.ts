@@ -33,8 +33,16 @@ export type CreatePostFailure = {
 
 export type CreatePostResult = CreatePostSuccess | CreatePostFailure;
 
+export type ViewerInfo = {
+  id: string;
+  username: string | null;
+  name: string | null;
+  image: string | null;
+};
+
 export type ViewerReactionsResponse = {
   authenticated: boolean;
+  viewer: ViewerInfo | null;
   likedPostIds: number[];
   bookmarkedPostIds: number[];
 };
