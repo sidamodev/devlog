@@ -5,7 +5,7 @@ import { safeDecodeURIComponent } from '@/lib/safe-url';
 import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { cache } from 'react';
-import { findUserById, findUserProfileByUsername } from './repository';
+import { findUserById, findUserConnectedProviders, findUserProfileByUsername } from './repository';
 
 export const getCurrentUser = cache(async () => {
   await connection();
@@ -21,10 +21,17 @@ export const getCurrentUser = cache(async () => {
   return findUserById(userId);
 });
 
+export const getConnectedAuthProviders = cache(async (userId: string): Promise<string[]> => {
+  return findUserConnectedProviders(userId);
+});
+
 export type PublicProfile = {
   id: string;
   username: string;
   name: string | null;
+  bio: string | null;
+  githubUrl: string | null;
+  websiteUrl: string | null;
   image: string | null;
   createdAt: string;
   counts: {
@@ -54,6 +61,9 @@ export const getPublicProfile = cache(async (rawUsername: string): Promise<Publi
     id: profile.id,
     username: profile.username,
     name: profile.name,
+    bio: profile.bio,
+    githubUrl: profile.githubUrl,
+    websiteUrl: profile.websiteUrl,
     image: profile.image,
     createdAt: profile.createdAt.toISOString(),
     counts: {

@@ -14,17 +14,30 @@ const EDITED_THRESHOLD_MS = 1000;
 export const isCommentEdited = (createdAt: Date, updatedAt: Date): boolean =>
   updatedAt.getTime() - createdAt.getTime() > EDITED_THRESHOLD_MS;
 
-export const toCommentAuthor = (author: {
-  id: string;
-  username: string | null;
-  name: string | null;
-  image: string | null;
-}): Author => ({
-  id: author.id,
-  username: author.username ?? '',
-  name: author.name ?? author.username ?? '사용자',
-  image: author.image,
-});
+export const toCommentAuthor = (
+  author: {
+    id: string;
+    username: string | null;
+    name: string | null;
+    image: string | null;
+  } | null,
+): Author => {
+  if (!author) {
+    return {
+      id: '',
+      username: '',
+      name: '탈퇴한 사용자',
+      image: null,
+    };
+  }
+
+  return {
+    id: author.id,
+    username: author.username ?? '',
+    name: author.name ?? author.username ?? '사용자',
+    image: author.image,
+  };
+};
 
 const EMPTY_DELETED_AUTHOR: Author = {
   id: '',
@@ -57,7 +70,7 @@ export const getPostCommentsResponse = async (postId: number): Promise<PostComme
       postId: reply.postId,
       parentId: thread.id,
       content: reply.content,
-      authorId: reply.authorId,
+      authorId: reply.authorId ?? '',
       author: toCommentAuthor(reply.author),
       createdAt: reply.createdAt.toISOString(),
       updatedAt: reply.updatedAt.toISOString(),
@@ -69,7 +82,7 @@ export const getPostCommentsResponse = async (postId: number): Promise<PostComme
       postId: thread.postId,
       parentId: null,
       content: isDeleted ? '' : thread.content,
-      authorId: isDeleted ? '' : thread.authorId,
+      authorId: isDeleted ? '' : (thread.authorId ?? ''),
       author: isDeleted ? EMPTY_DELETED_AUTHOR : toCommentAuthor(thread.author),
       createdAt: thread.createdAt.toISOString(),
       updatedAt: thread.updatedAt.toISOString(),

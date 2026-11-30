@@ -116,7 +116,7 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
 
   return (
     <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-      <TabsList variant="line" className="mb-2 w-full justify-start border-b px-2 sm:px-6">
+      <TabsList variant="line" className="mb-2 w-full justify-start border-b px-0 sm:px-6">
         <TabsTrigger value="posts" className="sm:flex-none sm:px-4">
           <span>게시글</span>
           <span className="text-xs font-normal tabular-nums text-muted-foreground">{counts.posts}</span>

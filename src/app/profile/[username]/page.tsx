@@ -5,13 +5,18 @@ import {
   getBookmarkedPostListResponse,
 } from '@/features/posts/server/service';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
-import { getCurrentUser, getPublicProfile } from '@/features/users/server/service';
+import { getConnectedAuthProviders, getCurrentUser, getPublicProfile } from '@/features/users/server/service';
+import { formatGithubDisplayLabel, formatWebsiteDisplayLabel } from '@/features/users/shared/profile.rules';
+import { ProfileSettingsModal } from '@/features/users/ui/profile-settings-modal';
 import { ProfileTabs } from '@/features/users/ui/profile-tabs';
 import { formatJoinedDate } from '@/lib/format-date';
+import { sanitizeLinkUrl } from '@/lib/safe-url';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { FaGithub } from 'react-icons/fa';
+import { LuGlobe } from 'react-icons/lu';
 
 type ProfilePageProps = {
   params: Promise<{ username: string }>;
@@ -56,12 +61,15 @@ export const generateMetadata = async ({ params }: Pick<ProfilePageProps, 'param
 
 const ProfileSkeleton = () => (
   <section aria-hidden="true" className="w-full sm:max-w-3xl">
-    <div className="mb-6 rounded-3xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:p-6">
-      <div className="flex items-start gap-4">
-        <div className="size-16 rounded-full bg-muted animate-pulse" />
-        <div className="flex-1 space-y-2 pt-1">
+    <div className="mb-4 px-0 pt-2 pb-4 sm:mb-5 sm:px-6 sm:pt-4">
+      <div className="flex items-start gap-4 sm:gap-5">
+        <div className="size-14 shrink-0 rounded-full bg-muted animate-pulse sm:size-16" />
+        <div className="flex-1 space-y-2 pt-0.5">
           <div className="h-6 w-36 rounded-md bg-muted animate-pulse" />
           <div className="h-4 w-24 rounded-md bg-muted animate-pulse" />
+          <div className="pt-1">
+            <div className="h-3.5 w-56 rounded bg-muted animate-pulse" />
+          </div>
         </div>
       </div>
     </div>
@@ -81,44 +89,109 @@ async function ProfileContent({ params, searchParams }: ProfilePageProps) {
   const isOwnProfile = currentUser?.id === profile.id;
   const initialTab = resolveInitialTab(rawTab, isOwnProfile);
 
-  const [receivedLikeCount, initialPage] = await Promise.all([
+  const [receivedLikeCount, initialPage, connectedProviders] = await Promise.all([
     getAuthorReceivedLikeCount(profile.id),
     initialTab === 'bookmarks'
       ? getBookmarkedPostListResponse(profile.id)
       : getAuthorPostListResponse(profile.id),
+    isOwnProfile && currentUser ? getConnectedAuthProviders(currentUser.id) : Promise.resolve([]),
   ]);
 
   const displayName = profile.name || profile.username;
+  const safeGithubUrl = profile.githubUrl ? sanitizeLinkUrl(profile.githubUrl) : null;
+  const safeWebsiteUrl = profile.websiteUrl ? sanitizeLinkUrl(profile.websiteUrl) : null;
 
   return (
     <section aria-label={`${displayName} profile`} className="w-full sm:max-w-3xl">
-      <header className="mb-6 rounded-3xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:p-6">
-        <div className="flex items-start gap-4">
-          <Avatar className="size-16 border border-border/60">
+      <header className="mb-4 px-0 pt-2 pb-4 sm:mb-5 sm:px-6 sm:pt-4">
+        <div className="flex items-start gap-4 sm:gap-5">
+          <Avatar className="size-14 shrink-0 border border-border/60 sm:size-16">
             <AvatarImage src={profile.image ?? undefined} alt={`${displayName} avatar`} />
-            <AvatarFallback className="text-lg font-semibold">{getInitial(profile.name, profile.username)}</AvatarFallback>
+            <AvatarFallback className="text-base font-semibold sm:text-lg">
+              {getInitial(profile.name, profile.username)}
+            </AvatarFallback>
           </Avatar>
 
-          <div className="min-w-0 flex-1">
-            <div className="min-w-0">
-              <h1 className="truncate text-2xl font-bold tracking-tight">{displayName}</h1>
-              <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="truncate text-xl font-bold leading-snug tracking-tight text-foreground sm:text-2xl">
+                  {displayName}
+                </h1>
+                <p className="mt-0.5 truncate text-sm text-muted-foreground">@{profile.username}</p>
+              </div>
+
+              {isOwnProfile ? (
+                <ProfileSettingsModal
+                  profile={{
+                    username: profile.username,
+                    name: profile.name,
+                    bio: profile.bio,
+                    githubUrl: profile.githubUrl,
+                    websiteUrl: profile.websiteUrl,
+                    image: profile.image,
+                  }}
+                  account={{
+                    email: currentUser?.email ?? null,
+                    providers: connectedProviders,
+                  }}
+                />
+              ) : null}
             </div>
 
-            <dl className="mt-5 grid grid-cols-3 gap-3 text-sm sm:flex sm:gap-6">
-              <div>
-                <dt className="text-xs text-muted-foreground">게시글</dt>
-                <dd className="mt-1 font-semibold tabular-nums">{profile.counts.posts}</dd>
+            {profile.bio ? (
+              <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-foreground/85 wrap-break-word">
+                {profile.bio}
+              </p>
+            ) : null}
+
+            <dl className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-[13px]">
+              <div className="inline-flex items-center gap-1">
+                <dt>게시글</dt>
+                <dd className="font-medium tabular-nums text-foreground/85">{profile.counts.posts}</dd>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">받은 좋아요</dt>
-                <dd className="mt-1 font-semibold tabular-nums">{receivedLikeCount}</dd>
+              <span aria-hidden="true" className="text-muted-foreground/40">
+                ·
+              </span>
+              <div className="inline-flex items-center gap-1">
+                <dt>받은 좋아요</dt>
+                <dd className="font-medium tabular-nums text-foreground/85">{receivedLikeCount}</dd>
               </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">가입</dt>
-                <dd className="mt-1 font-semibold">{formatJoinedDate(profile.createdAt)}</dd>
+              <span aria-hidden="true" className="text-muted-foreground/40">
+                ·
+              </span>
+              <div className="inline-flex items-center gap-1">
+                <dt>가입</dt>
+                <dd className="text-foreground/75">{formatJoinedDate(profile.createdAt)}</dd>
               </div>
             </dl>
+
+            {safeGithubUrl || safeWebsiteUrl ? (
+              <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground sm:text-[13px]">
+                {safeGithubUrl ? (
+                  <a
+                    href={safeGithubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 transition-colors hover:text-foreground"
+                  >
+                    <FaGithub className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{formatGithubDisplayLabel(safeGithubUrl)}</span>
+                  </a>
+                ) : null}
+                {safeWebsiteUrl ? (
+                  <a
+                    href={safeWebsiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 transition-colors hover:text-foreground"
+                  >
+                    <LuGlobe className="size-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{formatWebsiteDisplayLabel(safeWebsiteUrl)}</span>
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
