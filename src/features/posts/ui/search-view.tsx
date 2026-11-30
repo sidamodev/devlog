@@ -44,15 +44,16 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
 
   if (urlQuery !== prevUrlQuery) {
     setPrevUrlQuery(urlQuery);
-    setInputValue(urlQuery);
-    setActiveQuery(urlQuery);
+    if (urlQuery !== activeQuery) {
+      setInputValue(urlQuery);
+      setActiveQuery(urlQuery);
+    }
   }
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = inputValue.trim();
       if (next === activeQuery) return;
-      setPrevUrlQuery(next);
       setActiveQuery(next);
       syncSearchUrl(next);
     }, DEBOUNCE_MS);
@@ -89,7 +90,6 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
 
   const applyImmediateSearch = (rawTerm: string) => {
     const next = rawTerm.trim();
-    setPrevUrlQuery(next);
     setInputValue(next);
     setActiveQuery(next);
     syncSearchUrl(next);
@@ -104,7 +104,6 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
   };
 
   const handleClear = () => {
-    setPrevUrlQuery('');
     setInputValue('');
     setActiveQuery('');
     syncSearchUrl('');
@@ -115,7 +114,6 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
     if (event.key === 'Escape') {
       if (inputValue) {
         event.preventDefault();
-        setPrevUrlQuery('');
         setInputValue('');
         setActiveQuery('');
         syncSearchUrl('');
