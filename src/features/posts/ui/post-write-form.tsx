@@ -348,19 +348,16 @@ const PostWriteForm = ({
             aria-invalid={Boolean(fieldErrors.title?.length)}
             className="min-h-12 w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-3xl sm:text-4xl lg:text-[2.75rem] leading-tight font-extrabold tracking-tight shadow-none outline-none placeholder:text-muted-foreground/50 focus-visible:ring-0"
           />
-          {(fieldErrors.title?.[0] || showTitleCounter) && (
-            <div className="flex min-h-4 items-center justify-between gap-2 text-xs">
-              <span className="text-destructive">{fieldErrors.title?.[0] ?? ''}</span>
-              {showTitleCounter && (
-                <span
-                  className={cn(
-                    'tabular-nums transition-colors',
-                    titleLength >= TITLE_MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground/70',
-                  )}
-                >
-                  {titleLength}/{TITLE_MAX_LENGTH}
-                </span>
-              )}
+          {showTitleCounter && (
+            <div className="flex min-h-4 items-center justify-end text-xs">
+              <span
+                className={cn(
+                  'tabular-nums transition-colors',
+                  titleLength >= TITLE_MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground/70',
+                )}
+              >
+                {titleLength}/{TITLE_MAX_LENGTH}
+              </span>
             </div>
           )}
         </section>
@@ -384,19 +381,16 @@ const PostWriteForm = ({
             aria-invalid={Boolean(fieldErrors.description?.length)}
             className="w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-sm leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
           />
-          {(fieldErrors.description?.[0] || showDescriptionCounter) && (
-            <div className="flex min-h-4 items-center justify-between gap-2 text-xs">
-              <span className="text-destructive">{fieldErrors.description?.[0] ?? ''}</span>
-              {showDescriptionCounter && (
-                <span
-                  className={cn(
-                    'tabular-nums transition-colors',
-                    description.length >= DESCRIPTION_MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground/70',
-                  )}
-                >
-                  {description.length}/{DESCRIPTION_MAX_LENGTH}
-                </span>
-              )}
+          {showDescriptionCounter && (
+            <div className="flex min-h-4 items-center justify-end text-xs">
+              <span
+                className={cn(
+                  'tabular-nums transition-colors',
+                  description.length >= DESCRIPTION_MAX_LENGTH ? 'text-destructive' : 'text-muted-foreground/70',
+                )}
+              >
+                {description.length}/{DESCRIPTION_MAX_LENGTH}
+              </span>
             </div>
           )}
         </section>
@@ -451,13 +445,11 @@ const PostWriteForm = ({
               </span>
             )}
           </div>
-          {fieldErrors.tags?.[0] && <p className="text-xs text-destructive">{fieldErrors.tags[0]}</p>}
         </section>
 
         <Separator className="my-1" />
 
         <section aria-label="본문 입력" className="flex flex-col gap-2">
-          {fieldErrors.body?.[0] && <p className="text-xs text-destructive">{fieldErrors.body[0]}</p>}
           <div
             className="min-h-[50dvh] pb-24 cursor-text"
             onClick={(event) => {
