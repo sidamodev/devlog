@@ -1,3 +1,4 @@
+import { AppFooter } from '@/components/footer/app-footer';
 import { getPostListResponse } from '@/features/posts/server/service';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import PostList from '@/features/posts/ui/post-list';
@@ -29,6 +30,7 @@ const MainPage = () => {
       <Suspense fallback={<PostListSkeleton />}>
         <PostListSection />
       </Suspense>
+      <AppFooter />
     </section>
   );
 };

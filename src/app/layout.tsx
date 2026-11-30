@@ -1,5 +1,4 @@
 import Providers from '@/app/providers';
-import { AppFooter } from '@/components/footer/app-footer';
 import AppHeader from '@/components/header/app-header';
 import AppNav, { AppNavFallback } from '@/components/navigation/app-nav';
 import { ScrollToTopOnNavigate } from '@/components/scroll-to-top-on-navigate';
@@ -64,14 +63,13 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <ScrollToTopOnNavigate />
           </Suspense>
-          <div className="flex min-h-screen flex-col">
+          <div className="min-h-screen">
             <AppHeader />
             <Suspense fallback={<AppNavFallback />}>
               <AppNavWithProfile />
             </Suspense>
-            <div className="flex flex-1 flex-col min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
-              <main className="flex flex-1 justify-center p-4 sm:ml-20">{children}</main>
-              <AppFooter />
+            <div className="min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
+              <main className="flex justify-center p-4 sm:ml-20">{children}</main>
             </div>
           </div>
         </Providers>
