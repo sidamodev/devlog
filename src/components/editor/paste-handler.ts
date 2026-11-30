@@ -1,5 +1,6 @@
-import { codeBlockOptions } from '@blocknote/code-block';
-import type { EditorInstance } from './schema';
+import { resolveSupportedLanguage, type EditorInstance } from './schema';
+
+export { resolveSupportedLanguage };
 
 type PasteHandlerContext = {
   event: ClipboardEvent;
@@ -16,39 +17,6 @@ const OPENING_FENCE_REGEX = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;
 
 const cleanFenceLine = (line: string): string =>
   line.replace(ZERO_WIDTH_REGEX, '').replace(NBSP_REGEX, ' ');
-
-/**
- * 코드블럭 언어 문자열(별칭, 대소문자, info-string 메타데이터 포함)을
- * `@blocknote/code-block`이 지원하는 언어 키로 정규화합니다.
- */
-export const resolveSupportedLanguage = (raw?: string | null): string => {
-  const supported = codeBlockOptions.supportedLanguages ?? {};
-  const fallback = 'text' in supported ? 'text' : (codeBlockOptions.defaultLanguage ?? 'text');
-  if (!raw) return fallback;
-
-  const firstToken = raw
-    .trim()
-    .split(/[\s{:]/)[0]
-    ?.replace(/^(?:language-|lang-|highlight-source-)/i, '')
-    .toLowerCase();
-
-  if (!firstToken) return fallback;
-
-  if (firstToken in supported) {
-    return firstToken;
-  }
-
-  for (const [key, spec] of Object.entries(supported)) {
-    if (key.toLowerCase() === firstToken) {
-      return key;
-    }
-    if (spec.aliases?.some((alias) => alias.toLowerCase() === firstToken)) {
-      return key;
-    }
-  }
-
-  return fallback;
-};
 
 const stripCommonIndent = (lines: string[], indent: string): string[] => {
   if (!indent) return lines;

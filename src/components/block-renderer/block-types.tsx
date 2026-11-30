@@ -317,7 +317,7 @@ export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
           width={0}
           height={0}
           sizes="100vw"
-          style={{ width: 'auto', maxWidth: width, height: 'auto' }}
+          style={{ width: 'auto', maxWidth: `min(100%, ${width}px)`, height: 'auto' }}
           unoptimized
         />
         {caption && <figcaption className="text-center text-sm">{caption}</figcaption>}
@@ -337,7 +337,12 @@ export function AudioBlock({ block }: { block: BlockOf<'audio'> }) {
   return (
     <figure>
       {showPreview && <audio controls src={url} className="w-full" preload="metadata" />}
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline break-all">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="break-all text-primary underline underline-offset-4 hover:text-primary/80"
+      >
         {caption || 'Open audio'}
       </a>
     </figure>
@@ -368,7 +373,12 @@ export function FileBlock({ block }: { block: BlockOf<'file'> }) {
 
   return (
     <figure>
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline break-all">
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="break-all text-primary underline underline-offset-4 hover:text-primary/80"
+      >
         {name}
       </a>
       {caption && <figcaption className="text-center text-sm">{caption}</figcaption>}

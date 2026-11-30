@@ -55,7 +55,7 @@ export function InlineContent({ content }: InlineContentProps) {
                 href={safeHref}
                 target={isExternalUrl(safeHref) ? '_blank' : undefined}
                 rel={isExternalUrl(safeHref) ? 'noopener noreferrer' : undefined}
-                className="text-blue-600 hover:underline"
+                className="text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
               >
                 {linkChildren}
               </a>
@@ -63,7 +63,11 @@ export function InlineContent({ content }: InlineContentProps) {
           }
 
           return (
-            <Link key={index} href={safeHref} className="text-blue-600 hover:underline">
+            <Link
+              key={index}
+              href={safeHref}
+              className="text-primary underline underline-offset-4 transition-colors hover:text-primary/80"
+            >
               {linkChildren}
             </Link>
           );
