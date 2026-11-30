@@ -18,7 +18,7 @@ export const POST_TOP_ACTIONS_ID = 'post-top-actions';
 export const POST_COMMENTS_SECTION_ID = 'comments';
 export const COMMENT_COMPOSER_INPUT_ID = 'comment-composer-input';
 
-const emptySubscribe = () => () => {};
+const emptySubscribe = () => () => { };
 
 export const scrollToPostComments = () => {
   const section = document.getElementById(POST_COMMENTS_SECTION_ID);
@@ -262,7 +262,7 @@ export function PostStickyHeaderBar({
         {title}
       </button>
 
-      <div className="shrink-0">
+      <div className="-mr-2 shrink-0">
         <PostActionBar
           postId={postId}
           likeCount={likeCount}

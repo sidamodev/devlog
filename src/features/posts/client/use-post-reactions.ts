@@ -12,7 +12,17 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
 import { toast } from 'sonner';
+
+const emptySubscribe = () => () => {};
+
+const useIsHydrated = () =>
+  useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
 
 type PostCollectionPage = PostListResponse | PostSearchResponse;
 
@@ -116,11 +126,22 @@ const syncProfileBookmarkQueries = (queryClient: QueryClient) => {
 };
 
 export const useViewerReactions = () => {
-  return useQuery({
+  const isHydrated = useIsHydrated();
+  const query = useQuery({
     queryKey: postKeys.viewerReactions(),
     queryFn: () => fetchJson<ViewerReactionsResponse>('/api/me/reactions'),
     staleTime: 1000 * 60 * 5,
   });
+
+  if (!isHydrated) {
+    return {
+      ...query,
+      data: undefined,
+      isPending: true as const,
+    };
+  }
+
+  return query;
 };
 
 export const useTogglePostLike = (postId: number) => {
