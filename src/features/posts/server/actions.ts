@@ -1,9 +1,7 @@
 'use server';
 
 import type {
-  CreatePostFailure,
-  CreatePostInput,
-  CreatePostSuccess,
+  CreatePostResult,
   DeletePostResult,
   TogglePostBookmarkResult,
   TogglePostLikeResult,
@@ -15,28 +13,14 @@ import { togglePostBookmarkRecord, togglePostLikeRecord } from '@/features/posts
 import { createPost, deletePost, updatePost } from '@/features/posts/server/service';
 import { revalidatePath, updateTag } from 'next/cache';
 
-export type CreatePostActionResult = CreatePostSuccess | CreatePostFailure;
-
-const toActionInput = (input: {
+type PostMutationInput = {
   title: string;
   body: unknown;
   description?: string;
   tags?: string[];
-}): CreatePostInput => ({
-  title: input.title,
-  body: input.body,
-  description: input.description,
-  tags: input.tags,
-});
+};
 
-const toActionFailure = (result: CreatePostFailure): Extract<CreatePostActionResult, { ok: false }> => result;
-
-export const createPostAction = async (input: {
-  title: string;
-  body: unknown;
-  description?: string;
-  tags?: string[];
-}): Promise<CreatePostActionResult> => {
+export const createPostAction = async (input: PostMutationInput): Promise<CreatePostResult> => {
   const currentUser = await getCurrentUser();
   if (!currentUser) {
     return {
@@ -58,10 +42,9 @@ export const createPostAction = async (input: {
     };
   }
 
-  const result = await createPost(toActionInput(input), currentUser.id);
-
+  const result = await createPost(input, currentUser.id);
   if (!result.ok) {
-    return toActionFailure(result);
+    return result;
   }
 
   updateTag('posts');
@@ -72,15 +55,7 @@ export const createPostAction = async (input: {
   return result;
 };
 
-export const updatePostAction = async (
-  postId: number,
-  input: {
-    title: string;
-    body: unknown;
-    description?: string;
-    tags?: string[];
-  },
-): Promise<UpdatePostResult> => {
+export const updatePostAction = async (postId: number, input: PostMutationInput): Promise<UpdatePostResult> => {
   const currentUser = await getCurrentUser();
   if (!currentUser) {
     return {
@@ -92,7 +67,7 @@ export const updatePostAction = async (
     };
   }
 
-  const result = await updatePost(postId, toActionInput(input), currentUser.id);
+  const result = await updatePost(postId, input, currentUser.id);
   if (!result.ok) {
     return result;
   }
