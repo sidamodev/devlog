@@ -10,9 +10,9 @@ type AppNavProps = {
 };
 
 const NAV_CLASS_NAME =
-  'fixed bottom-0 z-50 flex h-16 w-full items-center border-t bg-background sm:top-16 sm:h-[calc(100dvh-4rem)] sm:w-20 sm:flex-col sm:border-t-0 sm:bg-transparent';
+  'fixed bottom-0 z-50 flex h-[calc(3.75rem+env(safe-area-inset-bottom))] w-full items-center border-t border-border/60 bg-neutral-50/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:bg-background/85 sm:top-16 sm:h-[calc(100dvh-4rem)] sm:w-20 sm:flex-col sm:border-t-0 sm:bg-transparent sm:pb-0 sm:backdrop-blur-none sm:dark:bg-transparent';
 
-const WRITE_BUTTON_CLASS = 'bg-neutral-200 dark:bg-neutral-700';
+const WRITE_BUTTON_CLASS = 'bg-secondary text-foreground hover:bg-secondary/80';
 
 export const AppNavFallback = () => (
   <nav className={NAV_CLASS_NAME} aria-label="주 메뉴">

@@ -1,6 +1,7 @@
 import Providers from '@/app/providers';
 import AppHeader from '@/components/header/app-header';
 import AppNav, { AppNavFallback } from '@/components/navigation/app-nav';
+import { ScrollToTopOnNavigate } from '@/components/scroll-to-top-on-navigate';
 import { getCurrentUser } from '@/features/users/server/service';
 import { THEME_INIT_SCRIPT } from '@/lib/theme-script';
 import { Analytics } from '@vercel/analytics/next';
@@ -59,12 +60,15 @@ export default function RootLayout({
         className={`${pretendard.variable} ${firaCode.variable} font-sans antialiased bg-accent/60 dark:bg-background`}
       >
         <Providers>
+          <Suspense fallback={null}>
+            <ScrollToTopOnNavigate />
+          </Suspense>
           <div className="min-h-screen">
             <AppHeader />
             <Suspense fallback={<AppNavFallback />}>
               <AppNavWithProfile />
             </Suspense>
-            <div className="min-w-0 mt-16 pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+            <div className="min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
               <main className="flex justify-center p-4 sm:ml-20">{children}</main>
             </div>
           </div>

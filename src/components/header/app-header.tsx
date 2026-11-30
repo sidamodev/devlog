@@ -34,7 +34,7 @@ const AppHeader = () => {
         id="app-header-context-slot"
         className="flex min-w-0 flex-1 items-center justify-end sm:justify-center sm:pl-14 sm:pr-4 min-[1160px]:pointer-events-none min-[1160px]:absolute min-[1160px]:inset-y-0 min-[1160px]:left-20 min-[1160px]:right-0 min-[1160px]:px-4"
       />
-      <div className="relative z-10 flex shrink-0 items-center gap-2 pr-2 sm:gap-4 max-sm:group-data-[post-bar-active=true]/header:hidden">
+      <div className="relative z-10 flex shrink-0 items-center gap-2 sm:gap-4 sm:pr-2 max-sm:group-data-[post-bar-active=true]/header:hidden">
         <ThemeSwitcher />
         <Suspense fallback={<div className="h-8 w-14" aria-hidden="true" />}>
           <HeaderAuth />
