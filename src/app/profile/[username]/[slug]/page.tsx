@@ -71,14 +71,40 @@ const PostDetailSkeleton = () => (
   </div>
 );
 
+const PostFooterSkeleton = () => (
+  <footer aria-hidden="true" className="mt-10 border-t border-border pt-6 pb-12 sm:pb-16">
+    <div className="mb-4 h-5 w-16 rounded bg-muted animate-pulse" />
+    <div className="h-14 w-full rounded-xl bg-muted/60 animate-pulse" />
+  </footer>
+);
+
+async function PostFooterContent({
+  postId,
+  postAuthorId,
+  fallbackCommentCount,
+}: {
+  postId: number;
+  postAuthorId: string;
+  fallbackCommentCount: number;
+}) {
+  const initialComments = await getPostCommentsResponse(postId);
+  const commentCount = initialComments?.commentCount ?? fallbackCommentCount;
+
+  return (
+    <PostFooter
+      postId={postId}
+      postAuthorId={postAuthorId}
+      commentCount={commentCount}
+      initialComments={initialComments}
+    />
+  );
+}
+
 async function PostDetailContent({ params }: PostDetailPageProps) {
   const post = await resolvePostDetail(params);
   if (!post) {
     notFound();
   }
-
-  const initialComments = await getPostCommentsResponse(post.id);
-  const commentCount = initialComments?.commentCount ?? post.commentCount;
 
   return (
     <>
@@ -96,7 +122,7 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
             postAuthorId={post.authorId}
             postTitle={post.title}
             likeCount={post.likeCount}
-            commentCount={commentCount}
+            commentCount={post.commentCount}
             bookmarkCount={post.bookmarkCount}
           />
         }
@@ -104,17 +130,18 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
       <PostContent>
         <BlockRenderer blocks={post.body} />
       </PostContent>
-      <PostFooter
-        postId={post.id}
-        postAuthorId={post.authorId}
-        commentCount={commentCount}
-        initialComments={initialComments}
-      />
+      <Suspense fallback={<PostFooterSkeleton />}>
+        <PostFooterContent
+          postId={post.id}
+          postAuthorId={post.authorId}
+          fallbackCommentCount={post.commentCount}
+        />
+      </Suspense>
       <PostStickyHeaderBar
         postId={post.id}
         title={post.title}
         likeCount={post.likeCount}
-        commentCount={commentCount}
+        commentCount={post.commentCount}
         bookmarkCount={post.bookmarkCount}
       />
     </>

@@ -1,8 +1,7 @@
 'use client';
 
 import { useTheme } from '@/providers/theme-provider';
-import { codeBlockOptions } from '@blocknote/code-block';
-import { Block, BlockNoteSchema, createCodeBlockSpec, filterSuggestionItems } from '@blocknote/core';
+import { Block, filterSuggestionItems } from '@blocknote/core';
 import { ko } from '@blocknote/core/locales';
 import {
   getDefaultReactSlashMenuItems,
@@ -12,6 +11,8 @@ import {
 import { BlockNoteView } from '@blocknote/shadcn';
 import '@blocknote/shadcn/style.css';
 import { useCallback, useEffect, useMemo, type RefObject } from 'react';
+import { editorPasteHandler } from './paste-handler';
+import { editorSchema } from './schema';
 
 const HIDDEN_SLASH_MENU_KEYS = [
   'audio',
@@ -24,10 +25,6 @@ const HIDDEN_SLASH_MENU_KEYS = [
   'heading_5',
   'heading_6',
 ] as const;
-
-const editorSchema = BlockNoteSchema.create().extend({
-  blockSpecs: { codeBlock: createCodeBlockSpec(codeBlockOptions) },
-});
 
 export type EditorCoreProps = {
   initialContent?: Block[];
@@ -44,6 +41,7 @@ const EditorCore = ({ initialContent, onChange, focusRef }: EditorCoreProps) => 
       initialContent && initialContent.length > 0
         ? (initialContent as (typeof editorSchema.PartialBlock)[])
         : undefined,
+    pasteHandler: editorPasteHandler,
     sideMenu: {
       hoverMargin: 64,
     },

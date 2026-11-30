@@ -47,6 +47,19 @@ async function highlightCode(trimmedCode: string, resolvedLang: BundledLanguage 
   }
 }
 
+export function CodeBlockFallback({ code }: { code: string }) {
+  return (
+    <div className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]">
+      <CopyButton className="absolute right-2 top-2 z-1" code={code} />
+      <div className="code-scroll-area overflow-x-auto px-4 py-2 text-xs sm:text-sm text-foreground/85">
+        <pre className="m-0 bg-transparent p-0">
+          <code className="block min-w-max whitespace-pre">{code.trimEnd()}</code>
+        </pre>
+      </div>
+    </div>
+  );
+}
+
 export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProps) {
   const html = await highlightCode(code.trimEnd(), resolveShikiLang(language));
 

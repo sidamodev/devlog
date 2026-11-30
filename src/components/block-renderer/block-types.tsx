@@ -1,9 +1,10 @@
 // block-types.tsx
-import { CodeBlock } from '@/components/code-block/code-block';
+import { CodeBlock, CodeBlockFallback } from '@/components/code-block/code-block';
 import { sanitizeMediaUrl } from '@/lib/safe-url';
 import { cn } from '@/lib/utils';
 import type { Block } from '@blocknote/core';
 import Image from 'next/image';
+import { Suspense } from 'react';
 import type { BlockOf, CheckListGroup, ListGroup } from './block-renderer';
 import { BlockRenderer } from './block-renderer';
 import { getBlockStyleClassName, getFigureAlignmentClassName } from './block-styles';
@@ -142,7 +143,9 @@ export function CodeBlockRenderer({ block }: { block: BlockOf<'codeBlock'> }) {
 
   return (
     <>
-      <CodeBlock code={code} language={block.props?.language} />
+      <Suspense fallback={<CodeBlockFallback code={code} />}>
+        <CodeBlock code={code} language={block.props?.language} />
+      </Suspense>
       <NestedChildren childrenBlocks={block.children} />
     </>
   );

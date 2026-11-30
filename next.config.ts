@@ -3,7 +3,7 @@ import path from 'path';
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
-  partialPrefetching: true,
+  partialPrefetching: false,
   /* config options here */
   turbopack: {
     root: path.join(__dirname),
