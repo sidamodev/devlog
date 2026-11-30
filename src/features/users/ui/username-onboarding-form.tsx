@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { completeUsernameSetupAction } from '@/features/users/server/actions';
 import { normalizeUsername, USERNAME_MAX_LENGTH } from '@/features/users/shared/username.utils';
+import { resolvePostAuthDestination } from '@/lib/auth-redirect';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -11,11 +12,13 @@ import { toast } from 'sonner';
 type UsernameOnboardingFormProps = {
   initialUsername: string;
   displayName: string;
+  nextPath?: string | null;
 };
 
 export const UsernameOnboardingForm = ({
   initialUsername,
   displayName,
+  nextPath,
 }: UsernameOnboardingFormProps) => {
   const router = useRouter();
   const [username, setUsername] = useState(initialUsername);
@@ -38,7 +41,7 @@ export const UsernameOnboardingForm = ({
       return;
     }
 
-    router.replace(`/@${result.username}`);
+    router.replace(resolvePostAuthDestination(nextPath, result.username));
     router.refresh();
   };
 

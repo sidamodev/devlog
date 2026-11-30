@@ -22,10 +22,11 @@ export function PostCommentSection({
   initialCommentCount,
   initialComments,
 }: PostCommentSectionProps) {
-  const { data: reactions } = useViewerReactions();
+  const { data: reactions, isPending: isAuthPending } = useViewerReactions();
   const { data: commentsData, isLoading } = usePostComments(postId, initialComments ?? undefined);
   const createCommentMutation = useCreateComment(postId);
 
+  const isAuthLoading = isAuthPending && reactions === undefined;
   const isAuthenticated = reactions?.authenticated ?? false;
   const viewerId = reactions?.viewer?.id ?? null;
 
@@ -48,7 +49,12 @@ export function PostCommentSection({
         <span className="text-sm font-medium text-muted-foreground tabular-nums">{commentCount}</span>
       </div>
 
-      {isAuthenticated ? (
+      {isAuthLoading ? (
+        <div
+          aria-hidden="true"
+          className="h-[60px] w-full rounded-xl border border-border/60 bg-muted/40 animate-pulse"
+        />
+      ) : isAuthenticated ? (
         <CommentForm
           id={COMMENT_COMPOSER_INPUT_ID}
           placeholder="글에 대한 생각이나 질문을 남겨보세요..."
@@ -59,6 +65,9 @@ export function PostCommentSection({
         />
       ) : (
         <LoginModal
+          hash="comments"
+          title="댓글을 남기려면 로그인하세요"
+          description="로그인하고 글에 대한 생각이나 질문을 공유해보세요."
           trigger={
             <button
               type="button"
@@ -101,6 +110,7 @@ export function PostCommentSection({
                 thread={thread}
                 viewerId={viewerId}
                 isAuthenticated={isAuthenticated}
+                isAuthLoading={isAuthLoading}
               />
             ))}
           </ul>

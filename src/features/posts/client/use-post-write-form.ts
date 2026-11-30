@@ -5,6 +5,7 @@ import { createPostAction, updatePostAction } from '@/features/posts/server/acti
 import { POST_MESSAGES, TAG_MAX_COUNT, type PostFieldErrors } from '@/features/posts/shared/post.rules';
 import { validatePostInput } from '@/features/posts/shared/post.schema';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useReducer, useRef, useTransition, type KeyboardEvent } from 'react';
@@ -302,7 +303,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
       if (!result.ok) {
         if (result.error.code === 'USERNAME_REQUIRED') {
           toast.error(result.error.message);
-          router.push('/onboarding/username');
+          router.push(buildAuthCallbackUrl(options.postId !== undefined ? `/write/${options.postId}` : '/write'));
           dispatch({ type: 'SUBMIT_ENDED' });
           return;
         }

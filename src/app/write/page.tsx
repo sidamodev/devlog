@@ -1,17 +1,19 @@
+import { AuthRequiredView } from '@/components/auth/auth-required-view';
 import PostWriteForm from '@/features/posts/ui/post-write-form';
-import { getCurrentUser } from '@/features/users/server/service';
-import { redirect } from 'next/navigation';
+import { getOnboardedUserOrRedirect } from '@/features/users/server/guards';
 import { Suspense } from 'react';
 
 async function WritePageContent() {
-  const currentUser = await getCurrentUser();
+  const currentUser = await getOnboardedUserOrRedirect('/write');
 
   if (!currentUser) {
-    redirect('/');
-  }
-
-  if (!currentUser.username) {
-    redirect('/onboarding/username');
+    return (
+      <AuthRequiredView
+        redirectTo="/write"
+        title="글을 작성하려면 로그인이 필요해요"
+        description="로그인하면 바로 글쓰기 화면으로 이동합니다."
+      />
+    );
   }
 
   return <PostWriteForm />;

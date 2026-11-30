@@ -42,11 +42,12 @@ export function PostActionBar({
   extraActions,
   className,
 }: PostActionBarProps) {
-  const { data: reactions } = useViewerReactions();
+  const { data: reactions, isPending: isAuthPending } = useViewerReactions();
   const { data: syncedCounts } = usePostCounts(postId);
   const likeMutation = useTogglePostLike(postId);
   const bookmarkMutation = useTogglePostBookmark(postId);
 
+  const isAuthLoading = isAuthPending && reactions === undefined;
   const isAuthenticated = reactions?.authenticated ?? false;
   const isLiked = reactions?.likedPostIds.includes(postId) ?? false;
   const isBookmarked = reactions?.bookmarkedPostIds.includes(postId) ?? false;
@@ -82,7 +83,7 @@ export function PostActionBar({
       size="sm"
       aria-label={isLiked ? '좋아요 취소' : '좋아요'}
       aria-pressed={isLiked}
-      disabled={likeMutation.isPending}
+      disabled={isAuthLoading || likeMutation.isPending}
       onClick={isAuthenticated ? handleToggleLike : undefined}
       className={cn(
         buttonHeightClass,
@@ -98,6 +99,17 @@ export function PostActionBar({
       <span className={countTextClass}>{displayedLikeCount}</span>
     </Button>
   );
+
+  const likeControl =
+    isAuthLoading || isAuthenticated ? (
+      likeButton
+    ) : (
+      <LoginModal
+        title="좋아요를 남기려면 로그인하세요"
+        description="로그인하고 마음에 드는 글에 공감을 남겨보세요."
+        trigger={likeButton}
+      />
+    );
 
   const commentContent = (
     <>
@@ -145,7 +157,7 @@ export function PostActionBar({
       size="icon"
       aria-label={bookmarkLabel}
       aria-pressed={isBookmarked}
-      disabled={bookmarkMutation.isPending}
+      disabled={isAuthLoading || bookmarkMutation.isPending}
       onClick={isAuthenticated ? handleToggleBookmark : undefined}
       className={cn(
         iconButtonSizeClass,
@@ -161,7 +173,9 @@ export function PostActionBar({
     </Button>
   );
 
-  const bookmarkControl = isAuthenticated ? (
+  const bookmarkControl = isAuthLoading ? (
+    bookmarkButton
+  ) : isAuthenticated ? (
     <TooltipProvider delayDuration={300}>
       <Tooltip>
         <TooltipTrigger asChild>{bookmarkButton}</TooltipTrigger>
@@ -169,13 +183,17 @@ export function PostActionBar({
       </Tooltip>
     </TooltipProvider>
   ) : (
-    <LoginModal trigger={bookmarkButton} />
+    <LoginModal
+      title="글을 저장하려면 로그인하세요"
+      description="로그인하고 나중에 다시 읽고 싶은 글을 북마크해보세요."
+      trigger={bookmarkButton}
+    />
   );
 
   if (variant === 'pill') {
     return (
       <div className={cn('flex items-center gap-0.5', className)}>
-        {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
+        {likeControl}
         {commentButton}
         <div className="mx-1 h-3.5 w-px bg-border/80" aria-hidden="true" />
         {bookmarkControl}
@@ -193,7 +211,7 @@ export function PostActionBar({
         )}
       >
         <div className="-ml-2.5 flex items-center gap-0.5 sm:ml-0">
-          {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
+          {likeControl}
           {commentButton}
         </div>
 
@@ -210,7 +228,7 @@ export function PostActionBar({
   return (
     <div className={cn('flex w-full items-center justify-between', className)}>
       <div className="-ml-2.5 flex items-center gap-0.5">
-        {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
+        {likeControl}
         {commentButton}
       </div>
 

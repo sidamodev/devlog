@@ -1,6 +1,7 @@
 'use client';
 import { LoginModal } from '@/components/auth/login-modal';
 import NavButton from '@/components/navigation/nav-button';
+import { PROFILE_REDIRECT_SENTINEL } from '@/lib/auth-redirect';
 import { safeDecodeURIComponent } from '@/lib/safe-url';
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { LuChartLine, LuHouse, LuSearch, LuSquarePen, LuUser } from 'react-icons/lu';
@@ -44,6 +45,9 @@ const AppNav = ({ profileHref }: AppNavProps) => {
           <NavButton to="/write" active={segment === 'write'} Icon={LuSquarePen} className={WRITE_BUTTON_CLASS} label="글쓰기" />
         ) : (
           <LoginModal
+            redirectTo="/write"
+            title="글을 작성하려면 로그인하세요"
+            description="로그인하고 나만의 개발 기록을 남겨보세요."
             trigger={<NavButton active={false} Icon={LuSquarePen} className={WRITE_BUTTON_CLASS} label="글쓰기" />}
           />
         )}
@@ -51,7 +55,12 @@ const AppNav = ({ profileHref }: AppNavProps) => {
         {profileHref ? (
           <NavButton to={profileHref} active={isOwnProfileActive} Icon={LuUser} label="프로필" />
         ) : (
-          <LoginModal trigger={<NavButton active={false} Icon={LuUser} label="프로필" />} />
+          <LoginModal
+            redirectTo={PROFILE_REDIRECT_SENTINEL}
+            title="내 프로필을 보려면 로그인하세요"
+            description="로그인하고 작성한 글과 북마크를 확인해보세요."
+            trigger={<NavButton active={false} Icon={LuUser} label="프로필" />}
+          />
         )}
       </div>
       <div className="hidden sm:block h-16" />

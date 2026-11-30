@@ -42,6 +42,13 @@ export function UserDropdown({ profileHref, user }: UserDropdownProps) {
             likedPostIds: [],
             bookmarkedPostIds: [],
           });
+          queryClient.removeQueries({
+            predicate: (query) =>
+              query.queryKey[0] === 'posts' &&
+              query.queryKey[1] === 'list' &&
+              query.queryKey[2] === 'profile' &&
+              query.queryKey[4] === 'bookmarks',
+          });
           router.refresh();
         },
       },

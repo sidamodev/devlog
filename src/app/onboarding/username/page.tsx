@@ -1,18 +1,20 @@
-import { getCurrentUser } from '@/features/users/server/service';
+import { requireUser } from '@/features/users/server/guards';
 import { buildUsernameBaseCandidates } from '@/features/users/shared/username.utils';
 import { UsernameOnboardingForm } from '@/features/users/ui/username-onboarding-form';
+import { resolvePostAuthDestination, sanitizeRedirectPath } from '@/lib/auth-redirect';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
-async function UsernameOnboardingContent() {
-  const currentUser = await getCurrentUser();
+type UsernameOnboardingPageProps = {
+  searchParams: Promise<{ next?: string }>;
+};
 
-  if (!currentUser) {
-    redirect('/');
-  }
+async function UsernameOnboardingContent({ searchParams }: UsernameOnboardingPageProps) {
+  const [{ next: rawNext }, currentUser] = await Promise.all([searchParams, requireUser('/')]);
+  const safeNext = sanitizeRedirectPath(rawNext);
 
   if (currentUser.username) {
-    redirect(`/@${currentUser.username}`);
+    redirect(resolvePostAuthDestination(safeNext, currentUser.username));
   }
 
   const suggestedUsername = buildUsernameBaseCandidates(currentUser)[0] ?? 'user';
@@ -29,16 +31,17 @@ async function UsernameOnboardingContent() {
       <UsernameOnboardingForm
         initialUsername={suggestedUsername ?? 'user'}
         displayName={currentUser.name ?? '사용자'}
+        nextPath={safeNext}
       />
     </div>
   );
 }
 
-const UsernameOnboardingPage = () => {
+const UsernameOnboardingPage = ({ searchParams }: UsernameOnboardingPageProps) => {
   return (
     <section className="flex w-full max-w-lg justify-center py-10">
       <Suspense fallback={null}>
-        <UsernameOnboardingContent />
+        <UsernameOnboardingContent searchParams={searchParams} />
       </Suspense>
     </section>
   );

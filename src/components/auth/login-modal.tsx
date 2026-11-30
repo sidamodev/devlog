@@ -11,18 +11,72 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { signIn } from '@/lib/auth-client';
+import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
 import { useState, type ReactNode } from 'react';
 import { FaGithub, FaGoogle } from 'react-icons/fa';
+import { toast } from 'sonner';
+
+type SocialProvider = 'github' | 'google';
 
 type LoginModalProps = {
   trigger?: ReactNode;
+  redirectTo?: string;
+  hash?: string;
+  title?: string;
+  description?: string;
 };
 
-export function LoginModal({ trigger }: LoginModalProps) {
+const DEFAULT_TITLE = 'devlog 시작하기';
+const DEFAULT_DESCRIPTION = '온전히 생각에 집중할 수 있는 나만의 공간';
+
+export function LoginModal({
+  trigger,
+  redirectTo,
+  hash,
+  title = DEFAULT_TITLE,
+  description = DEFAULT_DESCRIPTION,
+}: LoginModalProps) {
   const [open, setOpen] = useState(false);
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
+
+  const resolveTargetPath = () => {
+    if (redirectTo) return redirectTo;
+    if (typeof window === 'undefined') return '/';
+
+    const base = `${window.location.pathname}${window.location.search}`;
+    if (!hash) return base;
+
+    const normalizedHash = hash.startsWith('#') ? hash : `#${hash}`;
+    return `${base}${normalizedHash}`;
+  };
+
+  const handleSocialSignIn = async (provider: SocialProvider) => {
+    if (pendingProvider) return;
+    setPendingProvider(provider);
+
+    try {
+      const callbackURL = buildAuthCallbackUrl(resolveTargetPath());
+      const result = await signIn.social({ provider, callbackURL });
+      if (result?.error) {
+        toast.error('로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.');
+        setPendingProvider(null);
+      }
+    } catch {
+      toast.error('로그인을 시작하지 못했습니다. 잠시 후 다시 시도해주세요.');
+      setPendingProvider(null);
+    }
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) {
+          setPendingProvider(null);
+        }
+      }}
+    >
       <DialogTrigger asChild>
         {trigger ?? (
           <Button
@@ -39,35 +93,35 @@ export function LoginModal({ trigger }: LoginModalProps) {
             <Logo className="h-8 w-8 text-foreground" />
           </div>
           <DialogHeader>
-            <DialogTitle className="text-center text-2xl font-semibold tracking-tight">
-              devlog 시작하기
+            <DialogTitle className="text-center text-2xl font-semibold tracking-tight text-balance">
+              {title}
             </DialogTitle>
-            <DialogDescription className="text-center text-[15px] mt-2 leading-relaxed">
-              온전히 생각에 집중할 수 있는 나만의 공간
+            <DialogDescription className="text-center text-[15px] mt-2 leading-relaxed text-pretty">
+              {description}
             </DialogDescription>
           </DialogHeader>
         </div>
 
         <div className="flex flex-col gap-3 px-8 pb-10">
           <Button
+            type="button"
             variant="outline"
+            disabled={pendingProvider !== null}
             className="h-12 w-full rounded-xl text-[15px] font-medium shadow-sm transition-all duration-300 hover:bg-muted hover:shadow-md active:scale-[0.98]"
-            onClick={() => {
-              void signIn.social({ provider: 'github', callbackURL: '/onboarding/username' });
-            }}
+            onClick={() => void handleSocialSignIn('github')}
           >
             <FaGithub className="mr-3 h-5 w-5" />
-            GitHub로 계속하기
+            {pendingProvider === 'github' ? 'GitHub로 이동 중...' : 'GitHub로 계속하기'}
           </Button>
           <Button
+            type="button"
             variant="outline"
+            disabled={pendingProvider !== null}
             className="h-12 w-full rounded-xl text-[15px] font-medium shadow-sm transition-all duration-300 hover:bg-muted hover:shadow-md active:scale-[0.98]"
-            onClick={() => {
-              void signIn.social({ provider: 'google', callbackURL: '/onboarding/username' });
-            }}
+            onClick={() => void handleSocialSignIn('google')}
           >
             <FaGoogle className="mr-3 h-5 w-5 text-muted-foreground" />
-            Google로 계속하기
+            {pendingProvider === 'google' ? 'Google로 이동 중...' : 'Google로 계속하기'}
           </Button>
         </div>
       </DialogContent>

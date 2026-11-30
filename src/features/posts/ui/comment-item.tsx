@@ -41,6 +41,7 @@ type CommentEntryCardProps = {
   };
   viewerId: string | null;
   isAuthenticated: boolean;
+  isAuthLoading?: boolean;
   isReply?: boolean;
   hasReplies?: boolean;
   replyCount?: number;
@@ -75,6 +76,7 @@ function CommentEntryCard({
   comment,
   viewerId,
   isAuthenticated,
+  isAuthLoading = false,
   isReply = false,
   hasReplies = false,
   replyCount = 0,
@@ -112,9 +114,10 @@ function CommentEntryCard({
   const replyButton = (
     <button
       type="button"
+      disabled={isAuthLoading}
       onClick={isAuthenticated ? onToggleReplyForm : undefined}
       className={cn(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium transition-colors',
+        'inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium transition-colors disabled:opacity-60',
         isReplyFormOpen
           ? 'text-foreground'
           : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
@@ -211,7 +214,16 @@ function CommentEntryCard({
 
         {!isReply && !isEditing && onToggleReplyForm && (
           <div className="-ml-1.5 mt-1.5 flex items-center">
-            {isAuthenticated ? replyButton : <LoginModal trigger={replyButton} />}
+            {isAuthLoading || isAuthenticated ? (
+              replyButton
+            ) : (
+              <LoginModal
+                hash="comments"
+                title="답글을 남기려면 로그인하세요"
+                description="로그인하고 대화에 참여해보세요."
+                trigger={replyButton}
+              />
+            )}
           </div>
         )}
       </div>
@@ -256,9 +268,17 @@ type CommentItemProps = {
   thread: CommentThreadItem;
   viewerId: string | null;
   isAuthenticated: boolean;
+  isAuthLoading?: boolean;
 };
 
-export function CommentItem({ postId, postAuthorId, thread, viewerId, isAuthenticated }: CommentItemProps) {
+export function CommentItem({
+  postId,
+  postAuthorId,
+  thread,
+  viewerId,
+  isAuthenticated,
+  isAuthLoading = false,
+}: CommentItemProps) {
   const [isReplyFormOpen, setIsReplyFormOpen] = useState(false);
   const createReplyMutation = useCreateComment(postId);
 
@@ -292,6 +312,7 @@ export function CommentItem({ postId, postAuthorId, thread, viewerId, isAuthenti
           comment={thread}
           viewerId={viewerId}
           isAuthenticated={isAuthenticated}
+          isAuthLoading={isAuthLoading}
           hasReplies={thread.replies.length > 0}
           replyCount={thread.replies.length}
           isReplyFormOpen={isReplyFormOpen}
