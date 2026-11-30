@@ -2,6 +2,7 @@ import { isExternalUrl, sanitizeLinkUrl } from '@/lib/safe-url';
 import type { Block } from '@blocknote/core';
 import Link from 'next/link';
 import React from 'react';
+import { getInlineColorClassName } from './block-styles';
 
 // 스타일 렌더러 정의
 const STYLE_RENDERERS: Record<string, (children: React.ReactNode) => React.ReactNode> = {
@@ -14,6 +15,19 @@ const STYLE_RENDERERS: Record<string, (children: React.ReactNode) => React.React
       {c}
     </code>
   ),
+};
+
+export const hasInlineContent = (content: Block['content']): boolean => {
+  if (!Array.isArray(content) || content.length === 0) return false;
+  return content.some((item) => {
+    const raw: unknown = item;
+    if (typeof raw === 'string') return raw.length > 0;
+    if (!item || typeof item !== 'object') return false;
+    if (item.type === 'link') {
+      return Array.isArray(item.content) ? hasInlineContent(item.content) : Boolean(item.content);
+    }
+    return typeof item.text === 'string' && item.text.length > 0;
+  });
 };
 
 interface InlineContentProps {
@@ -66,6 +80,11 @@ export function InlineContent({ content }: InlineContentProps) {
               element = renderer(element);
             }
           });
+
+          const colorClassName = getInlineColorClassName(item.styles.textColor, item.styles.backgroundColor);
+          if (colorClassName) {
+            element = <span className={colorClassName}>{element}</span>;
+          }
         }
 
         return <React.Fragment key={index}>{element}</React.Fragment>;

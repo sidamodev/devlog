@@ -7,6 +7,7 @@ import {
   buildPostDescriptionFromBlocks,
   collectTextFromBlocks,
   countImageBlocks,
+  extractFirstImageUrl,
   getReadingTime,
 } from '@/features/posts/shared/post-content.utils';
 import type { CreatePostResult } from '@/features/posts/shared/post.contracts';
@@ -254,6 +255,7 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
     const isGeneratedDescription = !userDescription;
     const description = userDescription ?? buildPostDescriptionFromBlocks(body, DESCRIPTION_MAX_LENGTH);
     const plainText = collectTextFromBlocks(body);
+    const thumbnail = extractFirstImageUrl(body);
     const created = await createPostRecord({
       authorId,
       slug: toBaseSlug(title),
@@ -262,6 +264,7 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       isGeneratedDescription,
       body: toPrismaInputJson(body),
       plainText,
+      thumbnail,
       readingTime: getReadingTime(plainText, countImageBlocks(body)),
       tags,
     });

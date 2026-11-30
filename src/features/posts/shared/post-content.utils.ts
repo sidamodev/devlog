@@ -1,3 +1,4 @@
+import { sanitizeMediaUrl } from '@/lib/safe-url';
 import type { Block } from '@blocknote/core';
 
 const DEFAULT_KOREAN_WPM = 100;
@@ -78,28 +79,56 @@ const clampPositive = (value: number | undefined, fallback: number): number =>
 // ---------------------------------------------------------------------------
 
 /**
- * BlockNote 인라인 콘텐츠(`content` 필드)에서 순수 텍스트를 추출합니다.
+ * BlockNote 인라인/테이블 콘텐츠(`content` 필드)에서 순수 텍스트를 재귀적으로 추출합니다.
  *
- * 문자열이면 그대로 반환하고, `{ text: string }` 형태의 인라인 노드 배열이면
- * 각 `text` 값을 이어붙여 반환합니다. 인식할 수 없는 형태이면 빈 문자열을 반환합니다.
+ * 문자열, `{ text }` 텍스트 노드, 중첩 `content`를 가진 `link` 노드,
+ * `{ rows: [{ cells }] }` 구조의 `tableContent` 객체를 모두 처리합니다.
  *
  * @param content - 블록의 `content` 필드 값
  * @returns 추출된 순수 텍스트
  */
 const collectInlineText = (content: unknown): string => {
   if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
 
-  return content
-    .map((item) => {
-      if (typeof item === 'string') return item;
-      if (item && typeof item === 'object' && 'text' in item) {
-        const { text } = item as { text?: unknown };
-        return typeof text === 'string' ? text : '';
-      }
-      return '';
-    })
-    .join('');
+  if (Array.isArray(content)) {
+    return content
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        if (!item || typeof item !== 'object') return '';
+
+        const record = item as { type?: unknown; text?: unknown; content?: unknown };
+        if (typeof record.text === 'string') return record.text;
+        if (record.content !== undefined) return collectInlineText(record.content);
+        return '';
+      })
+      .join('');
+  }
+
+  if (content && typeof content === 'object' && 'rows' in content) {
+    const rows = (content as { rows?: unknown }).rows;
+    if (!Array.isArray(rows)) return '';
+
+    return rows
+      .map((row) => {
+        const cells = (row as { cells?: unknown })?.cells;
+        if (!Array.isArray(cells)) return '';
+
+        return cells
+          .map((cell) => {
+            if (Array.isArray(cell)) return collectInlineText(cell);
+            if (cell && typeof cell === 'object' && 'content' in cell) {
+              return collectInlineText((cell as { content?: unknown }).content);
+            }
+            return '';
+          })
+          .filter(Boolean)
+          .join(' ');
+      })
+      .filter(Boolean)
+      .join(' ');
+  }
+
+  return '';
 };
 
 /**
@@ -181,6 +210,30 @@ export const countImageBlocks = (blocks: Block[]): number =>
     const nested = Array.isArray(children) ? countImageBlocks(children as Block[]) : 0;
     return count + isImage + nested;
   }, 0);
+
+/**
+ * 블록 트리에서 첫 번째 유효한 이미지 블록의 안전한 URL을 추출합니다.
+ * 중첩 블록(`children`)도 순서대로 재귀 탐색합니다.
+ *
+ * @param blocks - 탐색할 블록 배열
+ * @returns 첫 번째 유효한 이미지 URL, 없으면 `null`
+ */
+export const extractFirstImageUrl = (blocks: Block[]): string | null => {
+  for (const block of blocks) {
+    const record = block as { type?: unknown; props?: { url?: unknown }; children?: unknown };
+    if (record.type === 'image') {
+      const safeUrl = sanitizeMediaUrl(record.props?.url);
+      if (safeUrl) return safeUrl;
+    }
+
+    if (Array.isArray(record.children) && record.children.length > 0) {
+      const nestedUrl = extractFirstImageUrl(record.children as Block[]);
+      if (nestedUrl) return nestedUrl;
+    }
+  }
+
+  return null;
+};
 
 /**
  * 블록 배열에서 게시글 설명(description) 문자열을 생성합니다.

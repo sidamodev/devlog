@@ -15,7 +15,7 @@ const PostContent = ({ children, className }: PostDetailContentProps) => (
       'prose-blockquote:border-l-4 prose-blockquote:border-primary/50 prose-blockquote:pl-6 prose-blockquote:my-8 prose-blockquote:italic prose-blockquote:bg-muted/30 prose-blockquote:py-2 prose-blockquote:pr-4 prose-blockquote:rounded-r-lg',
       'prose-ul:list-disc prose-ul:pl-6 prose-ul:my-5 prose-li:my-1 prose-li:leading-relaxed prose-li:marker:text-foreground/60',
       'prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-5',
-      '[&_li>ul]:my-2 [&_li>ol]:my-2 [&_li>ul]:pl-5 [&_li>ol]:pl-5',
+      '[&_li_ul]:my-2 [&_li_ol]:my-2 [&_li_ul]:pl-5 [&_li_ol]:pl-5',
       'prose-a:text-primary prose-a:underline prose-a:underline-offset-4 hover:prose-a:text-primary/80',
       'prose-img:rounded-xl prose-img:shadow-lg',
       'prose-hr:my-12 prose-hr:border-border',

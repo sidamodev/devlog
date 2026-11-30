@@ -143,6 +143,7 @@ type CreatePostRecordInput = {
   isGeneratedDescription: boolean;
   body: Prisma.InputJsonValue;
   plainText: string;
+  thumbnail: string | null;
   readingTime: number;
   tags: string[];
 };
@@ -158,7 +159,7 @@ export const createPostRecord = async (input: CreatePostRecordInput) => {
       body: input.body,
       plainText: input.plainText,
       readingTime: input.readingTime,
-      thumbnail: null,
+      thumbnail: input.thumbnail,
       ...(input.tags.length > 0
         ? {
             tags: {

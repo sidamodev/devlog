@@ -1,31 +1,38 @@
 // block-renderer.tsx
 import type { Block } from '@blocknote/core';
 import React from 'react';
-import { 
-  HeadingBlock, 
-  ParagraphBlock, 
-  DividerBlock, 
-  QuoteBlock, 
-  CodeBlockRenderer,
-  CheckListBlock,
-  ToggleListBlock,
-  TableBlock,
-  ImageBlock,
+import {
   AudioBlock,
-  VideoBlock,
+  CheckListBlock,
+  CheckListGroupBlock,
+  CodeBlockRenderer,
+  DividerBlock,
   FileBlock,
-  ListGroupBlock
+  HeadingBlock,
+  ImageBlock,
+  ListGroupBlock,
+  ParagraphBlock,
+  QuoteBlock,
+  TableBlock,
+  ToggleListBlock,
+  VideoBlock,
 } from './block-types';
 
-export type ListGroup = { 
-  type: 'list-group'; 
-  listType: 'bulletListItem' | 'numberedListItem'; 
-  items: Block[] 
+export type BlockType = Block['type'];
+export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
+
+export type ListGroup = {
+  type: 'list-group';
+  listType: 'bulletListItem' | 'numberedListItem';
+  items: Array<BlockOf<'bulletListItem'> | BlockOf<'numberedListItem'>>;
 };
 
-export type GroupedBlock = Block | ListGroup;
-type BlockType = Block['type'];
-export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
+export type CheckListGroup = {
+  type: 'check-list-group';
+  items: Array<BlockOf<'checkListItem'>>;
+};
+
+export type GroupedBlock = Block | ListGroup | CheckListGroup;
 
 interface BlockRendererProps {
   blocks: Block[];
@@ -61,10 +68,10 @@ export function groupBlocks(blocks: Block[]): GroupedBlock[] {
 
     if (block.type === 'bulletListItem' || block.type === 'numberedListItem') {
       const listType = block.type;
-      const listItems: Block[] = [];
+      const listItems: ListGroup['items'] = [];
 
       while (i < blocks.length && blocks[i].type === listType) {
-        listItems.push(blocks[i]);
+        listItems.push(blocks[i] as BlockOf<'bulletListItem'> | BlockOf<'numberedListItem'>);
         i++;
       }
 
@@ -72,6 +79,18 @@ export function groupBlocks(blocks: Block[]): GroupedBlock[] {
         type: 'list-group',
         listType,
         items: listItems,
+      });
+    } else if (block.type === 'checkListItem') {
+      const checkItems: CheckListGroup['items'] = [];
+
+      while (i < blocks.length && blocks[i].type === 'checkListItem') {
+        checkItems.push(blocks[i] as BlockOf<'checkListItem'>);
+        i++;
+      }
+
+      result.push({
+        type: 'check-list-group',
+        items: checkItems,
       });
     } else {
       result.push(block);
@@ -88,7 +107,7 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
   return (
     <div className="space-y-4">
       {groupedBlocks.map((block, index) => {
-        const key = 'id' in block ? block.id : `group-${index}`;
+        const key = 'id' in block && block.id ? block.id : `block-${index}`;
         return <BlockSelector key={key} block={block} />;
       })}
     </div>
@@ -96,9 +115,12 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
 }
 
 function BlockSelector({ block }: { block: GroupedBlock }) {
-  // 리스트 그룹 처리
   if ('type' in block && block.type === 'list-group') {
-    return <ListGroupBlock block={block as ListGroup} />;
+    return <ListGroupBlock block={block} />;
+  }
+
+  if ('type' in block && block.type === 'check-list-group') {
+    return <CheckListGroupBlock block={block} />;
   }
 
   const standardBlock = block as Block;
@@ -112,7 +134,6 @@ function BlockSelector({ block }: { block: GroupedBlock }) {
 
   const BlockComponent = BLOCK_RENDERERS[standardBlock.type];
 
-  // 등록된 렌더러가 있으면 사용
   const TypedBlockComponent = BlockComponent as React.ComponentType<{ block: typeof standardBlock }>;
   return <TypedBlockComponent block={standardBlock} />;
 }

@@ -10,7 +10,7 @@ import {
   TITLE_MAX_LENGTH,
   type PostFieldErrors,
 } from '@/features/posts/shared/post.rules';
-import { collectTextFromBlocks } from '@/features/posts/shared/post-content.utils';
+import { collectTextFromBlocks, extractFirstImageUrl } from '@/features/posts/shared/post-content.utils';
 import { sanitizeLinkUrl, sanitizeMediaUrl } from '@/lib/safe-url';
 import { z } from 'zod';
 
@@ -23,7 +23,11 @@ const titleSchema = z
   .min(1, { error: POST_MESSAGES.titleRequired })
   .max(TITLE_MAX_LENGTH, { error: POST_MESSAGES.titleTooLong });
 
-const bodySchema = z.array(z.looseObject({}));
+const bodySchema = z.array(
+  z.looseObject({
+    type: z.string().min(1),
+  }),
+);
 
 const descriptionSchema = z
   .string()
@@ -215,7 +219,7 @@ export const validatePostInput = (input: unknown): ValidatePostInputResult => {
       addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyUnsafeUrl);
     } else {
       body = bodyResult.data as Block[];
-      if (!collectTextFromBlocks(body)) {
+      if (!collectTextFromBlocks(body) && !extractFirstImageUrl(body)) {
         addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyRequired);
       }
     }
