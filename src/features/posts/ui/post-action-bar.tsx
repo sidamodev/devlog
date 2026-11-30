@@ -11,6 +11,7 @@ import {
 } from '@/features/posts/client/use-post-reactions';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { AiFillLike, AiOutlineLike } from 'react-icons/ai';
 import { IoBookmark, IoBookmarkOutline, IoChatbubbleOutline } from 'react-icons/io5';
 
@@ -22,7 +23,9 @@ type PostActionBarProps = {
   commentHref?: string;
   onCommentClick?: () => void;
   size?: 'sm' | 'md';
-  variant?: 'bar' | 'pill';
+  variant?: 'bar' | 'inline' | 'pill';
+  tooltipSide?: 'top' | 'bottom';
+  extraActions?: ReactNode;
   className?: string;
 };
 
@@ -35,6 +38,8 @@ export function PostActionBar({
   onCommentClick,
   size = 'sm',
   variant = 'bar',
+  tooltipSide = 'top',
+  extraActions,
   className,
 }: PostActionBarProps) {
   const { data: reactions } = useViewerReactions();
@@ -51,8 +56,10 @@ export function PostActionBar({
   const displayedBookmarkCount = syncedCounts?.bookmarkCount ?? bookmarkCount;
 
   const buttonHeightClass = size === 'md' ? 'h-9' : 'h-8';
+  const iconButtonSizeClass = size === 'md' ? 'size-9' : 'size-8';
   const iconSizeClass = size === 'md' ? 'size-[18px]' : 'size-4';
-  const countTextClass = size === 'md' ? 'text-sm font-medium tabular-nums' : 'text-xs font-medium tabular-nums';
+  const countTextClass =
+    size === 'md' ? 'text-sm font-medium tabular-nums' : 'text-[13px] font-medium tabular-nums';
 
   const handleToggleLike = () => {
     if (likeMutation.isPending) return;
@@ -79,7 +86,7 @@ export function PostActionBar({
       onClick={isAuthenticated ? handleToggleLike : undefined}
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-1 active:scale-95 transition-all',
+        'rounded-full px-2.5 gap-1.5 active:scale-95 transition-all',
         isLiked ? 'text-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
@@ -106,7 +113,7 @@ export function PostActionBar({
       size="sm"
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-1 text-muted-foreground hover:text-foreground transition-colors',
+        'rounded-full px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
       )}
     >
       <Link href={commentHref} aria-label={`댓글 ${displayedCommentCount}개 보기`}>
@@ -141,7 +148,7 @@ export function PostActionBar({
       disabled={bookmarkMutation.isPending}
       onClick={isAuthenticated ? handleToggleBookmark : undefined}
       className={cn(
-        size === 'md' ? 'size-9' : 'size-8',
+        iconButtonSizeClass,
         'rounded-full active:scale-90 transition-all',
         isBookmarked ? 'text-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
@@ -158,7 +165,7 @@ export function PostActionBar({
     <TooltipProvider delayDuration={300}>
       <Tooltip>
         <TooltipTrigger asChild>{bookmarkButton}</TooltipTrigger>
-        <TooltipContent side="top">{bookmarkLabel}</TooltipContent>
+        <TooltipContent side={tooltipSide}>{bookmarkLabel}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   ) : (
@@ -170,20 +177,47 @@ export function PostActionBar({
       <div className={cn('flex items-center gap-0.5', className)}>
         {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
         {commentButton}
-        <div className="mx-1 h-4 w-px bg-border/80" aria-hidden="true" />
+        <div className="mx-1 h-3.5 w-px bg-border/80" aria-hidden="true" />
         {bookmarkControl}
+        {extraActions}
+      </div>
+    );
+  }
+
+  if (variant === 'inline') {
+    return (
+      <div
+        className={cn(
+          'flex w-full items-center justify-between sm:w-auto sm:justify-end sm:gap-1',
+          className,
+        )}
+      >
+        <div className="-ml-2.5 flex items-center gap-0.5 sm:ml-0">
+          {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
+          {commentButton}
+        </div>
+
+        <div className="mx-1 hidden h-3.5 w-px bg-border/80 sm:block" aria-hidden="true" />
+
+        <div className="-mr-1.5 flex items-center gap-0.5">
+          {bookmarkControl}
+          {extraActions}
+        </div>
       </div>
     );
   }
 
   return (
     <div className={cn('flex w-full items-center justify-between', className)}>
-      <div className="-ml-2.5 flex items-center gap-1">
+      <div className="-ml-2.5 flex items-center gap-0.5">
         {isAuthenticated ? likeButton : <LoginModal trigger={likeButton} />}
         {commentButton}
       </div>
 
-      <div className="-mr-2 flex items-center">{bookmarkControl}</div>
+      <div className="-mr-2 flex items-center gap-0.5">
+        {bookmarkControl}
+        {extraActions}
+      </div>
     </div>
   );
 }

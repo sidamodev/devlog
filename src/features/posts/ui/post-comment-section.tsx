@@ -42,7 +42,7 @@ export function PostCommentSection({
   };
 
   return (
-    <section aria-label="댓글" className="mt-6">
+    <section aria-label="댓글">
       <div className="mb-4 flex items-center gap-2">
         <h2 className="text-base font-semibold tracking-tight text-foreground">댓글</h2>
         <span className="text-sm font-medium text-muted-foreground tabular-nums">{commentCount}</span>
