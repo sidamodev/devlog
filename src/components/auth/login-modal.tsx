@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { signIn } from '@/lib/auth-client';
 import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
+import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { FaGithub, FaGoogle } from 'react-icons/fa';
 import { toast } from 'sonner';
@@ -123,6 +124,25 @@ export function LoginModal({
             <FaGoogle className="mr-3 h-5 w-5 text-muted-foreground" />
             {pendingProvider === 'google' ? 'Google로 이동 중...' : 'Google로 계속하기'}
           </Button>
+          <p className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
+            계속 진행하면{' '}
+            <Link
+              href="/terms"
+              onClick={() => setOpen(false)}
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              이용약관
+            </Link>{' '}
+            및{' '}
+            <Link
+              href="/privacy"
+              onClick={() => setOpen(false)}
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              개인정보처리방침
+            </Link>
+            에 동의하게 됩니다.
+          </p>
         </div>
       </DialogContent>
     </Dialog>

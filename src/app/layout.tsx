@@ -1,4 +1,5 @@
 import Providers from '@/app/providers';
+import { AppFooter } from '@/components/footer/app-footer';
 import AppHeader from '@/components/header/app-header';
 import AppNav, { AppNavFallback } from '@/components/navigation/app-nav';
 import { ScrollToTopOnNavigate } from '@/components/scroll-to-top-on-navigate';
@@ -26,7 +27,7 @@ const firaCode = Fira_Code({
 
 export const metadata: Metadata = {
   title: 'devlog',
-  description: 'Blog by sdiamodev',
+  description: 'devlog — 개발자를 위한 기술 블로그 및 기록 공간',
 };
 
 export const viewport: Viewport = {
@@ -63,13 +64,14 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <ScrollToTopOnNavigate />
           </Suspense>
-          <div className="min-h-screen">
+          <div className="flex min-h-screen flex-col">
             <AppHeader />
             <Suspense fallback={<AppNavFallback />}>
               <AppNavWithProfile />
             </Suspense>
-            <div className="min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
-              <main className="flex justify-center p-4 sm:ml-20">{children}</main>
+            <div className="flex flex-1 flex-col min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
+              <main className="flex flex-1 justify-center p-4 sm:ml-20">{children}</main>
+              <AppFooter />
             </div>
           </div>
         </Providers>
