@@ -178,16 +178,21 @@ export const getAuthorReceivedLikeCount = async (authorId: string): Promise<numb
   return aggregate._sum.likeCount ?? 0;
 };
 
+type GetPostDetailParams = {
+  slug: string;
+  username?: string;
+};
+
 /**
  * slug의 마지막 토큰(hashids)으로 게시글 상세를 조회합니다.
  * `username`이 주어지면 작성자 아이디 일치 여부도 함께 검증하며,
  * 조회 성공 시 화면 모델(PostDetail)로 정규화해서 반환합니다.
  *
- * @param slug - 게시글 slug (`{slugText}-{hashid}` 형식)
- * @param username - URL 경로에서 전달된 작성자 아이디 (선택)
+ * @param params.slug - 게시글 slug (`{slugText}-{hashid}` 형식)
+ * @param params.username - URL 경로에서 전달된 작성자 아이디 (선택)
  * @returns 조회 성공 시 상세 데이터, 실패 시 `null`
  */
-export const getPostDetail = async (slug: string, username?: string): Promise<PostDetail | null> => {
+export const getPostDetail = async ({ slug, username }: GetPostDetailParams): Promise<PostDetail | null> => {
   'use cache';
   cacheLife('hours');
   cacheTag('posts');

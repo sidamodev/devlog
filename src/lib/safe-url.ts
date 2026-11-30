@@ -49,3 +49,15 @@ export const sanitizeMediaUrl = (rawUrl: unknown): string | null => {
 };
 
 export const isExternalUrl = (url: string): boolean => /^https?:\/\//i.test(url);
+
+/**
+ * URL 경로/쿼리 문자열을 안전하게 디코딩합니다.
+ * 잘못된 퍼센트 인코딩이 포함되어 예외가 발생하면 원본 문자열을 그대로 반환합니다.
+ */
+export const safeDecodeURIComponent = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};

@@ -1,6 +1,7 @@
 'use client';
 import { LoginModal } from '@/components/auth/login-modal';
 import NavButton from '@/components/navigation/nav-button';
+import { safeDecodeURIComponent } from '@/lib/safe-url';
 import { usePathname, useSelectedLayoutSegment } from 'next/navigation';
 import { LuChartLine, LuHouse, LuSearch, LuSquarePen, LuUser } from 'react-icons/lu';
 
@@ -26,15 +27,7 @@ export const AppNavFallback = () => (
   </nav>
 );
 
-const normalizePath = (value: string): string => {
-  let decoded = value;
-  try {
-    decoded = decodeURIComponent(value);
-  } catch {
-    decoded = value;
-  }
-  return decoded.replace(/\/+$/, '').toLowerCase();
-};
+const normalizePath = (value: string): string => safeDecodeURIComponent(value).replace(/\/+$/, '').toLowerCase();
 
 const AppNav = ({ profileHref }: AppNavProps) => {
   const segment = useSelectedLayoutSegment();

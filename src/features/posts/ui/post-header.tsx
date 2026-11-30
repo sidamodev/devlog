@@ -5,7 +5,10 @@ import type { PostDetail } from '@/features/posts/shared/post.types';
 import Link from 'next/link';
 import { LuClock } from 'react-icons/lu';
 
-type PostHeaderProps = Omit<PostDetail, 'body'> & {
+type PostHeaderProps = Pick<
+  PostDetail,
+  'title' | 'description' | 'isGeneratedDescription' | 'author' | 'createdAt' | 'readingTime'
+> & {
   tags?: string[];
 };
 

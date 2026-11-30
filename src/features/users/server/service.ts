@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { auth } from '@/auth';
+import { safeDecodeURIComponent } from '@/lib/safe-url';
 import { headers } from 'next/headers';
 import { connection } from 'next/server';
 import { cache } from 'react';
@@ -33,14 +34,7 @@ export type PublicProfile = {
 };
 
 export const normalizeProfileUsernameParam = (raw: string): string => {
-  let decoded = raw;
-  try {
-    decoded = decodeURIComponent(raw);
-  } catch {
-    decoded = raw;
-  }
-
-  const trimmed = decoded.trim();
+  const trimmed = safeDecodeURIComponent(raw).trim();
   const withoutAt = trimmed.startsWith('@') ? trimmed.slice(1) : trimmed;
   return withoutAt.toLowerCase();
 };

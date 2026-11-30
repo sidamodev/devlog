@@ -3,6 +3,7 @@ import { getPostDetail } from '@/features/posts/server/service';
 import PostContent from '@/features/posts/ui/post-content';
 import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
+import { safeDecodeURIComponent } from '@/lib/safe-url';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -11,17 +12,16 @@ type PostDetailPageProps = {
   params: Promise<{ username: string; slug: string }>;
 };
 
-const safeDecode = (value: string): string => {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
+const resolvePostDetail = async (params: PostDetailPageProps['params']) => {
+  const { username, slug } = await params;
+  return getPostDetail({
+    slug: safeDecodeURIComponent(slug),
+    username: safeDecodeURIComponent(username),
+  });
 };
 
 export const generateMetadata = async ({ params }: PostDetailPageProps): Promise<Metadata> => {
-  const { username, slug } = await params;
-  const post = await getPostDetail(safeDecode(slug), safeDecode(username));
+  const post = await resolvePostDetail(params);
 
   if (!post) {
     return {
@@ -43,19 +43,51 @@ export const generateMetadata = async ({ params }: PostDetailPageProps): Promise
   };
 };
 
+const PostDetailSkeleton = () => (
+  <div aria-hidden="true" className="w-full space-y-6">
+    <div className="space-y-4 border-b border-border pb-6">
+      <div className="flex gap-2">
+        <div className="h-5 w-14 rounded-full bg-muted animate-pulse" />
+        <div className="h-5 w-16 rounded-full bg-muted animate-pulse" />
+      </div>
+      <div className="h-9 w-3/4 rounded-md bg-muted animate-pulse" />
+      <div className="h-5 w-1/2 rounded-md bg-muted animate-pulse" />
+      <div className="flex items-center gap-2 pt-2">
+        <div className="size-10 rounded-full bg-muted animate-pulse" />
+        <div className="space-y-1.5">
+          <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+          <div className="h-3.5 w-32 rounded bg-muted animate-pulse" />
+        </div>
+      </div>
+    </div>
+    <div className="space-y-3 pt-2">
+      <div className="h-4 w-full rounded bg-muted animate-pulse" />
+      <div className="h-4 w-11/12 rounded bg-muted animate-pulse" />
+      <div className="h-4 w-4/5 rounded bg-muted animate-pulse" />
+      <div className="h-48 w-full rounded-xl bg-muted animate-pulse" />
+    </div>
+  </div>
+);
+
 async function PostDetailContent({ params }: PostDetailPageProps) {
-  const { username, slug } = await params;
-  const post = await getPostDetail(safeDecode(slug), safeDecode(username));
+  const post = await resolvePostDetail(params);
   if (!post) {
     notFound();
   }
-  const { body, ...headerProps } = post;
 
   return (
     <>
-      <PostHeader {...headerProps} />
+      <PostHeader
+        title={post.title}
+        description={post.description}
+        isGeneratedDescription={post.isGeneratedDescription}
+        author={post.author}
+        createdAt={post.createdAt}
+        readingTime={post.readingTime}
+        tags={post.tags}
+      />
       <PostContent>
-        <BlockRenderer blocks={body} />
+        <BlockRenderer blocks={post.body} />
       </PostContent>
       <PostFooter
         postId={post.id}
@@ -70,7 +102,7 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
 const PostDetailPage = ({ params }: PostDetailPageProps) => {
   return (
     <article className="mx-0 flex w-full min-w-0 flex-col md:max-w-3xl">
-      <Suspense fallback={<div className="h-96 w-full" aria-hidden="true" />}>
+      <Suspense fallback={<PostDetailSkeleton />}>
         <PostDetailContent params={params} />
       </Suspense>
     </article>
