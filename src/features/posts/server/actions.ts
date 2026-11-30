@@ -49,6 +49,7 @@ export const createPostAction = async (input: PostMutationInput): Promise<Create
 
   updateTag('posts');
   revalidatePath('/');
+  revalidatePath('/write');
   if (currentUser.username) {
     revalidatePath(`/profile/${currentUser.username}`);
   }

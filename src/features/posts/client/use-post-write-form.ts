@@ -2,13 +2,14 @@
 
 import type { Block } from '@blocknote/core';
 import { createPostAction, updatePostAction } from '@/features/posts/server/actions';
+import { collectTextFromBlocks, extractFirstImageUrl } from '@/features/posts/shared/post-content.utils';
 import { POST_MESSAGES, TAG_MAX_COUNT, type PostFieldErrors } from '@/features/posts/shared/post.rules';
 import { validatePostInput } from '@/features/posts/shared/post.schema';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { buildAuthCallbackUrl } from '@/lib/auth-redirect';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useCallback, useMemo, useReducer, useRef, useTransition, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useTransition, type KeyboardEvent } from 'react';
 import { toast } from 'sonner';
 
 type FormValues = {
@@ -33,7 +34,8 @@ type Action =
   | { type: 'TAG_LAST_REMOVED' }
   | { type: 'SET_ERRORS'; errors: PostFieldErrors }
   | { type: 'SUBMIT_STARTED' }
-  | { type: 'SUBMIT_ENDED' };
+  | { type: 'SUBMIT_ENDED' }
+  | { type: 'RESET'; options: UsePostWriteFormOptions };
 
 export type UsePostWriteFormOptions = {
   postId?: number;
@@ -172,6 +174,8 @@ const reducer = (state: FormState, action: Action): FormState => {
         ...state,
         isSubmitting: false,
       };
+    case 'RESET':
+      return createInitialState(action.options);
     default:
       return state;
   }
@@ -182,15 +186,80 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(reducer, options, createInitialState);
   const [isNavigating, startTransition] = useTransition();
+  const [hasBodyChanged, setHasBodyChanged] = useState(false);
+  const [editorKey, setEditorKey] = useState(0);
   const bodyRef = useRef<Block[]>(options.initialBody ?? []);
+  const shouldResetOnReentryRef = useRef(false);
   const isEditMode = typeof options.postId === 'number';
   const isSubmitting = state.isSubmitting || isNavigating;
+
+  const initialTitle = options.initialTitle ?? '';
+  const initialDescription = resolveInitialDescription(options);
+  const initialTagsKey = (options.initialTags ?? []).join('\0');
+
+  const resetFormForNewPost = useCallback(() => {
+    bodyRef.current = [];
+    setHasBodyChanged(false);
+    setEditorKey((prev) => prev + 1);
+    dispatch({ type: 'RESET', options: {} });
+  }, []);
+
+  const markResetOnLeave = useCallback(() => {
+    shouldResetOnReentryRef.current = true;
+  }, []);
+
+  // Next.js 16 Client Router Cache / React <Activity>가 /write 인스턴스를 유지할 때
+  // 발행 완료 또는 이탈 확인 후 재진입하면 이전 작성 내용이 남아있지 않도록 초기화
+  useEffect(() => {
+    if (!isEditMode && shouldResetOnReentryRef.current) {
+      shouldResetOnReentryRef.current = false;
+      resetFormForNewPost();
+    }
+
+    return () => {
+      if (!isEditMode && shouldResetOnReentryRef.current) {
+        shouldResetOnReentryRef.current = false;
+        resetFormForNewPost();
+      }
+    };
+  }, [isEditMode, resetFormForNewPost]);
+
+  const isDirty = useMemo(() => {
+    if (hasBodyChanged) return true;
+    if (state.values.title !== initialTitle) return true;
+    if (state.values.description !== initialDescription) return true;
+    if (state.values.tagInput.trim().length > 0) return true;
+    if (state.values.tags.join('\0') !== initialTagsKey) return true;
+    return false;
+  }, [
+    hasBodyChanged,
+    initialDescription,
+    initialTagsKey,
+    initialTitle,
+    state.values.description,
+    state.values.tagInput,
+    state.values.tags,
+    state.values.title,
+  ]);
+
+  useEffect(() => {
+    if (!isDirty || isSubmitting) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (shouldResetOnReentryRef.current) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isDirty, isSubmitting]);
 
   const titleLength = useMemo(() => state.values.title.trim().length, [state.values.title]);
   const isTagLimitReached = state.values.tags.length >= TAG_MAX_COUNT;
 
   const onTitleChange = (title: string) => {
-    dispatch({ type: 'TITLE_CHANGED', title });
+    dispatch({ type: 'TITLE_CHANGED', title: title.replace(/\r?\n/g, ' ') });
   };
 
   const onDescriptionChange = (description: string) => {
@@ -264,9 +333,18 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
     dispatch({ type: 'TAG_REMOVED', tag });
   };
 
-  const onBodyChange = useCallback((body: Block[]) => {
-    bodyRef.current = body;
-  }, []);
+  const onBodyChange = useCallback(
+    (body: Block[]) => {
+      bodyRef.current = body;
+      if (isEditMode) {
+        setHasBodyChanged(true);
+      } else {
+        const hasContent = collectTextFromBlocks(body).trim().length > 0 || Boolean(extractFirstImageUrl(body));
+        setHasBodyChanged(hasContent);
+      }
+    },
+    [isEditMode],
+  );
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -320,6 +398,9 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
         return;
       }
 
+      if (!isEditMode) {
+        shouldResetOnReentryRef.current = true;
+      }
       void queryClient.invalidateQueries({ queryKey: postKeys.lists() });
       toast.success(isEditMode ? postUpdateSuccessMessage : postCreateSuccessMessage);
       startTransition(() => {
@@ -334,7 +415,10 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
 
   return {
     isEditMode,
+    isDirty,
     isSubmitting,
+    editorKey,
+    markResetOnLeave,
     title: state.values.title,
     description: state.values.description,
     tags: state.values.tags,
