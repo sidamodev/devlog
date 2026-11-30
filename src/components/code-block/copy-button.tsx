@@ -20,9 +20,11 @@ export function CopyButton({ code, className }: CopyButtonProps) {
 
   return (
     <button
+      type="button"
+      data-code-copy-button=""
       onClick={copyToClipboard}
       className={cn(
-        'flex items-center w-12 gap-1.5 text-xs text-[#6b7280] hover:text-[#abb2bf] transition-colors',
+        'flex select-none items-center w-12 gap-1.5 text-xs text-[#6b7280] hover:text-[#abb2bf] transition-colors',
         className,
       )}
       aria-label="Copy code"

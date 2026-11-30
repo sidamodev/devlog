@@ -105,7 +105,7 @@ export function BlockRenderer({ blocks }: BlockRendererProps) {
   const groupedBlocks = groupBlocks(blocks);
 
   return (
-    <div className="space-y-4">
+    <div data-devlog-content="" className="space-y-4">
       {groupedBlocks.map((block, index) => {
         const key = 'id' in block && block.id ? block.id : `block-${index}`;
         return <BlockSelector key={key} block={block} />;

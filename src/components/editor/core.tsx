@@ -1,6 +1,7 @@
 'use client';
 
 import { useTheme } from '@/providers/theme-provider';
+import { syntaxHighlighter } from '@blocknote/code-block';
 import { Block, filterSuggestionItems } from '@blocknote/core';
 import { ko } from '@blocknote/core/locales';
 import {
@@ -37,6 +38,7 @@ const EditorCore = ({ initialContent, onChange, focusRef }: EditorCoreProps) => 
   const editor = useCreateBlockNote({
     dictionary: ko,
     schema: editorSchema,
+    extensions: [syntaxHighlighter],
     initialContent:
       initialContent && initialContent.length > 0
         ? (initialContent as (typeof editorSchema.PartialBlock)[])

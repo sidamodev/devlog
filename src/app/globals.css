@@ -156,6 +156,16 @@
     max-height: min(22rem, 50dvh);
   }
 
+  .bn-block-content[data-content-type='codeBlock'] > div > select {
+    z-index: 1;
+    color-scheme: dark;
+  }
+
+  .bn-block-content[data-content-type='codeBlock'] > div > select > option {
+    background-color: #161616;
+    color: #fff;
+  }
+
   .code-block pre,
   .code-block code {
     font-family: inherit;

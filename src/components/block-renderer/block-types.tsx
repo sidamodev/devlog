@@ -75,7 +75,7 @@ export function HeadingBlock({ block }: { block: BlockOf<'heading'> }) {
     return (
       <details className="group">
         <summary className="cursor-pointer">
-          <Tag id={block.id} className={cn('inline', styleClassName)}>
+          <Tag id={block.id} data-heading-level={rawLevel} className={cn('inline', styleClassName)}>
             <InlineContent content={block.content} />
           </Tag>
         </summary>
@@ -86,7 +86,7 @@ export function HeadingBlock({ block }: { block: BlockOf<'heading'> }) {
 
   return (
     <>
-      <Tag id={block.id} className={styleClassName || undefined}>
+      <Tag id={block.id} data-heading-level={rawLevel} className={styleClassName || undefined}>
         <InlineContent content={block.content} />
       </Tag>
       <NestedChildren childrenBlocks={block.children} />
@@ -143,7 +143,7 @@ export function CodeBlockRenderer({ block }: { block: BlockOf<'codeBlock'> }) {
 
   return (
     <>
-      <Suspense fallback={<CodeBlockFallback code={code} />}>
+      <Suspense fallback={<CodeBlockFallback code={code} language={block.props?.language} />}>
         <CodeBlock code={code} language={block.props?.language} />
       </Suspense>
       <NestedChildren childrenBlocks={block.children} />

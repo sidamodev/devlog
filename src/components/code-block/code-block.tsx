@@ -12,6 +12,9 @@ const lineNumberTransformer: ShikiTransformer = {
   name: 'line-numbers',
   pre(node) {
     this.addClassToHast(node, 'has-line-numbers');
+    if (this.options.lang) {
+      node.properties['data-language'] = this.options.lang;
+    }
   },
   line(node, line) {
     this.addClassToHast(node, 'code-line');
@@ -47,12 +50,17 @@ async function highlightCode(trimmedCode: string, resolvedLang: BundledLanguage 
   }
 }
 
-export function CodeBlockFallback({ code }: { code: string }) {
+export function CodeBlockFallback({ code, language = 'text' }: { code: string; language?: string }) {
+  const resolvedLang = resolveShikiLang(language);
+
   return (
-    <div className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]">
+    <div
+      data-language={resolvedLang}
+      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]"
+    >
       <CopyButton className="absolute right-2 top-2 z-1" code={code} />
       <div className="code-scroll-area overflow-x-auto px-4 py-2 text-xs sm:text-sm text-foreground/85">
-        <pre className="m-0 bg-transparent p-0">
+        <pre data-language={resolvedLang} className="m-0 bg-transparent p-0">
           <code className="block min-w-max whitespace-pre">{code.trimEnd()}</code>
         </pre>
       </div>
@@ -61,10 +69,14 @@ export function CodeBlockFallback({ code }: { code: string }) {
 }
 
 export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProps) {
-  const html = await highlightCode(code.trimEnd(), resolveShikiLang(language));
+  const resolvedLang = resolveShikiLang(language);
+  const html = await highlightCode(code.trimEnd(), resolvedLang);
 
   return (
-    <div className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]">
+    <div
+      data-language={resolvedLang}
+      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]"
+    >
       <CopyButton className="absolute right-2 top-2 z-1" code={code} />
       <div
         className="code-scroll-area overflow-x-auto py-2 text-xs sm:text-sm"

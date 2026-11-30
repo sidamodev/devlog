@@ -183,27 +183,45 @@ const extractCodeText = (element: Element): string => {
 };
 
 /**
- * 외부 사이트(ChatGPT, Claude, Velog, GitHub, Shiki 등)에서 복사된 HTML의 <pre> 코드블럭을
- * BlockNote가 인식하는 표준 `<pre><code data-language="...">` 구조로 정규화합니다.
+ * 외부 사이트(ChatGPT, Claude, Velog, GitHub, Shiki 등) 및 devlog 상세 페이지에서 복사된 HTML을
+ * BlockNote가 원본 구조(코드블럭 언어·헤딩 레벨·인용구·문단 간격) 그대로 파싱할 수 있도록 정규화합니다.
  */
-export const normalizeHtmlCodeBlocks = (html: string): { html: string; modified: boolean } => {
-  if (!/<pre[\s>]/i.test(html)) {
+export const normalizePastedHtml = (html: string): { html: string; modified: boolean } => {
+  const hasCodeBlock = /<pre[\s>]/i.test(html);
+  const hasDevlogMarkup =
+    html.includes('data-heading-level') ||
+    html.includes('data-devlog-content') ||
+    html.includes('data-code-copy-button') ||
+    html.includes('code-block');
+
+  if (!hasCodeBlock && !hasDevlogMarkup) {
     return { html, modified: false };
   }
 
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const preElements = Array.from(doc.body.querySelectorAll('pre'));
-  if (preElements.length === 0) {
-    return { html, modified: false };
-  }
-
   let modified = false;
 
+  // 1. 코드 복사 버튼 등 UI 크롬 제거
+  const copyButtons = Array.from(doc.body.querySelectorAll('[data-code-copy-button]'));
+  for (const button of copyButtons) {
+    button.remove();
+    modified = true;
+  }
+
+  // 2. 코드블럭(<pre> 및 .code-block 래퍼) 정규화
+  const preElements = Array.from(doc.body.querySelectorAll('pre'));
   for (const pre of preElements) {
+    if (!pre.isConnected) continue;
+
     const codeEl = pre.querySelector('code');
+    const codeBlockWrapper = pre.closest('.code-block');
+    const singlePreWrapper =
+      codeBlockWrapper && codeBlockWrapper.querySelectorAll('pre').length === 1 ? codeBlockWrapper : null;
+
     const rawLanguage =
       extractLanguageFromElement(codeEl) ??
       extractLanguageFromElement(pre) ??
+      extractLanguageFromElement(singlePreWrapper) ??
       extractLanguageFromElement(pre.closest('[data-language], [data-lang], [class*="highlight-source-"]'));
 
     const language = resolveSupportedLanguage(rawLanguage);
@@ -215,8 +233,64 @@ export const normalizeHtmlCodeBlocks = (html: string): { html: string; modified:
     normalizedCode.textContent = codeText;
     normalizedPre.appendChild(normalizedCode);
 
-    pre.replaceWith(normalizedPre);
+    (singlePreWrapper ?? pre).replaceWith(normalizedPre);
     modified = true;
+  }
+
+  // 3. devlog 상세 페이지에서 h2~h6로 시프트된 헤딩을 원본 level(data-heading-level)로 복원
+  const shiftedHeadings = Array.from(doc.body.querySelectorAll('h1[data-heading-level], h2[data-heading-level], h3[data-heading-level], h4[data-heading-level], h5[data-heading-level], h6[data-heading-level]'));
+  for (const heading of shiftedHeadings) {
+    const rawLevel = Number(heading.getAttribute('data-heading-level'));
+    if (!Number.isInteger(rawLevel) || rawLevel < 1 || rawLevel > 6) continue;
+
+    const restored = doc.createElement(`h${rawLevel}`);
+    while (heading.firstChild) {
+      restored.appendChild(heading.firstChild);
+    }
+    heading.replaceWith(restored);
+    modified = true;
+  }
+
+  // 4. devlog 상세 페이지 본문 복사 시 브라우저가 주입한 계산된 style 및 중첩 구조 정리
+  if (hasDevlogMarkup) {
+    const blockquotes = Array.from(doc.body.querySelectorAll('blockquote'));
+    for (const blockquote of blockquotes) {
+      const elementChildren = Array.from(blockquote.children);
+      const hasOnlySingleParagraph =
+        elementChildren.length === 1 &&
+        elementChildren[0].tagName === 'P' &&
+        Array.from(blockquote.childNodes).every(
+          (node) => node === elementChildren[0] || (node.nodeType === Node.TEXT_NODE && !(node.nodeValue ?? '').trim()),
+        );
+
+      if (hasOnlySingleParagraph) {
+        const innerP = elementChildren[0];
+        while (innerP.firstChild) {
+          blockquote.insertBefore(innerP.firstChild, innerP);
+        }
+        innerP.remove();
+        modified = true;
+      }
+    }
+
+    const emptySpacerParagraphs = Array.from(doc.body.querySelectorAll('p[aria-hidden="true"]'));
+    for (const p of emptySpacerParagraphs) {
+      if ((p.textContent ?? '').replace(/\u00A0/g, '').trim() === '') {
+        p.textContent = '';
+        p.removeAttribute('aria-hidden');
+        modified = true;
+      }
+    }
+
+    const styledBlocks = Array.from(
+      doc.body.querySelectorAll(
+        'p[style], h1[style], h2[style], h3[style], h4[style], h5[style], h6[style], blockquote[style], ul[style], ol[style], li[style], span[style]',
+      ),
+    );
+    for (const el of styledBlocks) {
+      el.removeAttribute('style');
+      modified = true;
+    }
   }
 
   return { html: doc.body.innerHTML, modified };
@@ -307,11 +381,11 @@ export const editorPasteHandler = ({ event, editor, defaultPasteHandler }: Paste
     }
   }
 
-  // 외부 사이트에서 복사한 HTML 코드블럭(<pre>) 정규화
+  // 외부 사이트 및 devlog 상세 페이지에서 복사한 HTML 정규화
   if (types.includes('text/html')) {
     const rawHtml = clipboardData.getData('text/html');
     if (rawHtml) {
-      const normalizedHtml = normalizeHtmlCodeBlocks(rawHtml);
+      const normalizedHtml = normalizePastedHtml(rawHtml);
       if (normalizedHtml.modified) {
         editor.pasteHTML(normalizedHtml.html);
         return true;
