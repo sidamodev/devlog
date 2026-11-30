@@ -117,7 +117,7 @@ export const togglePostLikeAction = async (postId: number): Promise<TogglePostLi
       ok: false,
       error: {
         code: 'NOT_FOUND',
-        message: '게시글을 찾을 수 없습니다.',
+        message: POST_MESSAGES.postNotFound,
       },
     };
   }
@@ -128,7 +128,7 @@ export const togglePostLikeAction = async (postId: number): Promise<TogglePostLi
       ok: false,
       error: {
         code: 'UNAUTHORIZED',
-        message: '로그인 후 좋아요를 누를 수 있습니다.',
+        message: POST_MESSAGES.likeAuthRequired,
       },
     };
   }
@@ -140,7 +140,7 @@ export const togglePostLikeAction = async (postId: number): Promise<TogglePostLi
         ok: false,
         error: {
           code: 'NOT_FOUND',
-          message: '게시글을 찾을 수 없습니다.',
+          message: POST_MESSAGES.postNotFound,
         },
       };
     }
@@ -159,7 +159,7 @@ export const togglePostLikeAction = async (postId: number): Promise<TogglePostLi
       ok: false,
       error: {
         code: 'INTERNAL_ERROR',
-        message: '좋아요 처리 중 오류가 발생했습니다.',
+        message: POST_MESSAGES.likeError,
       },
     };
   }
@@ -171,7 +171,7 @@ export const togglePostBookmarkAction = async (postId: number): Promise<TogglePo
       ok: false,
       error: {
         code: 'NOT_FOUND',
-        message: '게시글을 찾을 수 없습니다.',
+        message: POST_MESSAGES.postNotFound,
       },
     };
   }
@@ -182,7 +182,7 @@ export const togglePostBookmarkAction = async (postId: number): Promise<TogglePo
       ok: false,
       error: {
         code: 'UNAUTHORIZED',
-        message: '로그인 후 북마크할 수 있습니다.',
+        message: POST_MESSAGES.bookmarkAuthRequired,
       },
     };
   }
@@ -194,7 +194,7 @@ export const togglePostBookmarkAction = async (postId: number): Promise<TogglePo
         ok: false,
         error: {
           code: 'NOT_FOUND',
-          message: '게시글을 찾을 수 없습니다.',
+          message: POST_MESSAGES.postNotFound,
         },
       };
     }
@@ -213,7 +213,7 @@ export const togglePostBookmarkAction = async (postId: number): Promise<TogglePo
       ok: false,
       error: {
         code: 'INTERNAL_ERROR',
-        message: '북마크 처리 중 오류가 발생했습니다.',
+        message: POST_MESSAGES.bookmarkError,
       },
     };
   }

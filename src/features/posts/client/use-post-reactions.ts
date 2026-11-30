@@ -3,6 +3,7 @@
 import { togglePostBookmarkAction, togglePostLikeAction } from '@/features/posts/server/actions';
 import type { ViewerReactionsResponse } from '@/features/posts/shared/post.contracts';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
+import { POST_MESSAGES } from '@/features/posts/shared/post.rules';
 import type { PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
 import { fetchJson } from '@/lib/http/api-client';
 import {
@@ -176,7 +177,7 @@ export const useTogglePostLike = (postId: number) => {
       if (context) {
         patchPostCounts(queryClient, postId, { likeCount: Math.max(0, context.prevCount) });
       }
-      toast.error(error instanceof Error ? error.message : '좋아요 처리 중 오류가 발생했습니다.');
+      toast.error(error instanceof Error ? error.message : POST_MESSAGES.likeError);
     },
     onSuccess: (result) => {
       queryClient.setQueryData<ViewerReactionsResponse>(postKeys.viewerReactions(), (prev) =>
@@ -232,7 +233,7 @@ export const useTogglePostBookmark = (postId: number) => {
         patchPostCounts(queryClient, postId, { bookmarkCount: Math.max(0, context.prevCount) });
       }
       syncProfileBookmarkQueries(queryClient);
-      toast.error(error instanceof Error ? error.message : '북마크 처리 중 오류가 발생했습니다.');
+      toast.error(error instanceof Error ? error.message : POST_MESSAGES.bookmarkError);
     },
     onSuccess: (result) => {
       queryClient.setQueryData<ViewerReactionsResponse>(postKeys.viewerReactions(), (prev) =>
