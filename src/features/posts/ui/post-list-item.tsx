@@ -13,45 +13,59 @@ type PostListItemProps = {
 const PostListItem = ({ post, hideAuthor = false }: PostListItemProps) => {
   return (
     <article className="flex flex-col">
-      <header className="flex items-center gap-2 text-sm mb-2">
+      <header className="mb-2.5 flex items-center gap-2 text-sm">
         {!hideAuthor ? (
           <>
-            <Link href={`/@${post.author.username}`} className="flex items-center gap-1 hover:underline">
-              <Avatar className="size-5 sm:size-6">
-                <AvatarImage src={post.author.image ?? undefined} />
-                <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
+            <Link
+              href={`/@${post.author.username}`}
+              className="flex min-w-0 items-center gap-2 hover:underline"
+            >
+              <Avatar className="size-5 shrink-0 border border-border/50 sm:size-6">
+                <AvatarImage src={post.author.image ?? undefined} alt={post.author.name} />
+                <AvatarFallback className="text-[11px] font-medium">{post.author.name.charAt(0)}</AvatarFallback>
               </Avatar>
-              <span className="font-medium tracking-tight text-foreground">{post.author.name}</span>
+              <span className="truncate text-[13px] font-medium tracking-tight text-foreground sm:text-sm">
+                {post.author.name}
+              </span>
             </Link>
-            <span className="text-muted-foreground">·</span>
+            <span className="text-xs text-muted-foreground" aria-hidden="true">
+              ·
+            </span>
           </>
         ) : null}
-        <RelativeTime date={post.createdAt} className="text-xs text-muted-foreground" />
+        <RelativeTime date={post.createdAt} className="shrink-0 text-xs text-muted-foreground" />
       </header>
 
-      <Link href={`/@${post.author.username}/${post.slug}`} className="group" aria-label={`${post.title} 글 보기`}>
-        <div className="flex mt-1">
-          <div className="flex-1 min-w-0">
-            <h2 className="sm:text-lg font-bold group-hover:underline">{post.title}</h2>
-            <p className="mt-2 line-clamp-3 text-sm wrap-break-word text-muted-foreground ">{post.description}</p>
+      <Link
+        href={`/@${post.author.username}/${post.slug}`}
+        className="group block"
+        aria-label={`${post.title} 글 보기`}
+      >
+        <div className="flex items-start gap-4 sm:gap-6">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-foreground/75 sm:text-xl">
+              {post.title}
+            </h2>
+            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground wrap-break-word sm:mt-2">
+              {post.description}
+            </p>
           </div>
 
-          {post.thumbnail && (
-            <figure className="ml-2 sm:ml-4 relative h-26 w-22 shrink-0 overflow-hidden rounded-sm sm:h-30 sm:w-42 border shadow-lg">
+          {post.thumbnail ? (
+            <figure className="relative h-20 w-24 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted/40 sm:h-28 sm:w-40">
               <Image
                 src={post.thumbnail}
                 alt={post.title}
-                loading="eager"
                 fill
-                sizes="(max-width: 640px) 180px, 126px"
-                className="object-cover transition-opacity group-hover:opacity-80"
+                sizes="(max-width: 640px) 96px, 160px"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
               />
             </figure>
-          )}
+          ) : null}
         </div>
       </Link>
 
-      <footer className="mt-3">
+      <footer className="mt-3.5">
         <PostActionBar
           postId={post.id}
           likeCount={post.likeCount}

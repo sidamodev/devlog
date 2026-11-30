@@ -44,6 +44,13 @@ export const useSearchPosts = ({ query, initialPage }: UseSearchPostsOptions) =>
   const hybridPages = hybridQuery.data?.pages;
   const keywordPage = keywordQuery.data;
 
+  const refetch = () => {
+    void keywordQuery.refetch();
+    if (shouldRunHybrid) {
+      void hybridQuery.refetch();
+    }
+  };
+
   // 2단계 하이브리드 결과가 도착했으면 하이브리드 결과 사용
   if (shouldRunHybrid && hybridPages) {
     return {
@@ -51,9 +58,11 @@ export const useSearchPosts = ({ query, initialPage }: UseSearchPostsOptions) =>
       hasNextPage: hybridQuery.hasNextPage,
       fetchNextPage: hybridQuery.fetchNextPage,
       isFetchingNextPage: hybridQuery.isFetchingNextPage,
+      isFetchNextPageError: hybridQuery.isFetchNextPageError,
       isLoading: false,
       isSearching: hybridQuery.isFetching && !hybridQuery.isFetchingNextPage,
       isError: false,
+      refetch,
     };
   }
 
@@ -67,8 +76,10 @@ export const useSearchPosts = ({ query, initialPage }: UseSearchPostsOptions) =>
     hasNextPage: !shouldRunHybrid ? Boolean(keywordPage?.pageInfo.hasNextPage) : false,
     fetchNextPage: hybridQuery.fetchNextPage,
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     isLoading: (hasQuery && keywordQuery.isLoading) || waitingForSemanticOnEmpty,
     isSearching: hasQuery && (keywordQuery.isFetching || (shouldRunHybrid && hybridQuery.isFetching)),
     isError: keywordQuery.isError && (!shouldRunHybrid || hybridQuery.isError),
+    refetch,
   };
 };

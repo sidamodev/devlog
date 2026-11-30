@@ -5,8 +5,7 @@ import { Kbd } from '@/components/ui/kbd';
 import { useRecentSearches } from '@/features/posts/client/use-recent-searches';
 import { useSearchPosts } from '@/features/posts/client/use-search-posts';
 import type { PostSearchResponse, PostSummary } from '@/features/posts/shared/post.types';
-import PostListItem from '@/features/posts/ui/post-list-item';
-import useIntersectionObserver from '@/hooks/useIntersectionObserver';
+import { PostFeed } from '@/features/posts/ui/post-feed';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -77,15 +76,19 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const { posts, isLoading, isSearching, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useSearchPosts({
+  const {
+    posts,
+    isLoading,
+    isSearching,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useSearchPosts({
     query: activeQuery,
     initialPage,
-  });
-
-  const sentinelRef = useIntersectionObserver<HTMLLIElement>(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
   });
 
   const applyImmediateSearch = (rawTerm: string) => {
@@ -292,50 +295,41 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
             </div>
           ) : null}
         </div>
-      ) : isLoading ? (
-        <div className="flex min-h-56 items-center justify-center rounded-3xl border bg-card p-8 sm:border-0 sm:bg-transparent">
-          <LuLoader className="size-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : isError ? (
-        <div className="flex min-h-56 items-center justify-center rounded-3xl border bg-card p-8 text-center sm:border-0 sm:bg-transparent">
-          <p className="text-sm text-muted-foreground">검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.</p>
-        </div>
-      ) : posts.length === 0 ? (
-        <div className="flex min-h-56 flex-col items-center justify-center rounded-3xl border bg-card p-8 text-center sm:border-0 sm:bg-transparent">
-          <p className="text-sm font-medium text-foreground">
-            &ldquo;{activeQuery}&rdquo;에 대한 검색 결과가 없습니다.
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">아래 추천 키워드로 탐색해보세요.</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {topics.map((topic) => (
-              <button
-                key={topic}
-                type="button"
-                onClick={() => applyImmediateSearch(topic)}
-                className="rounded-full border border-border/70 bg-background/70 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground dark:bg-card"
-              >
-                {topic}
-              </button>
-            ))}
-          </div>
-        </div>
       ) : (
-        <ul className="flex flex-col rounded-3xl border bg-card p-4 sm:border-0 sm:bg-transparent sm:p-6 divide-y divide-border/40">
-          {posts.map((post) => (
-            <li
-              key={post.id}
-              className="py-4"
-              onClick={() => {
-                if (activeQuery) addRecentSearch(activeQuery);
-              }}
-            >
-              <PostListItem post={post} />
-            </li>
-          ))}
-          <li ref={sentinelRef} className="flex min-h-5 items-center justify-center py-4">
-            {hasNextPage ? <LuLoader className="size-5 animate-spin text-muted-foreground" /> : null}
-          </li>
-        </ul>
+        <PostFeed
+          posts={posts}
+          isLoading={isLoading}
+          isError={isError}
+          errorMessage="검색 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
+          onRetry={refetch}
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          isFetchNextPageError={isFetchNextPageError}
+          onFetchNextPage={() => void fetchNextPage()}
+          onItemClick={() => {
+            if (activeQuery) addRecentSearch(activeQuery);
+          }}
+          emptyState={
+            <div className="flex min-h-56 flex-col items-center justify-center px-4 py-12 text-center">
+              <p className="text-sm font-medium text-foreground">
+                &ldquo;{activeQuery}&rdquo;에 대한 검색 결과가 없습니다.
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">아래 추천 키워드로 탐색해보세요.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                {topics.map((topic) => (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={() => applyImmediateSearch(topic)}
+                    className="rounded-full border border-border/70 bg-background/70 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground dark:bg-card"
+                  >
+                    {topic}
+                  </button>
+                ))}
+              </div>
+            </div>
+          }
+        />
       )}
     </section>
   );

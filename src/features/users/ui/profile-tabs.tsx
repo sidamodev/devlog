@@ -6,11 +6,10 @@ import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
 import { useProfilePostList } from '@/features/posts/client/use-profile-post-list';
 import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
 import type { PostListResponse } from '@/features/posts/shared/post.types';
-import PostListItem from '@/features/posts/ui/post-list-item';
-import useIntersectionObserver from '@/hooks/useIntersectionObserver';
+import { PostFeed } from '@/features/posts/ui/post-feed';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { LuLoader, LuPenLine } from 'react-icons/lu';
+import { LuPenLine } from 'react-icons/lu';
 
 type ProfileTabsProps = {
   username: string;
@@ -42,57 +41,44 @@ const ProfileTabPanel = ({
   emptyTitle,
   emptyAction,
 }: ProfileTabPanelProps) => {
-  const { data, isLoading, isError, hasNextPage, fetchNextPage, isFetchingNextPage } = useProfilePostList({
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useProfilePostList({
     username,
     tab,
     enabled: isActive,
     initialPage,
   });
 
-  const sentinelRef = useIntersectionObserver<HTMLLIElement>(() => {
-    if (isActive && hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  });
-
-  if (isLoading) {
-    return (
-      <div className="flex min-h-48 items-center justify-center rounded-3xl border bg-card p-8 sm:border-0 sm:bg-transparent">
-        <LuLoader className="size-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="flex min-h-48 items-center justify-center rounded-3xl border bg-card p-8 text-center sm:border-0 sm:bg-transparent">
-        <p className="text-sm text-muted-foreground">목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.</p>
-      </div>
-    );
-  }
-
   const posts = data?.pages.flatMap((page) => page.data) ?? [];
 
-  if (posts.length === 0) {
-    return (
-      <div className="flex min-h-48 flex-col items-center justify-center rounded-3xl border bg-card p-8 text-center sm:border-0 sm:bg-transparent">
-        <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
-        {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
-      </div>
-    );
-  }
-
   return (
-    <ul className="flex flex-col rounded-3xl border bg-card p-4 sm:border-0 sm:bg-transparent sm:p-6 divide-y divide-border/40">
-      {posts.map((post) => (
-        <li key={post.id} className="py-4">
-          <PostListItem post={post} hideAuthor={hideAuthor} />
-        </li>
-      ))}
-      <li ref={sentinelRef} className="flex min-h-5 items-center justify-center py-4">
-        {hasNextPage ? <LuLoader className="size-5 animate-spin text-muted-foreground" /> : null}
-      </li>
-    </ul>
+    <PostFeed
+      posts={posts}
+      isLoading={isLoading}
+      isError={isError}
+      errorMessage="목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요."
+      onRetry={() => void refetch()}
+      hasNextPage={hasNextPage}
+      isFetchingNextPage={isFetchingNextPage}
+      isFetchNextPageError={isFetchNextPageError}
+      canFetchNextPage={isActive}
+      onFetchNextPage={() => void fetchNextPage()}
+      hideAuthor={hideAuthor}
+      emptyState={
+        <div className="flex min-h-48 flex-col items-center justify-center px-4 py-12 text-center">
+          <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
+          {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
+        </div>
+      }
+    />
   );
 };
 
