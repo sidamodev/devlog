@@ -1,7 +1,7 @@
 'use client';
 
-import { postKeys } from '@/features/posts/shared/post-query-keys';
-import type { PostSearchResponse, SearchMode } from '@/features/posts/shared/post.types';
+import { searchKeys } from '@/features/search/shared/search-query-keys';
+import type { PostSearchResponse, SearchMode } from '@/features/search/shared/search.types';
 import { fetchJson } from '@/lib/http/api-client';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
@@ -24,7 +24,7 @@ export const useSearchPosts = ({ query, initialPage }: UseSearchPostsOptions) =>
 
   // 1단계: 빠른 pg_trgm 키워드 검색 (~15ms)
   const keywordQuery = useQuery({
-    queryKey: [...postKeys.search(normalized), 'keyword'] as const,
+    queryKey: searchKeys.keyword(normalized),
     queryFn: () => fetchSearchPosts(normalized, 1, 'keyword'),
     enabled: hasQuery,
     ...(initialPage && initialPage.query === normalized && initialPage.mode === 'keyword'
@@ -34,7 +34,7 @@ export const useSearchPosts = ({ query, initialPage }: UseSearchPostsOptions) =>
 
   // 2단계: 2글자 이상일 때 백그라운드 하이브리드 RRF 검색 + 무한 스크롤
   const hybridQuery = useInfiniteQuery({
-    queryKey: [...postKeys.search(normalized), 'hybrid'] as const,
+    queryKey: searchKeys.hybrid(normalized),
     queryFn: ({ pageParam }) => fetchSearchPosts(normalized, pageParam, 'hybrid'),
     initialPageParam: 1,
     getNextPageParam: (lastPage) => (lastPage.pageInfo.hasNextPage ? lastPage.pageInfo.page + 1 : undefined),

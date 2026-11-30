@@ -1,6 +1,6 @@
-import { searchPosts } from '@/features/posts/server/search.service';
 import { getPopularPosts, getPopularTags } from '@/features/posts/server/service';
-import { SearchView } from '@/features/posts/ui/search-view';
+import { searchPosts } from '@/features/search/server/service';
+import { SearchView } from '@/features/search/ui/search-view';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 

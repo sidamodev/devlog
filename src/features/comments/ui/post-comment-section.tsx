@@ -1,12 +1,11 @@
 'use client';
 
 import { LoginModal } from '@/components/auth/login-modal';
-import { useCreateComment, usePostComments } from '@/features/posts/client/use-post-comments';
+import { useCreateComment, usePostComments } from '@/features/comments/client/use-post-comments';
+import type { PostCommentsResponse } from '@/features/comments/shared/comment.contracts';
+import { CommentForm } from '@/features/comments/ui/comment-form';
+import { CommentItem } from '@/features/comments/ui/comment-item';
 import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
-import type { PostCommentsResponse } from '@/features/posts/shared/comment.contracts';
-import { CommentForm } from '@/features/posts/ui/comment-form';
-import { CommentItem } from '@/features/posts/ui/comment-item';
-import { COMMENT_COMPOSER_INPUT_ID } from '@/features/posts/ui/post-engagement-bars';
 import { LuMessageSquare } from 'react-icons/lu';
 
 type PostCommentSectionProps = {
@@ -14,6 +13,7 @@ type PostCommentSectionProps = {
   postAuthorId: string;
   initialCommentCount: number;
   initialComments?: PostCommentsResponse | null;
+  composerInputId?: string;
 };
 
 export function PostCommentSection({
@@ -21,6 +21,7 @@ export function PostCommentSection({
   postAuthorId,
   initialCommentCount,
   initialComments,
+  composerInputId,
 }: PostCommentSectionProps) {
   const { data: reactions, isPending: isAuthPending } = useViewerReactions();
   const { data: commentsData, isLoading } = usePostComments(postId, initialComments ?? undefined);
@@ -56,7 +57,7 @@ export function PostCommentSection({
         />
       ) : isAuthenticated ? (
         <CommentForm
-          id={COMMENT_COMPOSER_INPUT_ID}
+          id={composerInputId}
           placeholder="글에 대한 생각이나 질문을 남겨보세요..."
           submitLabel="댓글 작성"
           pendingLabel="등록 중..."

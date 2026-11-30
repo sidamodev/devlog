@@ -4,17 +4,17 @@ import {
   createCommentRecord,
   deleteCommentRecord,
   updateCommentRecord,
-} from '@/features/posts/server/comment.repository';
-import { toCommentAuthor } from '@/features/posts/server/comment.service';
+} from '@/features/comments/server/repository';
+import { toCommentAuthor } from '@/features/comments/server/service';
 import type {
   CreateCommentInput,
   CreateCommentResult,
   DeleteCommentResult,
   UpdateCommentInput,
   UpdateCommentResult,
-} from '@/features/posts/shared/comment.contracts';
-import { COMMENT_MESSAGES } from '@/features/posts/shared/comment.rules';
-import { validateCommentContent } from '@/features/posts/shared/comment.schema';
+} from '@/features/comments/shared/comment.contracts';
+import { COMMENT_MESSAGES } from '@/features/comments/shared/comment.rules';
+import { validateCommentContent } from '@/features/comments/shared/comment.schema';
 import { getCurrentUser } from '@/features/users/server/service';
 import { updateTag } from 'next/cache';
 

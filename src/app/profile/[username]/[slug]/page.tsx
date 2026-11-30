@@ -1,8 +1,13 @@
 import { BlockRenderer } from '@/components/block-renderer/block-renderer';
-import { getPostCommentsResponse } from '@/features/posts/server/comment.service';
+import { getPostCommentsResponse } from '@/features/comments/server/service';
+import { PostCommentSection } from '@/features/comments/ui/post-comment-section';
 import { getPostDetail } from '@/features/posts/server/service';
 import PostContent from '@/features/posts/ui/post-content';
-import { PostHeaderActionBar, PostStickyHeaderBar } from '@/features/posts/ui/post-engagement-bars';
+import {
+  COMMENT_COMPOSER_INPUT_ID,
+  PostHeaderActionBar,
+  PostStickyHeaderBar,
+} from '@/features/posts/ui/post-engagement-bars';
 import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
 import { safeDecodeURIComponent } from '@/lib/safe-url';
@@ -91,12 +96,15 @@ async function PostFooterContent({
   const commentCount = initialComments?.commentCount ?? fallbackCommentCount;
 
   return (
-    <PostFooter
-      postId={postId}
-      postAuthorId={postAuthorId}
-      commentCount={commentCount}
-      initialComments={initialComments}
-    />
+    <PostFooter>
+      <PostCommentSection
+        postId={postId}
+        postAuthorId={postAuthorId}
+        initialCommentCount={commentCount}
+        initialComments={initialComments}
+        composerInputId={COMMENT_COMPOSER_INPUT_ID}
+      />
+    </PostFooter>
   );
 }
 

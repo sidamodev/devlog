@@ -2,10 +2,11 @@
 
 import { RelativeTime } from '@/components/relative-time';
 import { Kbd } from '@/components/ui/kbd';
-import { useRecentSearches } from '@/features/posts/client/use-recent-searches';
-import { useSearchPosts } from '@/features/posts/client/use-search-posts';
-import type { PostSearchResponse, PostSummary } from '@/features/posts/shared/post.types';
+import type { PostSummary } from '@/features/posts/shared/post.types';
 import { PostFeed } from '@/features/posts/ui/post-feed';
+import { useRecentSearches } from '@/features/search/client/use-recent-searches';
+import { useSearchPosts } from '@/features/search/client/use-search-posts';
+import type { PostSearchResponse } from '@/features/search/shared/search.types';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';

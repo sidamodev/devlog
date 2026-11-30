@@ -1,4 +1,4 @@
-import { getPostCommentsResponse } from '@/features/posts/server/comment.service';
+import { getPostCommentsResponse } from '@/features/comments/server/service';
 import { NextRequest, NextResponse } from 'next/server';
 
 type RouteContext = {

@@ -19,10 +19,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useCreateComment, useDeleteComment, useUpdateComment } from '@/features/posts/client/use-post-comments';
-import type { CommentReplyItem, CommentThreadItem } from '@/features/posts/shared/comment.contracts';
+import { useCreateComment, useDeleteComment, useUpdateComment } from '@/features/comments/client/use-post-comments';
+import type { CommentReplyItem, CommentThreadItem } from '@/features/comments/shared/comment.contracts';
+import { CommentForm } from '@/features/comments/ui/comment-form';
 import type { Author } from '@/features/posts/shared/post.types';
-import { CommentForm } from '@/features/posts/ui/comment-form';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useState } from 'react';

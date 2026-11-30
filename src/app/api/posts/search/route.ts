@@ -1,5 +1,5 @@
-import { searchPosts } from '@/features/posts/server/search.service';
-import type { SearchMode } from '@/features/posts/shared/post.types';
+import { searchPosts } from '@/features/search/server/service';
+import type { SearchMode } from '@/features/search/shared/search.types';
 import { NextRequest, NextResponse } from 'next/server';
 
 const parseMode = (raw: string | null): SearchMode => (raw === 'keyword' ? 'keyword' : 'hybrid');

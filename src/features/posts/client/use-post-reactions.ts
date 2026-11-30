@@ -3,7 +3,7 @@
 import { togglePostBookmarkAction, togglePostLikeAction } from '@/features/posts/server/actions';
 import type { ViewerReactionsResponse } from '@/features/posts/shared/post.contracts';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
-import type { PostListResponse, PostSearchResponse } from '@/features/posts/shared/post.types';
+import type { PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
 import { fetchJson } from '@/lib/http/api-client';
 import {
   type InfiniteData,
@@ -24,7 +24,9 @@ const useIsHydrated = () =>
     () => false,
   );
 
-type PostCollectionPage = PostListResponse | PostSearchResponse;
+type PostCollectionPage = {
+  data: PostSummary[];
+};
 
 export type PostCountsPatch = {
   likeCount?: number;
@@ -73,10 +75,7 @@ export const patchPostCounts = (queryClient: QueryClient, postId: number, patch:
   };
 
   queryClient.setQueriesData<InfiniteData<PostCollectionPage>>({ queryKey: postKeys.lists() }, updateInfinite);
-  queryClient.setQueriesData<InfiniteData<PostCollectionPage>>(
-    { queryKey: [...postKeys.all, 'search'] },
-    updateInfinite,
-  );
+  queryClient.setQueriesData<InfiniteData<PostCollectionPage>>({ queryKey: postKeys.searches() }, updateInfinite);
 };
 
 export const usePostCounts = (postId: number) => {

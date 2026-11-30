@@ -1,18 +1,18 @@
 'use client';
 
-import { patchPostCounts } from '@/features/posts/client/use-post-reactions';
 import {
   createCommentAction,
   deleteCommentAction,
   updateCommentAction,
-} from '@/features/posts/server/comment.actions';
+} from '@/features/comments/server/actions';
+import { commentKeys } from '@/features/comments/shared/comment-query-keys';
 import type {
   CommentReplyItem,
   CommentThreadItem,
   PostCommentsResponse,
-} from '@/features/posts/shared/comment.contracts';
-import { COMMENT_MESSAGES } from '@/features/posts/shared/comment.rules';
-import { postKeys } from '@/features/posts/shared/post-query-keys';
+} from '@/features/comments/shared/comment.contracts';
+import { COMMENT_MESSAGES } from '@/features/comments/shared/comment.rules';
+import { patchPostCounts } from '@/features/posts/client/use-post-reactions';
 import { fetchJson } from '@/lib/http/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -22,7 +22,7 @@ const isReplyItem = (comment: CommentThreadItem | CommentReplyItem): comment is 
 
 export const usePostComments = (postId: number, initialData?: PostCommentsResponse) => {
   return useQuery({
-    queryKey: postKeys.comments(postId),
+    queryKey: commentKeys.byPost(postId),
     queryFn: () => fetchJson<PostCommentsResponse>(`/api/posts/${postId}/comments`),
     initialData,
     staleTime: 1000 * 60,
@@ -47,7 +47,7 @@ export const useCreateComment = (postId: number) => {
       return result;
     },
     onSuccess: (result) => {
-      queryClient.setQueryData<PostCommentsResponse>(postKeys.comments(postId), (prev) => {
+      queryClient.setQueryData<PostCommentsResponse>(commentKeys.byPost(postId), (prev) => {
         if (!prev) {
           if (isReplyItem(result.comment)) {
             return prev;
@@ -83,7 +83,7 @@ export const useCreateComment = (postId: number) => {
       });
 
       patchPostCounts(queryClient, postId, { commentCount: result.commentCount });
-      void queryClient.invalidateQueries({ queryKey: postKeys.comments(postId) });
+      void queryClient.invalidateQueries({ queryKey: commentKeys.byPost(postId) });
     },
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : COMMENT_MESSAGES.createError);
@@ -105,7 +105,7 @@ export const useUpdateComment = (postId: number) => {
     onSuccess: (result) => {
       const updated = result.comment;
 
-      queryClient.setQueryData<PostCommentsResponse>(postKeys.comments(postId), (prev) => {
+      queryClient.setQueryData<PostCommentsResponse>(commentKeys.byPost(postId), (prev) => {
         if (!prev) return prev;
 
         return {
@@ -159,7 +159,7 @@ export const useDeleteComment = (postId: number) => {
       return result;
     },
     onSuccess: (result) => {
-      queryClient.setQueryData<PostCommentsResponse>(postKeys.comments(postId), (prev) => {
+      queryClient.setQueryData<PostCommentsResponse>(commentKeys.byPost(postId), (prev) => {
         if (!prev) return prev;
 
         if (result.softDeleted) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { COMMENT_MAX_LENGTH } from '@/features/posts/shared/comment.rules';
+import { COMMENT_MAX_LENGTH } from '@/features/comments/shared/comment.rules';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 

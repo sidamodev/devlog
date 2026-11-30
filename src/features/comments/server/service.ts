@@ -4,10 +4,10 @@ import type {
   CommentReplyItem,
   CommentThreadItem,
   PostCommentsResponse,
-} from '@/features/posts/shared/comment.contracts';
+} from '@/features/comments/shared/comment.contracts';
 import type { Author } from '@/features/posts/shared/post.types';
 import { cacheLife, cacheTag } from 'next/cache';
-import { findPostComments } from './comment.repository';
+import { findPostComments } from './repository';
 
 const EDITED_THRESHOLD_MS = 1000;
 

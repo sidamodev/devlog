@@ -1,4 +1,4 @@
-import { COMMENT_MAX_LENGTH, COMMENT_MESSAGES } from '@/features/posts/shared/comment.rules';
+import { COMMENT_MAX_LENGTH, COMMENT_MESSAGES } from '@/features/comments/shared/comment.rules';
 import { z } from 'zod';
 
 const commentContentSchema = z

@@ -4,12 +4,18 @@ import { deletePostAction } from '@/features/posts/server/actions';
 import type { DeletePostResult, ViewerReactionsResponse } from '@/features/posts/shared/post.contracts';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { POST_MESSAGES } from '@/features/posts/shared/post.rules';
-import type { PostListResponse, PostSearchResponse } from '@/features/posts/shared/post.types';
+import type { PostSummary } from '@/features/posts/shared/post.types';
 import { type InfiniteData, type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
-type PostCollectionPage = PostListResponse | PostSearchResponse;
+type PostCollectionPage = {
+  data: PostSummary[];
+  pageInfo: {
+    count: number;
+    [key: string]: unknown;
+  };
+};
 type DeletePostSuccess = Extract<DeletePostResult, { ok: true }>;
 
 type UseDeletePostOptions = {
@@ -42,10 +48,7 @@ const removePostFromCollections = (queryClient: QueryClient, postId: number) => 
   };
 
   queryClient.setQueriesData<InfiniteData<PostCollectionPage>>({ queryKey: postKeys.lists() }, filterOut);
-  queryClient.setQueriesData<InfiniteData<PostCollectionPage>>(
-    { queryKey: [...postKeys.all, 'search'] },
-    filterOut,
-  );
+  queryClient.setQueriesData<InfiniteData<PostCollectionPage>>({ queryKey: postKeys.searches() }, filterOut);
 };
 
 export const useDeletePost = (options?: UseDeletePostOptions) => {

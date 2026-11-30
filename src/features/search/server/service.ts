@@ -1,9 +1,9 @@
 import 'server-only';
 
 import { findPostsByIds } from '@/features/posts/server/repository';
-import { searchPostIdsByKeyword, searchPostIdsHybridRrf } from '@/features/posts/server/search.repository';
 import { toPostSummary } from '@/features/posts/server/service';
-import type { PostSearchResponse, SearchMode } from '@/features/posts/shared/post.types';
+import { searchPostIdsByKeyword, searchPostIdsHybridRrf } from '@/features/search/server/repository';
+import type { PostSearchResponse, SearchMode } from '@/features/search/shared/search.types';
 import {
   generateEmbedding,
   getEmbeddingProvider,
