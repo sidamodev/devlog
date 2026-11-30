@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePostWriteForm } from '@/features/posts/client/use-post-write-form';
-import { DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TITLE_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
+import { DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TITLE_MAX_LENGTH } from '@/features/posts/shared/post.rules';
 import { cn } from '@/lib/utils';
 import { Tag, X } from 'lucide-react';
 import { useRef, type ChangeEvent, type KeyboardEvent } from 'react';

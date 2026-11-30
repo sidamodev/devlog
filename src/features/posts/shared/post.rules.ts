@@ -6,7 +6,7 @@ export const BODY_MAX_BLOCKS = 500;
 export const BODY_MAX_DEPTH = 10;
 export const BODY_MAX_BYTES = 500_000;
 
-export const CREATE_POST_MESSAGES = {
+export const POST_MESSAGES = {
   authRequired: '로그인 후 게시글을 작성할 수 있습니다.',
   usernameRequired: '게시글을 작성하려면 먼저 아이디를 설정해주세요.',
   invalidInput: '입력값을 확인해주세요.',
@@ -22,7 +22,7 @@ export const CREATE_POST_MESSAGES = {
   tagsTooLong: `태그는 ${TAG_MAX_LENGTH}자 이하로 입력해주세요.`,
 } as const;
 
-export type CreatePostFieldErrors = {
+export type PostFieldErrors = {
   title?: string[];
   description?: string[];
   body?: string[];

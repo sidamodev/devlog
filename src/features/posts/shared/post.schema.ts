@@ -3,13 +3,13 @@ import {
   BODY_MAX_BLOCKS,
   BODY_MAX_BYTES,
   BODY_MAX_DEPTH,
-  CREATE_POST_MESSAGES,
   DESCRIPTION_MAX_LENGTH,
+  POST_MESSAGES,
   TAG_MAX_COUNT,
   TAG_MAX_LENGTH,
   TITLE_MAX_LENGTH,
-  type CreatePostFieldErrors,
-} from '@/features/posts/shared/create-post.rules';
+  type PostFieldErrors,
+} from '@/features/posts/shared/post.rules';
 import { collectTextFromBlocks } from '@/features/posts/shared/post-content.utils';
 import { sanitizeLinkUrl, sanitizeMediaUrl } from '@/lib/safe-url';
 import { z } from 'zod';
@@ -20,15 +20,15 @@ const textEncoder = new TextEncoder();
 const titleSchema = z
   .string()
   .trim()
-  .min(1, { error: CREATE_POST_MESSAGES.titleRequired })
-  .max(TITLE_MAX_LENGTH, { error: CREATE_POST_MESSAGES.titleTooLong });
+  .min(1, { error: POST_MESSAGES.titleRequired })
+  .max(TITLE_MAX_LENGTH, { error: POST_MESSAGES.titleTooLong });
 
 const bodySchema = z.array(z.looseObject({}));
 
 const descriptionSchema = z
   .string()
   .trim()
-  .max(DESCRIPTION_MAX_LENGTH, { error: CREATE_POST_MESSAGES.descriptionTooLong })
+  .max(DESCRIPTION_MAX_LENGTH, { error: POST_MESSAGES.descriptionTooLong })
   .transform((value) => (value.length > 0 ? value : undefined));
 
 type BodySafetyError = 'TOO_LARGE' | 'UNSAFE_URL' | null;
@@ -131,20 +131,20 @@ const tagsSchema = z.preprocess(
     if (tags.length > TAG_MAX_COUNT) {
       ctx.addIssue({
         code: 'custom',
-        message: CREATE_POST_MESSAGES.tagsTooMany,
+        message: POST_MESSAGES.tagsTooMany,
       });
     }
 
     if (tags.some((tag) => tag.length > TAG_MAX_LENGTH)) {
       ctx.addIssue({
         code: 'custom',
-        message: CREATE_POST_MESSAGES.tagsTooLong,
+        message: POST_MESSAGES.tagsTooLong,
       });
     }
   }),
 );
 
-const createPostEnvelopeSchema = z.preprocess(
+const postEnvelopeSchema = z.preprocess(
   (value) => (value && typeof value === 'object' ? value : {}),
   z.object({
     title: z.unknown().optional(),
@@ -154,7 +154,7 @@ const createPostEnvelopeSchema = z.preprocess(
   }),
 );
 
-const addFieldError = (fieldErrors: CreatePostFieldErrors, field: keyof CreatePostFieldErrors, message: string) => {
+const addFieldError = (fieldErrors: PostFieldErrors, field: keyof PostFieldErrors, message: string) => {
   const messages = fieldErrors[field] ?? [];
   if (!messages.includes(message)) {
     fieldErrors[field] = [...messages, message];
@@ -162,8 +162,8 @@ const addFieldError = (fieldErrors: CreatePostFieldErrors, field: keyof CreatePo
 };
 
 const addZodIssuesToFieldErrors = (
-  fieldErrors: CreatePostFieldErrors,
-  field: keyof CreatePostFieldErrors,
+  fieldErrors: PostFieldErrors,
+  field: keyof PostFieldErrors,
   issues: z.ZodIssue[],
 ) => {
   for (const issue of issues) {
@@ -173,26 +173,26 @@ const addZodIssuesToFieldErrors = (
   }
 };
 
-export type ValidatedCreatePostInput = {
+export type ValidatedPostInput = {
   title: string;
   body: Block[];
   description?: string;
   tags: string[];
 };
 
-export type ValidateCreatePostInputResult =
+export type ValidatePostInputResult =
   | {
       success: true;
-      data: ValidatedCreatePostInput;
+      data: ValidatedPostInput;
     }
   | {
       success: false;
-      fieldErrors: CreatePostFieldErrors;
+      fieldErrors: PostFieldErrors;
     };
 
-export const validateCreatePostInput = (input: unknown): ValidateCreatePostInputResult => {
-  const envelope = createPostEnvelopeSchema.parse(input);
-  const fieldErrors: CreatePostFieldErrors = {};
+export const validatePostInput = (input: unknown): ValidatePostInputResult => {
+  const envelope = postEnvelopeSchema.parse(input);
+  const fieldErrors: PostFieldErrors = {};
 
   let title = '';
   let body: Block[] = [];
@@ -210,17 +210,17 @@ export const validateCreatePostInput = (input: unknown): ValidateCreatePostInput
   if (bodyResult.success) {
     const safetyError = validateBlocksSafety(bodyResult.data);
     if (safetyError === 'TOO_LARGE') {
-      addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyTooLarge);
+      addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyTooLarge);
     } else if (safetyError === 'UNSAFE_URL') {
-      addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyUnsafeUrl);
+      addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyUnsafeUrl);
     } else {
       body = bodyResult.data as Block[];
       if (!collectTextFromBlocks(body)) {
-        addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyRequired);
+        addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyRequired);
       }
     }
   } else {
-    addFieldError(fieldErrors, 'body', CREATE_POST_MESSAGES.bodyInvalidFormat);
+    addFieldError(fieldErrors, 'body', POST_MESSAGES.bodyInvalidFormat);
   }
 
   if (envelope.description !== undefined) {

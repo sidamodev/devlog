@@ -8,7 +8,7 @@ import type {
   TogglePostLikeResult,
 } from '@/features/posts/shared/post.contracts';
 import { getCurrentUser } from '@/features/users/server/service';
-import { CREATE_POST_MESSAGES } from '@/features/posts/shared/create-post.rules';
+import { POST_MESSAGES } from '@/features/posts/shared/post.rules';
 import { togglePostBookmarkRecord, togglePostLikeRecord } from '@/features/posts/server/repository';
 import { createPost } from '@/features/posts/server/service';
 import { revalidatePath, updateTag } from 'next/cache';
@@ -41,7 +41,7 @@ export const createPostAction = async (input: {
       ok: false,
       error: {
         code: 'UNAUTHORIZED',
-        message: CREATE_POST_MESSAGES.authRequired,
+        message: POST_MESSAGES.authRequired,
       },
     };
   }
@@ -51,7 +51,7 @@ export const createPostAction = async (input: {
       ok: false,
       error: {
         code: 'USERNAME_REQUIRED',
-        message: CREATE_POST_MESSAGES.usernameRequired,
+        message: POST_MESSAGES.usernameRequired,
       },
     };
   }

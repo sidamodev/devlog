@@ -2,12 +2,8 @@
 
 import type { Block } from '@blocknote/core';
 import { createPostAction } from '@/features/posts/server/actions';
-import {
-  CREATE_POST_MESSAGES,
-  TAG_MAX_COUNT,
-  type CreatePostFieldErrors,
-} from '@/features/posts/shared/create-post.rules';
-import { validateCreatePostInput } from '@/features/posts/shared/create-post.schema';
+import { POST_MESSAGES, TAG_MAX_COUNT, type PostFieldErrors } from '@/features/posts/shared/post.rules';
+import { validatePostInput } from '@/features/posts/shared/post.schema';
 import { postKeys } from '@/features/posts/shared/post-query-keys';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -24,7 +20,7 @@ type FormValues = {
 type FormState = {
   isSubmitting: boolean;
   values: FormValues;
-  fieldErrors: CreatePostFieldErrors;
+  fieldErrors: PostFieldErrors;
 };
 
 type Action =
@@ -34,7 +30,7 @@ type Action =
   | { type: 'TAGS_INPUT_PARSED'; tagInput: string; tagsToAdd: string[] }
   | { type: 'TAG_REMOVED'; tag: string }
   | { type: 'TAG_LAST_REMOVED' }
-  | { type: 'SET_ERRORS'; errors: CreatePostFieldErrors }
+  | { type: 'SET_ERRORS'; errors: PostFieldErrors }
   | { type: 'SUBMIT_STARTED' }
   | { type: 'SUBMIT_ENDED' }
   | { type: 'SUBMIT_SUCCEEDED' };
@@ -85,8 +81,8 @@ const getTagsWithPendingInput = (values: FormValues): string[] => {
   return appendUniqueTags(values.tags, [pending]);
 };
 
-const toErrorToastMessage = (fieldErrors: CreatePostFieldErrors): string => {
-  const preferredOrder: (keyof CreatePostFieldErrors)[] = ['title', 'description', 'body', 'tags'];
+const toErrorToastMessage = (fieldErrors: PostFieldErrors): string => {
+  const preferredOrder: (keyof PostFieldErrors)[] = ['title', 'description', 'body', 'tags'];
 
   for (const key of preferredOrder) {
     const firstMessage = fieldErrors[key]?.[0];
@@ -98,13 +94,10 @@ const toErrorToastMessage = (fieldErrors: CreatePostFieldErrors): string => {
     if (firstMessage) return firstMessage;
   }
 
-  return CREATE_POST_MESSAGES.invalidInput;
+  return POST_MESSAGES.invalidInput;
 };
 
-const clearFieldError = (
-  fieldErrors: CreatePostFieldErrors,
-  field: keyof CreatePostFieldErrors,
-): CreatePostFieldErrors => {
+const clearFieldError = (fieldErrors: PostFieldErrors, field: keyof PostFieldErrors): PostFieldErrors => {
   if (!fieldErrors[field]) return fieldErrors;
   const next = { ...fieldErrors };
   delete next[field];
@@ -271,7 +264,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
     event.preventDefault();
     if (state.isSubmitting) return;
 
-    const validated = validateCreatePostInput({
+    const validated = validatePostInput({
       title: state.values.title,
       body: bodyRef.current,
       description: state.values.description,
@@ -320,7 +313,7 @@ export const usePostWriteForm = (options: UsePostWriteFormOptions = {}) => {
       toast.success(postSuccessMessage);
       router.push(`/@${result.post.author.username}/${result.post.slug}`);
     } catch {
-      toast.error(CREATE_POST_MESSAGES.internalError);
+      toast.error(POST_MESSAGES.internalError);
       dispatch({ type: 'SUBMIT_ENDED' });
     }
   };

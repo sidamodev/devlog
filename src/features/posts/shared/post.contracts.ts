@@ -1,4 +1,4 @@
-import type { CreatePostFieldErrors } from '@/features/posts/shared/create-post.rules';
+import type { PostFieldErrors } from '@/features/posts/shared/post.rules';
 import type { Author } from '@/features/posts/shared/post.types';
 
 export type CreatePostInput = {
@@ -8,7 +8,7 @@ export type CreatePostInput = {
   tags?: unknown;
 };
 
-export type CreatePostErrors = CreatePostFieldErrors;
+export type CreatePostErrors = PostFieldErrors;
 export type CreatePostErrorCode = 'VALIDATION_ERROR' | 'UNAUTHORIZED' | 'USERNAME_REQUIRED' | 'INTERNAL_ERROR';
 
 export type CreatePostSuccess = {

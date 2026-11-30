@@ -1,8 +1,8 @@
 import 'server-only';
 
 import type { Block } from '@blocknote/core';
-import { CREATE_POST_MESSAGES, DESCRIPTION_MAX_LENGTH } from '@/features/posts/shared/create-post.rules';
-import { validateCreatePostInput } from '@/features/posts/shared/create-post.schema';
+import { DESCRIPTION_MAX_LENGTH, POST_MESSAGES } from '@/features/posts/shared/post.rules';
+import { validatePostInput } from '@/features/posts/shared/post.schema';
 import {
   buildPostDescriptionFromBlocks,
   collectTextFromBlocks,
@@ -238,13 +238,13 @@ export const getPostDetail = async ({ slug, username }: GetPostDetailParams): Pr
  */
 export const createPost = async (input: unknown, authorId: string): Promise<CreatePostResult> => {
   try {
-    const validated = validateCreatePostInput(input);
+    const validated = validatePostInput(input);
     if (!validated.success) {
       return {
         ok: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: CREATE_POST_MESSAGES.invalidInput,
+          message: POST_MESSAGES.invalidInput,
           fieldErrors: validated.fieldErrors,
         },
       };
@@ -300,7 +300,7 @@ export const createPost = async (input: unknown, authorId: string): Promise<Crea
       ok: false,
       error: {
         code: 'INTERNAL_ERROR',
-        message: CREATE_POST_MESSAGES.internalError,
+        message: POST_MESSAGES.internalError,
       },
     };
   }
