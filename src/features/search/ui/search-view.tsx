@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/components/empty-state';
 import { RelativeTime } from '@/components/relative-time';
 import { Kbd } from '@/components/ui/kbd';
 import type { PostSummary } from '@/features/posts/shared/post.types';
@@ -7,13 +8,11 @@ import { PostFeed } from '@/features/posts/ui/post-feed';
 import { useRecentSearches } from '@/features/search/client/use-recent-searches';
 import { useSearchPosts } from '@/features/search/client/use-search-posts';
 import type { PostSearchResponse } from '@/features/search/shared/search.types';
-import { X } from 'lucide-react';
+import { Clock, Flame, Loader2, Search, Sparkles, ThumbsUp, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { AiOutlineLike } from 'react-icons/ai';
-import { LuClock, LuFlame, LuLoader, LuSearch, LuSparkles } from 'react-icons/lu';
 
 const DEBOUNCE_MS = 300;
 const MAX_QUERY_LENGTH = 100;
@@ -131,16 +130,16 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
 
   return (
     <section aria-label="게시글 검색" className="w-full sm:max-w-3xl">
-      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-2 px-4 pt-4 pb-3 backdrop-blur-xl">
+      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-2 bg-neutral-50/80 px-4 pt-4 pb-3 backdrop-blur-xl dark:bg-background/80 sm:mx-0 sm:px-6">
         <form onSubmit={handleSubmit} role="search">
           <label htmlFor="post-search-input" className="sr-only">
             게시글 검색
           </label>
-          <div className="group relative flex items-center rounded-full border border-border/70 bg-background/90 px-4 py-2.5 shadow-xs ring-1 ring-transparent transition-all duration-200 focus-within:border-foreground/30 focus-within:bg-background focus-within:shadow-md focus-within:ring-foreground/10 dark:bg-card/90 dark:focus-within:bg-card">
+          <div className="group relative flex items-center rounded-lg border border-border/70 bg-background/90 px-3.5 py-2.5 shadow-2xs ring-1 ring-transparent transition-all duration-200 focus-within:border-foreground/30 focus-within:bg-background focus-within:shadow-xs focus-within:ring-foreground/10 dark:bg-card/90 dark:focus-within:bg-card">
             {isSearching ? (
-              <LuLoader className="mr-3 size-4 shrink-0 animate-spin text-foreground" aria-hidden="true" />
+              <Loader2 className="mr-3 size-4 shrink-0 animate-spin text-foreground" aria-hidden="true" />
             ) : (
-              <LuSearch
+              <Search
                 className="mr-3 size-4 shrink-0 text-muted-foreground transition-colors group-focus-within:text-foreground"
                 aria-hidden="true"
               />
@@ -162,7 +161,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
                 type="button"
                 onClick={handleClear}
                 aria-label="검색어 지우기"
-                className="ml-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-muted/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="ml-2 flex size-6 shrink-0 items-center justify-center rounded-md bg-muted/70 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -173,7 +172,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
         </form>
 
         {showResultCount ? (
-          <div className="mt-3 flex items-center justify-between px-2 sm:px-6">
+          <div className="mt-3 flex items-center justify-between px-2 sm:px-1">
             <p className="text-xs text-muted-foreground">
               &ldquo;{activeQuery}&rdquo; 검색 결과{' '}
               <span className="font-medium text-foreground tabular-nums">{posts.length}</span>건{hasNextPage ? '+' : ''}
@@ -185,10 +184,10 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
       {!activeQuery ? (
         <div className="mt-2 flex flex-col gap-6">
           {recentSearches.length > 0 ? (
-            <div className="rounded-3xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
+            <div className="rounded-xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="flex items-center gap-1.5 text-xs font-semibold tracking-tight text-muted-foreground">
-                  <LuClock className="size-3.5" aria-hidden="true" />
+                  <Clock className="size-3.5" aria-hidden="true" />
                   최근 검색어
                 </h2>
                 <button
@@ -203,12 +202,12 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
                 {recentSearches.map((term) => (
                   <div
                     key={term}
-                    className="inline-flex items-center rounded-full border border-border/70 bg-background/70 text-xs text-foreground transition-colors hover:border-foreground/30 dark:bg-card"
+                    className="inline-flex items-center rounded-md border border-border/70 bg-background/70 text-xs text-foreground transition-colors hover:border-foreground/30 dark:bg-card"
                   >
                     <button
                       type="button"
                       onClick={() => applyImmediateSearch(term)}
-                      className="py-1.5 pl-3 pr-1.5 font-medium"
+                      className="py-1 pl-2.5 pr-1 font-medium"
                     >
                       {term}
                     </button>
@@ -216,7 +215,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
                       type="button"
                       onClick={() => removeRecentSearch(term)}
                       aria-label={`${term} 삭제`}
-                      className="mr-1 flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      className="mr-1 flex size-5 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -226,9 +225,9 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
             </div>
           ) : null}
 
-          <div className="rounded-3xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
+          <div className="rounded-xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
             <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-tight text-muted-foreground">
-              <LuSparkles className="size-3.5" aria-hidden="true" />
+              <Sparkles className="size-3.5" aria-hidden="true" />
               추천 키워드
             </h2>
             <div className="flex flex-wrap gap-2">
@@ -237,7 +236,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
                   key={topic}
                   type="button"
                   onClick={() => applyImmediateSearch(topic)}
-                  className="rounded-full border border-border/70 bg-background/70 px-3.5 py-1.5 text-xs font-medium text-foreground/85 transition-all hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground active:scale-95 dark:bg-card"
+                  className="rounded-md border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/85 transition-all hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground active:scale-95 dark:bg-card"
                 >
                   {topic}
                 </button>
@@ -246,9 +245,9 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
           </div>
 
           {popularPosts.length > 0 ? (
-            <div className="rounded-3xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
+            <div className="rounded-xl border bg-card p-5 sm:border-0 sm:bg-transparent sm:px-6 sm:py-2">
               <h2 className="mb-3 flex items-center gap-1.5 text-xs font-semibold tracking-tight text-muted-foreground">
-                <LuFlame className="size-3.5" aria-hidden="true" />
+                <Flame className="size-3.5" aria-hidden="true" />
                 인기 게시글
               </h2>
               <ol className="divide-y divide-border/40">
@@ -272,7 +271,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
                           <RelativeTime date={post.createdAt} />
                           <span>·</span>
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <AiOutlineLike className="size-3.5" aria-hidden="true" />
+                            <ThumbsUp className="size-3.5" aria-hidden="true" />
                             {post.likeCount}
                           </span>
                         </div>
@@ -311,24 +310,25 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
             if (activeQuery) addRecentSearch(activeQuery);
           }}
           emptyState={
-            <div className="flex min-h-56 flex-col items-center justify-center px-4 py-12 text-center">
-              <p className="text-sm font-medium text-foreground">
-                &ldquo;{activeQuery}&rdquo;에 대한 검색 결과가 없습니다.
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">아래 추천 키워드로 탐색해보세요.</p>
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {topics.map((topic) => (
-                  <button
-                    key={topic}
-                    type="button"
-                    onClick={() => applyImmediateSearch(topic)}
-                    className="rounded-full border border-border/70 bg-background/70 px-3 py-1 text-xs font-medium text-foreground/85 transition-colors hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground dark:bg-card"
-                  >
-                    {topic}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <EmptyState
+              icon={Search}
+              title={`“${activeQuery}”에 대한 검색 결과가 없습니다.`}
+              description="아래 추천 키워드로 탐색해보세요."
+              action={
+                <div className="flex flex-wrap justify-center gap-2">
+                  {topics.map((topic) => (
+                    <button
+                      key={topic}
+                      type="button"
+                      onClick={() => applyImmediateSearch(topic)}
+                      className="rounded-md border border-border/70 bg-background/70 px-3 py-1.5 text-xs font-medium text-foreground/85 transition-all hover:border-foreground/30 hover:bg-muted/70 hover:text-foreground active:scale-95 dark:bg-card"
+                    >
+                      {topic}
+                    </button>
+                  ))}
+                </div>
+              }
+            />
           }
         />
       )}

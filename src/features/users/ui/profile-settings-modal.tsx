@@ -24,10 +24,10 @@ import {
 import { signOut } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
+import { Globe, Settings } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { FaGithub, FaGoogle } from 'react-icons/fa';
-import { LuCamera, LuGlobe, LuSettings } from 'react-icons/lu';
 import { toast } from 'sonner';
 
 type SettingsTab = 'profile' | 'account';
@@ -55,7 +55,7 @@ const ProviderBadge = ({ providerId }: { providerId: string }) => {
 
   if (normalized === 'github') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
+      <span className="inline-flex items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
         <FaGithub className="size-3.5" aria-hidden="true" />
         GitHub
       </span>
@@ -64,7 +64,7 @@ const ProviderBadge = ({ providerId }: { providerId: string }) => {
 
   if (normalized === 'google') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
+      <span className="inline-flex items-center gap-1.5 rounded-md bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
         <FaGoogle className="size-3" aria-hidden="true" />
         Google
       </span>
@@ -72,7 +72,7 @@ const ProviderBadge = ({ providerId }: { providerId: string }) => {
   }
 
   return (
-    <span className="inline-flex items-center rounded-full bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80 capitalize">
+    <span className="inline-flex items-center rounded-md bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80 capitalize">
       {providerId}
     </span>
   );
@@ -169,10 +169,6 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
     }
   };
 
-  const handleImageUploadClick = () => {
-    toast.info('프로필 이미지 변경 기능은 준비 중입니다.');
-  };
-
   const isDeleteConfirmMatched = confirmUsername.trim().toLowerCase() === profile.username.toLowerCase();
 
   const handleDeleteAccount = async (event: FormEvent<HTMLFormElement>) => {
@@ -213,7 +209,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
   };
 
   const fieldClassName =
-    'rounded-lg border-border/70 bg-muted/20 text-sm shadow-none transition-colors placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-ring/40 dark:bg-input/25 dark:focus-visible:bg-background';
+    'rounded-md border-border/70 bg-muted/20 text-sm shadow-none transition-colors placeholder:text-muted-foreground/60 hover:border-border focus-visible:border-ring focus-visible:bg-background focus-visible:ring-1 focus-visible:ring-ring/40 dark:bg-input/25 dark:focus-visible:bg-background';
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -223,9 +219,9 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
           variant="outline"
           size="sm"
           aria-label="프로필 설정"
-          className="group h-8 shrink-0 gap-1.5 rounded-full border-border/70 bg-transparent px-3 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:border-border hover:bg-muted/50 hover:text-foreground dark:bg-transparent dark:hover:bg-muted/40"
+          className="group h-8 shrink-0 gap-1.5 rounded-md border-border/70 bg-transparent px-3 text-xs font-medium text-muted-foreground shadow-none transition-colors hover:border-border hover:bg-muted/50 hover:text-foreground dark:bg-transparent dark:hover:bg-muted/40"
         >
-          <LuSettings
+          <Settings
             className="size-3.5 transition-transform duration-300 group-hover:rotate-45"
             aria-hidden="true"
           />
@@ -233,7 +229,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto border-border/50 p-0 shadow-2xl sm:max-w-[440px] sm:rounded-2xl">
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-[440px]">
         <Tabs
           value={activeTab}
           onValueChange={(next) => {
@@ -264,53 +260,32 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
             <form onSubmit={handleProfileSubmit} noValidate>
               <div className="space-y-4 px-6 py-5">
                 <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={handleImageUploadClick}
-                    aria-label="프로필 이미지 변경"
-                    className="group relative shrink-0 rounded-full focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
-                  >
-                    <Avatar className="size-14 ring-1 ring-border/60">
-                      <AvatarImage src={image ?? undefined} alt={`${trimmedName || profile.username} avatar`} />
-                      <AvatarFallback className="text-base font-semibold">
-                        {getInitial(name, profile.username)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100"
-                    >
-                      <LuCamera className="size-4" />
-                    </span>
-                  </button>
+                  <Avatar className="size-14 shrink-0 ring-1 ring-border/60">
+                    <AvatarImage src={image ?? undefined} alt={`${trimmedName || profile.username} 프로필 이미지`} />
+                    <AvatarFallback className="text-base font-semibold">
+                      {getInitial(name, profile.username)}
+                    </AvatarFallback>
+                  </Avatar>
 
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium text-foreground">프로필 사진</p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isBusy}
-                        onClick={handleImageUploadClick}
-                        className="h-7 rounded-full border-border/70 px-3 text-xs font-normal shadow-none"
-                      >
-                        변경
-                      </Button>
-                      {image !== null && (
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      소셜 계정 이미지를 사용합니다. 직접 업로드 기능은 준비 중입니다.
+                    </p>
+                    {image !== null && (
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="outline"
                           size="sm"
                           disabled={isBusy}
                           onClick={() => setImage(null)}
-                          className="h-7 rounded-full px-2.5 text-xs font-normal text-muted-foreground hover:text-foreground"
+                          className="h-7 rounded-md border-border/70 px-2.5 text-xs font-normal text-muted-foreground shadow-none hover:text-foreground"
                         >
-                          기본 이미지
+                          기본 이미지로 변경
                         </Button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -397,7 +372,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                     </div>
 
                     <div className="relative">
-                      <LuGlobe
+                      <Globe
                         className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground/80"
                         aria-hidden="true"
                       />
@@ -427,7 +402,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                   size="sm"
                   disabled={isBusy}
                   onClick={() => setOpen(false)}
-                  className="h-8 rounded-full px-3.5 text-xs text-muted-foreground hover:text-foreground"
+                  className="h-8 rounded-md px-3 text-xs text-muted-foreground hover:text-foreground"
                 >
                   취소
                 </Button>
@@ -435,7 +410,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                   type="submit"
                   size="sm"
                   disabled={isBusy || !hasProfileChanges}
-                  className="h-8 rounded-full px-4 text-xs"
+                  className="h-8 rounded-md px-4 text-xs"
                 >
                   {isSaving ? '저장 중...' : '저장'}
                 </Button>
@@ -453,7 +428,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                       프로필과 게시글 주소에 사용되며 변경할 수 없습니다.
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
+                  <span className="shrink-0 rounded-md bg-muted/70 px-2.5 py-1 text-xs font-medium text-foreground/80">
                     @{profile.username}
                   </span>
                 </div>
@@ -487,7 +462,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                     size="sm"
                     disabled={isBusy}
                     onClick={() => setIsConfirmingDelete(true)}
-                    className="h-8 shrink-0 rounded-full px-3 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    className="h-8 shrink-0 rounded-md px-3 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
                     탈퇴하기
                   </Button>
@@ -533,7 +508,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                       setIsConfirmingDelete(false);
                       setConfirmUsername('');
                     }}
-                    className="h-8 rounded-full px-3.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-8 rounded-md px-3 text-xs text-muted-foreground hover:text-foreground"
                   >
                     돌아가기
                   </Button>
@@ -542,7 +517,7 @@ export function ProfileSettingsModal({ profile, account }: ProfileSettingsModalP
                     variant="destructive"
                     size="sm"
                     disabled={isDeleting || !isDeleteConfirmMatched}
-                    className="h-8 rounded-full px-4 text-xs"
+                    className="h-8 rounded-md px-4 text-xs"
                   >
                     {isDeleting ? '탈퇴 처리 중...' : '영구 탈퇴'}
                   </Button>

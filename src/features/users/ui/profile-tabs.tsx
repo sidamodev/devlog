@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
@@ -8,9 +9,9 @@ import type { ProfileTab } from '@/features/posts/shared/post-query-keys';
 import type { PostListResponse, PostSummary } from '@/features/posts/shared/post.types';
 import { PostAuthorMenu } from '@/features/posts/ui/post-author-menu';
 import { PostFeed } from '@/features/posts/ui/post-feed';
+import { Bookmark, FileText, SquarePen, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { LuPenLine } from 'react-icons/lu';
 
 type ProfileTabsProps = {
   username: string;
@@ -30,7 +31,9 @@ type ProfileTabPanelProps = {
   initialPage?: PostListResponse;
   hideAuthor?: boolean;
   renderItemActions?: (post: PostSummary) => ReactNode;
+  emptyIcon: LucideIcon;
   emptyTitle: string;
+  emptyDescription?: string;
   emptyAction?: ReactNode;
 };
 
@@ -41,7 +44,9 @@ const ProfileTabPanel = ({
   initialPage,
   hideAuthor = false,
   renderItemActions,
+  emptyIcon,
   emptyTitle,
+  emptyDescription,
   emptyAction,
 }: ProfileTabPanelProps) => {
   const {
@@ -77,10 +82,12 @@ const ProfileTabPanel = ({
       hideAuthor={hideAuthor}
       renderItemActions={renderItemActions}
       emptyState={
-        <div className="flex min-h-48 flex-col items-center justify-center px-4 py-12 text-center">
-          <p className="text-sm font-medium text-foreground">{emptyTitle}</p>
-          {emptyAction ? <div className="mt-4">{emptyAction}</div> : null}
-        </div>
+        <EmptyState
+          icon={emptyIcon}
+          title={emptyTitle}
+          description={emptyDescription}
+          action={emptyAction}
+        />
       }
     />
   );
@@ -99,6 +106,7 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           isActive
           initialPage={initialPage}
           hideAuthor
+          emptyIcon={FileText}
           emptyTitle="아직 공개된 글이 없습니다."
         />
       </div>
@@ -135,11 +143,13 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           initialPage={initialTab === 'posts' ? initialPage : undefined}
           hideAuthor
           renderItemActions={(post) => <PostAuthorMenu postId={post.id} postTitle={post.title} />}
+          emptyIcon={FileText}
           emptyTitle="아직 작성한 글이 없습니다."
+          emptyDescription="첫 번째 글을 작성해 개발 기록을 시작해보세요."
           emptyAction={
-            <Button asChild>
+            <Button asChild className="px-4">
               <Link href="/write">
-                <LuPenLine aria-hidden="true" />
+                <SquarePen aria-hidden="true" />
                 글쓰기
               </Link>
             </Button>
@@ -153,7 +163,9 @@ export function ProfileTabs({ username, isOwnProfile, initialTab, initialPage, c
           tab="bookmarks"
           isActive={activeTab === 'bookmarks'}
           initialPage={initialTab === 'bookmarks' ? initialPage : undefined}
+          emptyIcon={Bookmark}
           emptyTitle="아직 북마크한 글이 없습니다."
+          emptyDescription="다시 읽고 싶은 글을 북마크해 모아둘 수 있습니다."
         />
       </TabsContent>
     </Tabs>

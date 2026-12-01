@@ -11,12 +11,12 @@ import { ProfileSettingsModal } from '@/features/users/ui/profile-settings-modal
 import { ProfileTabs } from '@/features/users/ui/profile-tabs';
 import { formatJoinedDate } from '@/lib/format-date';
 import { sanitizeLinkUrl } from '@/lib/safe-url';
+import { Globe } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { FaGithub } from 'react-icons/fa';
-import { LuGlobe } from 'react-icons/lu';
 
 type ProfilePageProps = {
   params: Promise<{ username: string }>;
@@ -102,11 +102,11 @@ async function ProfileContent({ params, searchParams }: ProfilePageProps) {
   const safeWebsiteUrl = profile.websiteUrl ? sanitizeLinkUrl(profile.websiteUrl) : null;
 
   return (
-    <section aria-label={`${displayName} profile`} className="w-full sm:max-w-3xl">
+    <section aria-label={`${displayName} 프로필`} className="w-full sm:max-w-3xl">
       <header className="mb-4 px-0 pt-2 pb-4 sm:mb-5 sm:px-6 sm:pt-4">
         <div className="flex items-start gap-4 sm:gap-5">
           <Avatar className="size-14 shrink-0 border border-border/60 sm:size-16">
-            <AvatarImage src={profile.image ?? undefined} alt={`${displayName} avatar`} />
+            <AvatarImage src={profile.image ?? undefined} alt={`${displayName} 프로필 이미지`} />
             <AvatarFallback className="text-base font-semibold sm:text-lg">
               {getInitial(profile.name, profile.username)}
             </AvatarFallback>
@@ -186,7 +186,7 @@ async function ProfileContent({ params, searchParams }: ProfilePageProps) {
                     rel="noopener noreferrer"
                     className="inline-flex max-w-full min-w-0 items-center gap-1.5 transition-colors hover:text-foreground"
                   >
-                    <LuGlobe className="size-3.5 shrink-0" aria-hidden="true" />
+                    <Globe className="size-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{formatWebsiteDisplayLabel(safeWebsiteUrl)}</span>
                   </a>
                 ) : null}

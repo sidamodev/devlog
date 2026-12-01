@@ -26,8 +26,8 @@ export const generateMetadata = async ({ searchParams }: SearchPageProps): Promi
 };
 
 const SearchSkeleton = () => (
-  <section aria-hidden="true" className="w-full sm:max-w-3xl">
-    <div className="mb-6 h-11 w-full rounded-full border bg-muted/50 animate-pulse" />
+  <section aria-hidden="true" className="w-full sm:max-w-3xl sm:px-6">
+    <div className="mb-6 h-11 w-full rounded-lg border border-border/60 bg-muted/50 animate-pulse" />
   </section>
 );
 
