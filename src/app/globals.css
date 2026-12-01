@@ -4,9 +4,17 @@
 @plugin '@tailwindcss/typography';
 
 @custom-variant dark (&:is(.dark *));
+/* 안드로이드(특히 S펜·터치 겸용 브라우저)에서 터치 후 :hover가 고착되는 현상 방지 */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -172,13 +180,13 @@
   }
 
   .code-block {
-    --cb-scroll-thumb: #c3cbd4;
-    --cb-scroll-thumb-hover: #aab4bf;
+    --cb-scroll-thumb: oklch(0.82 0 0);
+    --cb-scroll-thumb-hover: oklch(0.7 0 0);
   }
 
   html.dark .code-block {
-    --cb-scroll-thumb: #444c56;
-    --cb-scroll-thumb-hover: #545d68;
+    --cb-scroll-thumb: oklch(0.42 0 0);
+    --cb-scroll-thumb-hover: oklch(0.52 0 0);
   }
 
   .shiki {
@@ -202,8 +210,8 @@
 
   pre.shiki.has-line-numbers .code-line {
     display: block;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
     position: relative;
     min-height: 1lh;
   }

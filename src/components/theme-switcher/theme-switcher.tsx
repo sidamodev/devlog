@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/providers/theme-provider';
-import { LuMoon, LuSun } from 'react-icons/lu';
+import { Moon, Sun } from 'lucide-react';
 
 const ThemeSwitcher = () => {
   const { resolvedTheme, setTheme } = useTheme();
@@ -11,15 +11,17 @@ const ThemeSwitcher = () => {
     return <div className="h-8 w-8" aria-hidden="true" />;
   }
 
+  const isDark = resolvedTheme === 'dark';
+
   return (
     <Button
       variant="ghost"
       size="icon"
-      className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
-      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-      aria-label="Toggle theme"
+      className="h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/80 hover:text-foreground active:scale-90 transition-all"
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? '라이트 모드로 전환' : '다크 모드로 전환'}
     >
-      {resolvedTheme === 'dark' ? <LuMoon className="size-4" /> : <LuSun className="size-4" />}
+      {isDark ? <Moon className="size-4" aria-hidden="true" /> : <Sun className="size-4" aria-hidden="true" />}
     </Button>
   );
 };

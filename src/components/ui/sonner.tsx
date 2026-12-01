@@ -10,23 +10,25 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps['theme']}
-      position="top-center"
+      position="bottom-center"
+      offset={{ bottom: 24 }}
+      mobileOffset={{ bottom: 76 }}
       className="toaster group"
       toastOptions={{
         classNames: {
-          toast: '!font-bold',
-          title: '!font-bold !text-inherit',
-          description: '!font-bold !text-inherit',
-          success: '!text-emerald-600',
+          toast: '!font-medium !shadow-lg',
+          title: '!font-medium !text-inherit',
+          description: '!font-normal !text-muted-foreground',
+          success: '!text-emerald-600 dark:!text-emerald-400',
           error: '!text-destructive',
         },
       }}
       icons={{
-        success: <CircleCheckIcon className="size-4 text-emerald-600" />,
-        info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
+        success: <CircleCheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />,
+        info: <InfoIcon className="size-4 text-muted-foreground" />,
+        warning: <TriangleAlertIcon className="size-4 text-amber-600 dark:text-amber-400" />,
         error: <OctagonXIcon className="size-4 text-destructive" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        loading: <Loader2Icon className="size-4 animate-spin text-muted-foreground" />,
       }}
       style={
         {
@@ -34,7 +36,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
           '--normal-bg': 'var(--popover)',
           '--normal-text': 'var(--popover-foreground)',
           '--normal-border': 'var(--border)',
-          '--border-radius': 'var(--radius)',
+          '--border-radius': 'var(--radius-lg)',
         } as React.CSSProperties
       }
       {...props}

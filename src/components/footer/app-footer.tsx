@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export function AppFooter() {
   return (
-    <footer className="mt-2 border-t border-border/50 py-4">
+    <footer className="mt-2 border-t border-border/50 py-4 sm:mx-6">
       <nav
         aria-label="서비스 정책"
         className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[11px] text-muted-foreground/80"
