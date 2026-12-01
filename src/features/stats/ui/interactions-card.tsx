@@ -1,13 +1,14 @@
 import type { MyStatsResponse } from '@/features/stats/shared/stats.types';
-import { AiOutlineLike } from 'react-icons/ai';
-import { LuBookmark, LuMessageCircle } from 'react-icons/lu';
+import { cn } from '@/lib/utils';
+import { Bookmark, MessageCircle, ThumbsUp } from 'lucide-react';
 import { DeltaBadge } from './delta-badge';
 
 type InteractionsCardProps = {
   overview: MyStatsResponse['overview'];
+  className?: string;
 };
 
-export function InteractionsCard({ overview }: InteractionsCardProps) {
+export function InteractionsCard({ overview, className }: InteractionsCardProps) {
   const total = overview.engagements.current;
   const likes = overview.likes.current;
   const comments = overview.comments.current;
@@ -20,25 +21,25 @@ export function InteractionsCard({ overview }: InteractionsCardProps) {
 
   const insight = (() => {
     if (total === 0) {
-      return '독자 반응이 쌓이면 좋아요·댓글·북마크 성향을 분석해 드려요.';
+      return '독자 반응이 쌓이면 좋아요·댓글·북마크 성향을 분석해 드립니다.';
     }
     if (bookmarks > 0 && bookmarksShare >= 35) {
-      return `북마크 비중이 ${bookmarksShare}%로, 다시 찾아보는 레퍼런스 성격이 강해요.`;
+      return `북마크 비중이 ${bookmarksShare}%로, 다시 찾아보는 레퍼런스 성격이 강합니다.`;
     }
     if (comments > 0 && commentsShare >= 30) {
-      return `댓글 비중이 ${commentsShare}%로, 독자와 활발한 대화가 이어지고 있어요.`;
+      return `댓글 비중이 ${commentsShare}%로, 독자와 활발한 대화가 이어지고 있습니다.`;
     }
     if (overview.engagementRate !== null) {
-      return `조회수 대비 반응률은 ${overview.engagementRate}%예요.`;
+      return `조회수 대비 반응률은 ${overview.engagementRate}%입니다.`;
     }
-    return `좋아요가 전체 반응의 ${likesShare}%를 차지하고 있어요.`;
+    return `좋아요가 전체 반응의 ${likesShare}%를 차지하고 있습니다.`;
   })();
 
   const rows = [
     {
       key: 'likes',
       label: '좋아요',
-      icon: AiOutlineLike,
+      icon: ThumbsUp,
       dotClass: 'bg-foreground',
       summary: overview.likes,
       share: likesShare,
@@ -46,7 +47,7 @@ export function InteractionsCard({ overview }: InteractionsCardProps) {
     {
       key: 'comments',
       label: '댓글',
-      icon: LuMessageCircle,
+      icon: MessageCircle,
       dotClass: 'bg-foreground/50',
       summary: overview.comments,
       share: commentsShare,
@@ -54,7 +55,7 @@ export function InteractionsCard({ overview }: InteractionsCardProps) {
     {
       key: 'bookmarks',
       label: '북마크',
-      icon: LuBookmark,
+      icon: Bookmark,
       dotClass: 'bg-foreground/22',
       summary: overview.bookmarks,
       share: bookmarksShare,
@@ -64,7 +65,7 @@ export function InteractionsCard({ overview }: InteractionsCardProps) {
   return (
     <section
       aria-label="상호작용 구성"
-      className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card/90 p-5"
+      className={cn('flex flex-col justify-between', className)}
     >
       <div>
         <div className="flex items-start justify-between gap-2">
@@ -133,9 +134,7 @@ export function InteractionsCard({ overview }: InteractionsCardProps) {
         </ul>
       </div>
 
-      <p className="mt-4 border-t border-border/50 pt-3 text-xs leading-relaxed text-muted-foreground">
-        {insight}
-      </p>
+      <p className="mt-5 text-xs leading-relaxed text-muted-foreground">{insight}</p>
     </section>
   );
 }

@@ -31,10 +31,10 @@ export function CreatorSummaryStrip({ summary }: CreatorSummaryStripProps) {
   return (
     <section
       aria-label="전체 기록 요약"
-      className="grid grid-cols-2 gap-3 rounded-2xl border border-border/60 bg-card/70 p-4 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-border/50 sm:p-5"
+      className="grid grid-cols-2 gap-x-6 gap-y-5 pt-6 sm:grid-cols-4 sm:gap-0 sm:divide-x sm:divide-border/50 sm:pt-7"
     >
       {items.map((item) => (
-        <div key={item.label} className="sm:px-4 first:sm:pl-0 last:sm:pr-0">
+        <div key={item.label} className="sm:px-5 first:sm:pl-0 last:sm:pr-0">
           <p className="text-[11px] font-medium text-muted-foreground">{item.label}</p>
           <p className="mt-1 text-base font-bold tracking-tight tabular-nums text-foreground sm:text-lg">
             {item.value}

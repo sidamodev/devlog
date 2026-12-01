@@ -26,7 +26,7 @@ async function StatsPageContent({ searchParams }: StatsPageProps) {
     return (
       <AuthRequiredView
         redirectTo="/stats"
-        title="내 통계를 보려면 로그인이 필요해요"
+        title="내 인사이트를 보려면 로그인이 필요합니다"
         description="로그인하고 내 글의 조회수와 독자 반응 인사이트를 확인해보세요."
       />
     );

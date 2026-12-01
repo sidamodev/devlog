@@ -7,11 +7,12 @@ import { useState } from 'react';
 type ActivityRhythmCardProps = {
   weeklyPulse: MyStatsResponse['weeklyPulse'];
   weekdayRhythm: MyStatsResponse['weekdayRhythm'];
+  className?: string;
 };
 
 type RhythmMode = 'pulse' | 'weekday';
 
-export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhythmCardProps) {
+export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm, className }: ActivityRhythmCardProps) {
   const [mode, setMode] = useState<RhythmMode>('pulse');
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
@@ -38,25 +39,25 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
         return `최근 8주 중 ${weeklyPulse.activeWeeks}주 활동 · ${weeklyPulse.currentWeekStreak}주 연속 기록 중`;
       }
       return weeklyPulse.activeWeeks > 0
-        ? `최근 8주 중 ${weeklyPulse.activeWeeks}주 동안 기록을 남겼어요.`
-        : '최근 8주 동안의 기록 펄스가 여기에 표시돼요.';
+        ? `최근 8주 중 ${weeklyPulse.activeWeeks}주 동안 기록을 남겼습니다.`
+        : '최근 8주 동안의 기록 펄스가 여기에 표시됩니다.';
     }
     if (weekdayRhythm.peakEngagementDay && weekdayRhythm.peakPublishDay) {
-      return `주로 ${weekdayRhythm.peakPublishDay}요일에 글을 쓰고, ${weekdayRhythm.peakEngagementDay}요일에 반응이 활발해요.`;
+      return `주로 ${weekdayRhythm.peakPublishDay}요일에 글을 쓰고, ${weekdayRhythm.peakEngagementDay}요일에 반응이 활발합니다.`;
     }
     if (weekdayRhythm.peakEngagementDay) {
-      return `${weekdayRhythm.peakEngagementDay}요일에 독자 반응이 가장 활발해요.`;
+      return `${weekdayRhythm.peakEngagementDay}요일에 독자 반응이 가장 활발합니다.`;
     }
     if (weekdayRhythm.peakPublishDay) {
-      return `주로 ${weekdayRhythm.peakPublishDay}요일에 글을 발행하고 있어요.`;
+      return `주로 ${weekdayRhythm.peakPublishDay}요일에 글을 발행하고 있습니다.`;
     }
-    return '활동이 쌓이면 요일별 발행·반응 패턴을 보여드려요.';
+    return '활동이 쌓이면 요일별 발행·반응 패턴을 보여드립니다.';
   })();
 
   return (
     <section
       aria-label="활동 리듬"
-      className="flex flex-col justify-between rounded-2xl border border-border/60 bg-card/90 p-5"
+      className={cn('flex flex-col justify-between', className)}
     >
       <div>
         <div className="flex items-start justify-between gap-2">
@@ -67,17 +68,23 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
             </p>
           </div>
 
-          <div className="inline-flex rounded-lg bg-muted/60 p-0.5 text-[11px] font-medium">
+          <div
+            role="tablist"
+            aria-label="활동 리듬 보기 방식"
+            className="inline-flex rounded-lg bg-muted/70 p-0.5 text-[11px] font-medium"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'pulse'}
               onClick={() => {
                 setMode('pulse');
                 setHoveredIndex(null);
               }}
               className={cn(
-                'rounded-md px-2 py-1 transition-all',
+                'rounded-md px-2.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                 mode === 'pulse'
-                  ? 'bg-background text-foreground shadow-xs'
+                  ? 'bg-background text-foreground shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -85,14 +92,16 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === 'weekday'}
               onClick={() => {
                 setMode('weekday');
                 setHoveredIndex(null);
               }}
               className={cn(
-                'rounded-md px-2 py-1 transition-all',
+                'rounded-md px-2.5 py-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                 mode === 'weekday'
-                  ? 'bg-background text-foreground shadow-xs'
+                  ? 'bg-background text-foreground shadow-2xs'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -119,13 +128,13 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
                   onFocus={() => setHoveredIndex(idx)}
                   onBlur={() => setHoveredIndex(null)}
                   aria-label={`${item.rangeLabel}: 발행 ${item.posts}편, 댓글 ${item.comments}개`}
-                  className="group flex h-full flex-col items-center justify-end gap-2 focus:outline-none"
+                  className="group flex h-full flex-col items-center justify-end gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <div className="flex h-20 w-full items-end justify-center">
                     <span
                       style={{ height: `${Math.round(ratio * 100)}%` }}
                       className={cn(
-                        'w-full max-w-[1.35rem] rounded-full transition-all duration-200',
+                        'w-full max-w-[1.35rem] rounded-sm transition-all duration-200',
                         item.isCurrentWeek
                           ? hasActivity
                             ? 'bg-foreground'
@@ -169,13 +178,13 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
                   onFocus={() => setHoveredIndex(idx)}
                   onBlur={() => setHoveredIndex(null)}
                   aria-label={`${item.label}요일: 조회 ${item.views}회, 반응 ${item.receivedReactions}건`}
-                  className="group flex h-full flex-col items-center justify-end gap-2 focus:outline-none"
+                  className="group flex h-full flex-col items-center justify-end gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                 >
                   <div className="flex h-20 w-full items-end justify-center">
                     <span
                       style={{ height: `${Math.round(ratio * 100)}%` }}
                       className={cn(
-                        'w-full max-w-[1.5rem] rounded-full transition-all duration-200',
+                        'w-full max-w-[1.5rem] rounded-sm transition-all duration-200',
                         score === 0
                           ? 'bg-muted/80 group-hover:bg-muted-foreground/30'
                           : isPeak
@@ -200,9 +209,7 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm }: ActivityRhyth
         )}
       </div>
 
-      <p className="mt-4 border-t border-border/50 pt-3 text-xs leading-relaxed text-muted-foreground tabular-nums">
-        {footerText}
-      </p>
+      <p className="mt-5 text-xs leading-relaxed text-muted-foreground tabular-nums">{footerText}</p>
     </section>
   );
 }

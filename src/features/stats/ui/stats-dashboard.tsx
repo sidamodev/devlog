@@ -1,5 +1,6 @@
 'use client';
 
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { useMyStats } from '@/features/stats/client/use-my-stats';
 import {
@@ -9,9 +10,9 @@ import {
   type StatsRange,
 } from '@/features/stats/shared/stats.types';
 import { cn } from '@/lib/utils';
+import { ChartLine, SquarePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuChartLine, LuSquarePen } from 'react-icons/lu';
 import { ActivityRhythmCard } from './activity-rhythm-card';
 import { CreatorSummaryStrip } from './creator-summary-strip';
 import { HeroTrendCard } from './hero-trend-card';
@@ -42,27 +43,29 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
 
   if (!data.hasPosts) {
     return (
-      <div className="w-full space-y-6 pb-8 sm:max-w-3xl">
-        <header className="px-0 pt-2 sm:pt-4">
+      <div className="w-full pb-12 sm:max-w-3xl sm:px-6">
+        <header className="border-b border-border/60 pt-2 pb-5 sm:pt-4">
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">인사이트</h1>
           <p className="mt-1 text-sm text-muted-foreground">내 게시글의 조회수와 독자 반응을 한눈에 확인하세요.</p>
         </header>
 
-        <section className="flex flex-col items-center justify-center rounded-2xl border border-border/60 bg-card/90 px-6 py-16 text-center">
-          <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-muted/70 text-muted-foreground">
-            <LuChartLine className="size-5" aria-hidden="true" />
-          </div>
-          <h2 className="text-base font-semibold tracking-tight text-foreground">아직 집계할 기록이 없어요</h2>
-          <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            첫 게시글을 발행하면 조회수 추이, 독자 반응, 활동 리듬이 이곳에 차곡차곡 쌓입니다.
-          </p>
-          <Button asChild className="mt-6">
-            <Link href="/write">
-              <LuSquarePen className="size-4" aria-hidden="true" />
-              첫 글 작성하기
-            </Link>
-          </Button>
-        </section>
+        <div className="border-b border-border/60">
+          <EmptyState
+            variant="plain"
+            icon={ChartLine}
+            title="아직 집계할 기록이 없습니다."
+            description="첫 게시글을 발행하면 조회수 추이, 독자 반응, 활동 리듬이 이곳에 차곡차곡 쌓입니다."
+            className="py-16"
+            action={
+              <Button asChild className="px-4">
+                <Link href="/write">
+                  <SquarePen className="size-4" aria-hidden="true" />
+                  첫 글 작성하기
+                </Link>
+              </Button>
+            }
+          />
+        </div>
 
         <CreatorSummaryStrip summary={data.creatorSummary} />
       </div>
@@ -70,9 +73,9 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
   }
 
   return (
-    <div className="w-full space-y-4 pb-10 sm:max-w-3xl sm:space-y-5">
+    <div className="w-full pb-12 sm:max-w-3xl sm:px-6">
       {/* 상단 헤더 + 기간 선택 필 */}
-      <header className="flex flex-wrap items-end justify-between gap-3 px-0 pt-2 sm:pt-4">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pt-2 pb-5 sm:pt-4">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">인사이트</h1>
           <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
@@ -82,8 +85,8 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
 
         <div
           role="tablist"
-          aria-label="통계 기간 선택"
-          className="inline-flex items-center rounded-full border border-border/60 bg-card/90 p-1"
+          aria-label="인사이트 기간 선택"
+          className="inline-flex items-center rounded-lg border border-border/70 bg-background/80 p-0.5 dark:bg-card/60"
         >
           {STATS_RANGES.map((option) => {
             const isSelected = option === range;
@@ -95,9 +98,9 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
                 aria-selected={isSelected}
                 onClick={() => handleSelectRange(option)}
                 className={cn(
-                  'rounded-full px-3 py-1 text-xs font-medium transition-all',
+                  'rounded-md px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                   isSelected
-                    ? 'bg-foreground text-background shadow-xs'
+                    ? 'bg-foreground text-background shadow-2xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -109,34 +112,40 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
       </header>
 
       {isError ? (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-card/80 px-4 py-3 text-xs text-muted-foreground">
-          <span>통계 데이터를 불러오는 중 문제가 발생했어요.</span>
-          <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+        <div className="flex items-center justify-between gap-3 border-b border-border/60 py-3.5 text-xs text-muted-foreground">
+          <span>인사이트 데이터를 불러오는 중 문제가 발생했습니다.</span>
+          <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="h-8">
             다시 시도
           </Button>
         </div>
       ) : null}
 
-      {/* 1. 히어로 추이 카드 */}
-      <HeroTrendCard overview={data.overview} trend={data.trend} range={range} isFetching={isFetching} />
+      <div className="divide-y divide-border/60">
+        {/* 1. 히어로 추이 */}
+        <HeroTrendCard overview={data.overview} trend={data.trend} range={range} isFetching={isFetching} />
 
-      {/* 2. 상호작용 구성 + 활동 리듬 (2열 벤토) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-        <InteractionsCard overview={data.overview} />
-        <ActivityRhythmCard weeklyPulse={data.weeklyPulse} weekdayRhythm={data.weekdayRhythm} />
+        {/* 2. 상호작용 구성 | 활동 리듬 (2열 헤어라인 분할) */}
+        <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <InteractionsCard overview={data.overview} className="py-6 sm:py-7 sm:pr-7" />
+          <ActivityRhythmCard
+            weeklyPulse={data.weeklyPulse}
+            weekdayRhythm={data.weekdayRhythm}
+            className="py-6 sm:py-7 sm:pl-7"
+          />
+        </div>
+
+        {/* 3. 자주 소통한 독자 | 반응 좋은 토픽 (2열 헤어라인 분할) */}
+        <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <TopSupportersCard supporters={data.supporters} className="py-6 sm:py-7 sm:pr-7" />
+          <TopicPerformanceCard topics={data.topics} className="py-6 sm:py-7 sm:pl-7" />
+        </div>
+
+        {/* 4. 주목받은 게시글 */}
+        <TopPostsCard posts={data.topPosts} username={username} range={range} />
+
+        {/* 5. 누적 기록 & 참여 요약 */}
+        <CreatorSummaryStrip summary={data.creatorSummary} />
       </div>
-
-      {/* 3. 자주 소통한 독자 + 반응 좋은 토픽 (2열 벤토) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-        <TopSupportersCard supporters={data.supporters} />
-        <TopicPerformanceCard topics={data.topics} />
-      </div>
-
-      {/* 4. 주목받은 게시글 */}
-      <TopPostsCard posts={data.topPosts} username={username} range={range} />
-
-      {/* 5. 누적 기록 & 참여 요약 */}
-      <CreatorSummaryStrip summary={data.creatorSummary} />
     </div>
   );
 }

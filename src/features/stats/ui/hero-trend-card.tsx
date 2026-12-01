@@ -20,12 +20,12 @@ type MetricMeta = {
 };
 
 const METRIC_OPTIONS: readonly MetricMeta[] = [
-  { key: 'views', label: '조회수', unit: '회', emptyText: '이 기간에 집계된 조회수가 아직 없어요' },
-  { key: 'engagements', label: '전체 반응', unit: '건', emptyText: '이 기간에 받은 반응이 아직 없어요' },
-  { key: 'likes', label: '좋아요', unit: '개', emptyText: '이 기간에 받은 좋아요가 아직 없어요' },
-  { key: 'comments', label: '댓글', unit: '개', emptyText: '이 기간에 달린 댓글이 아직 없어요' },
-  { key: 'bookmarks', label: '북마크', unit: '회', emptyText: '이 기간에 저장된 북마크가 아직 없어요' },
-  { key: 'posts', label: '발행', unit: '편', emptyText: '이 기간에 발행한 게시글이 아직 없어요' },
+  { key: 'views', label: '조회수', unit: '회', emptyText: '이 기간에 집계된 조회수가 아직 없습니다.' },
+  { key: 'engagements', label: '전체 반응', unit: '건', emptyText: '이 기간에 받은 반응이 아직 없습니다.' },
+  { key: 'likes', label: '좋아요', unit: '개', emptyText: '이 기간에 받은 좋아요가 아직 없습니다.' },
+  { key: 'comments', label: '댓글', unit: '개', emptyText: '이 기간에 달린 댓글이 아직 없습니다.' },
+  { key: 'bookmarks', label: '북마크', unit: '회', emptyText: '이 기간에 저장된 북마크가 아직 없습니다.' },
+  { key: 'posts', label: '발행', unit: '편', emptyText: '이 기간에 발행한 게시글이 아직 없습니다.' },
 ];
 
 const RANGE_COMPARE_LABELS: Record<StatsRange, string> = {
@@ -176,6 +176,25 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
     setActiveIndex(Math.max(0, Math.min(coords.length - 1, nextIndex)));
   };
 
+  const handleChartKeyDown = (event: React.KeyboardEvent<SVGSVGElement>) => {
+    if (coords.length === 0) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev === null ? 0 : Math.min(coords.length - 1, prev + 1)));
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev === null ? coords.length - 1 : Math.max(0, prev - 1)));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setActiveIndex(coords.length - 1);
+    } else if (event.key === 'Escape') {
+      setActiveIndex(null);
+    }
+  };
+
   const activeCoord = activeIndex !== null ? coords[activeIndex] : null;
   const tooltipPercentX = activeCoord ? (activeCoord.x / SVG_WIDTH) * 100 : 50;
   const baselineY = PAD_TOP + CHART_HEIGHT;
@@ -184,10 +203,7 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
   return (
     <section
       aria-label="기간별 주요 지표 추이"
-      className={cn(
-        'rounded-2xl border border-border/60 bg-card/90 p-5 transition-opacity sm:p-6',
-        isFetching && 'opacity-75',
-      )}
+      className={cn('py-6 transition-opacity sm:py-7', isFetching && 'opacity-75')}
     >
       {/* 상단 헤드라인 숫자 */}
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -215,11 +231,11 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
           </p>
         </div>
 
-        {/* 메트릭 전환 필 */}
+        {/* 메트릭 전환 탭 */}
         <div
           role="tablist"
           aria-label="지표 선택"
-          className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/60 p-1"
+          className="flex flex-wrap items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
         >
           {METRIC_OPTIONS.map((option) => {
             const isSelected = option.key === selectedMetric;
@@ -234,9 +250,9 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
                   setActiveIndex(null);
                 }}
                 className={cn(
-                  'rounded-lg px-2.5 py-1 text-xs font-medium transition-all',
+                  'rounded-md px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                   isSelected
-                    ? 'bg-background text-foreground shadow-xs'
+                    ? 'bg-background text-foreground shadow-2xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -256,7 +272,7 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
             style={{
               left: `${Math.max(12, Math.min(88, tooltipPercentX))}%`,
             }}
-            className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 rounded-xl border border-border/80 bg-popover/95 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur-sm"
+            className="pointer-events-none absolute -top-2 z-10 -translate-x-1/2 rounded-lg border border-border/80 bg-popover/95 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur-sm"
           >
             <p className="whitespace-nowrap text-[11px] text-muted-foreground">{activeCoord.point.tooltipLabel}</p>
             <p className="mt-0.5 whitespace-nowrap font-semibold tabular-nums text-foreground">
@@ -269,12 +285,20 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
         <svg
           ref={svgRef}
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-          className="h-44 w-full touch-none overflow-visible sm:h-48"
+          tabIndex={coords.length > 0 ? 0 : undefined}
+          className="h-44 w-full touch-none overflow-visible rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 sm:h-48"
           role="img"
-          aria-label={`${metricMeta.label} 추이 차트`}
+          aria-label={`${metricMeta.label} 추이 차트 (좌우 방향키로 날짜별 수치 탐색)`}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerMove}
           onPointerLeave={() => setActiveIndex(null)}
+          onKeyDown={handleChartKeyDown}
+          onFocus={() => {
+            if (activeIndex === null && coords.length > 0) {
+              setActiveIndex(coords.length - 1);
+            }
+          }}
+          onBlur={() => setActiveIndex(null)}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -350,7 +374,7 @@ export function HeroTrendCard({ overview, trend, range, isFetching = false }: He
                 cx={activeCoord.x}
                 cy={activeCoord.y}
                 r={3.5}
-                className="fill-foreground stroke-card"
+                className="fill-foreground stroke-background"
                 strokeWidth={2}
               />
             </g>

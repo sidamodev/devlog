@@ -3,10 +3,9 @@
 import type { StatsRange, TopPostBadge, TopPostItem, TopPostSortKey } from '@/features/stats/shared/stats.types';
 import { formatStaticDate } from '@/lib/format-date';
 import { cn } from '@/lib/utils';
+import { Bookmark, Eye, MessageCircle, ThumbsUp } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { AiOutlineLike } from 'react-icons/ai';
-import { LuBookmark, LuEye, LuMessageCircle } from 'react-icons/lu';
 
 type TopPostsCardProps = {
   posts: TopPostItem[];
@@ -45,13 +44,8 @@ export function TopPostsCard({ posts, username, range }: TopPostsCardProps) {
       .slice(0, 5);
   }, [posts, sortKey]);
 
-  const maxSortValue = Math.max(1, ...rankedPosts.map((post) => getSortMetric(post, sortKey)));
-
   return (
-    <section
-      aria-label="주목받은 게시글"
-      className="rounded-2xl border border-border/60 bg-card/90 p-5 sm:p-6"
-    >
+    <section aria-label="주목받은 게시글" className="py-6 sm:py-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-foreground">주목받은 게시글</h2>
@@ -63,7 +57,7 @@ export function TopPostsCard({ posts, username, range }: TopPostsCardProps) {
         <div
           role="tablist"
           aria-label="게시글 정렬 기준"
-          className="flex flex-wrap items-center gap-1 rounded-xl bg-muted/60 p-1"
+          className="flex flex-wrap items-center gap-0.5 rounded-lg bg-muted/70 p-0.5"
         >
           {SORT_OPTIONS.map((option) => {
             const isSelected = option.key === sortKey;
@@ -75,9 +69,9 @@ export function TopPostsCard({ posts, username, range }: TopPostsCardProps) {
                 aria-selected={isSelected}
                 onClick={() => setSortKey(option.key)}
                 className={cn(
-                  'rounded-lg px-2.5 py-1 text-xs font-medium transition-all',
+                  'rounded-md px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
                   isSelected
-                    ? 'bg-background text-foreground shadow-xs'
+                    ? 'bg-background text-foreground shadow-2xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -89,96 +83,82 @@ export function TopPostsCard({ posts, username, range }: TopPostsCardProps) {
       </div>
 
       {rankedPosts.length === 0 ? (
-        <p className="mt-6 py-6 text-center text-xs text-muted-foreground">표시할 게시글이 아직 없어요.</p>
+        <p className="mt-6 py-6 text-center text-xs text-muted-foreground">표시할 게시글이 아직 없습니다.</p>
       ) : (
-        <ol className="mt-4 space-y-2">
-          {rankedPosts.map((post, index) => {
-            const metricVal = getSortMetric(post, sortKey);
-            const barPercent = metricVal > 0 ? Math.max(6, Math.round((metricVal / maxSortValue) * 100)) : 0;
-
-            return (
-              <li key={post.id}>
-                <Link
-                  href={`/@${username}/${post.slug}`}
-                  className="group relative flex flex-col gap-2 overflow-hidden rounded-xl border border-border/40 bg-background/40 px-3.5 py-3 transition-colors hover:border-border/80 hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-                >
-                  {/* 1위 대비 상대 비율 배경 바 */}
-                  {barPercent > 0 ? (
-                    <span
-                      aria-hidden="true"
-                      style={{ width: `${barPercent}%` }}
-                      className="pointer-events-none absolute inset-y-0 left-0 bg-foreground/[0.035] transition-all duration-300 dark:bg-foreground/[0.05]"
-                    />
-                  ) : null}
-
-                  <div className="relative flex min-w-0 flex-1 items-start gap-3">
-                    <span className="mt-0.5 w-4 shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {index + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-foreground/75">
-                          {post.title}
-                        </h3>
-                        {post.badge ? (
-                          <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                            {BADGE_LABEL[post.badge]}
-                          </span>
-                        ) : null}
-                      </div>
-                      <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
-                        {formatStaticDate(post.createdAt)} · {post.readingTime}분 읽기
-                      </p>
+        <ol className="mt-4 divide-y divide-border/40">
+          {rankedPosts.map((post, index) => (
+            <li key={post.id} className="py-3.5 first:pt-1.5 last:pb-1">
+              <Link
+                href={`/@${username}/${post.slug}`}
+                className="group flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                  <span className="mt-0.5 w-6 shrink-0 font-mono text-sm font-semibold tabular-nums text-muted-foreground/50 transition-colors group-hover:text-foreground">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <h3 className="truncate text-sm font-semibold text-foreground transition-colors group-hover:text-foreground/75">
+                        {post.title}
+                      </h3>
+                      {post.badge ? (
+                        <span className="shrink-0 rounded-sm bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          {BADGE_LABEL[post.badge]}
+                        </span>
+                      ) : null}
                     </div>
+                    <p className="mt-0.5 text-[11px] tabular-nums text-muted-foreground">
+                      {formatStaticDate(post.createdAt)} · {post.readingTime}분 읽기
+                    </p>
                   </div>
+                </div>
 
-                  {/* 수치 요약 */}
-                  <div className="relative flex shrink-0 items-center gap-3 pl-7 text-xs tabular-nums text-muted-foreground sm:pl-0">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1',
-                        sortKey === 'views' && 'font-semibold text-foreground',
-                      )}
-                      title="조회수"
-                    >
-                      <LuEye className="size-3.5" aria-hidden="true" />
-                      {post.views.toLocaleString('ko-KR')}
-                    </span>
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1',
-                        (sortKey === 'likes' || sortKey === 'engagements') && 'font-semibold text-foreground',
-                      )}
-                      title="좋아요"
-                    >
-                      <AiOutlineLike className="size-3.5" aria-hidden="true" />
-                      {post.likes.toLocaleString('ko-KR')}
-                    </span>
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1',
-                        sortKey === 'comments' && 'font-semibold text-foreground',
-                      )}
-                      title="댓글"
-                    >
-                      <LuMessageCircle className="size-3.5" aria-hidden="true" />
-                      {post.comments.toLocaleString('ko-KR')}
-                    </span>
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1',
-                        sortKey === 'bookmarks' && 'font-semibold text-foreground',
-                      )}
-                      title="북마크"
-                    >
-                      <LuBookmark className="size-3.5" aria-hidden="true" />
-                      {post.bookmarks.toLocaleString('ko-KR')}
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
+                {/* 수치 요약 */}
+                <div className="flex shrink-0 items-center gap-3 pl-9.5 text-xs tabular-nums text-muted-foreground sm:pl-0">
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      sortKey === 'views' && 'font-semibold text-foreground',
+                    )}
+                    title="조회수"
+                  >
+                    <Eye className="size-3.5" aria-hidden="true" />
+                    {post.views.toLocaleString('ko-KR')}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      (sortKey === 'likes' || sortKey === 'engagements') && 'font-semibold text-foreground',
+                    )}
+                    title="좋아요"
+                  >
+                    <ThumbsUp className="size-3.5" aria-hidden="true" />
+                    {post.likes.toLocaleString('ko-KR')}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      sortKey === 'comments' && 'font-semibold text-foreground',
+                    )}
+                    title="댓글"
+                  >
+                    <MessageCircle className="size-3.5" aria-hidden="true" />
+                    {post.comments.toLocaleString('ko-KR')}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-flex items-center gap-1',
+                      sortKey === 'bookmarks' && 'font-semibold text-foreground',
+                    )}
+                    title="북마크"
+                  >
+                    <Bookmark className="size-3.5" aria-hidden="true" />
+                    {post.bookmarks.toLocaleString('ko-KR')}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
         </ol>
       )}
     </section>

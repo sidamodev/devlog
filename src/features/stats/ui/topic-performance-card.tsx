@@ -1,33 +1,32 @@
 import type { TopicPerformanceItem } from '@/features/stats/shared/stats.types';
+import { cn } from '@/lib/utils';
+import { Hash } from 'lucide-react';
 import Link from 'next/link';
-import { LuHash } from 'react-icons/lu';
 
 type TopicPerformanceCardProps = {
   topics: TopicPerformanceItem[];
+  className?: string;
 };
 
-export function TopicPerformanceCard({ topics }: TopicPerformanceCardProps) {
+export function TopicPerformanceCard({ topics, className }: TopicPerformanceCardProps) {
   const maxScore = Math.max(
     1,
     ...topics.map((topic) => (topic.avgReactions > 0 ? topic.avgReactions : topic.avgViews || topic.postCount)),
   );
 
   return (
-    <section
-      aria-label="반응 좋은 토픽"
-      className="flex flex-col rounded-2xl border border-border/60 bg-card/90 p-5"
-    >
+    <section aria-label="반응 좋은 토픽" className={cn('flex flex-col', className)}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-foreground">반응 좋은 토픽</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">태그별 편당 평균 반응 · 조회</p>
         </div>
-        <LuHash className="size-4 text-muted-foreground/70" aria-hidden="true" />
+        <Hash className="size-4 text-muted-foreground/70" aria-hidden="true" />
       </div>
 
       {topics.length === 0 ? (
         <div className="mt-6 flex flex-1 flex-col items-center justify-center py-6 text-center">
-          <p className="text-xs text-muted-foreground">글에 태그를 달면 주제별 반응력이 집계돼요.</p>
+          <p className="text-xs text-muted-foreground">글에 태그를 달면 주제별 반응력이 집계됩니다.</p>
         </div>
       ) : (
         <ul className="mt-4 space-y-3">

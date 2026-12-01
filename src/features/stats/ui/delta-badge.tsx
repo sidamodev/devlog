@@ -1,6 +1,6 @@
 import type { MetricSummary } from '@/features/stats/shared/stats.types';
 import { cn } from '@/lib/utils';
-import { LuArrowDownRight, LuArrowUpRight, LuMinus } from 'react-icons/lu';
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 
 type DeltaBadgeProps = {
   summary: MetricSummary;
@@ -18,12 +18,12 @@ export function DeltaBadge({ summary, compact = false, className }: DeltaBadgePr
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 font-medium tabular-nums text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400',
+          'inline-flex items-center gap-0.5 rounded-md bg-emerald-500/10 font-medium tabular-nums text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400',
           compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
           className,
         )}
       >
-        <LuArrowUpRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
+        <ArrowUpRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
         <span>+{summary.current.toLocaleString('ko-KR')}</span>
       </span>
     );
@@ -33,12 +33,12 @@ export function DeltaBadge({ summary, compact = false, className }: DeltaBadgePr
     return (
       <span
         className={cn(
-          'inline-flex items-center gap-0.5 rounded-full bg-muted font-medium tabular-nums text-muted-foreground',
+          'inline-flex items-center gap-0.5 rounded-md bg-muted font-medium tabular-nums text-muted-foreground',
           compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
           className,
         )}
       >
-        <LuMinus className={compact ? 'size-2.5' : 'size-3'} aria-hidden="true" />
+        <Minus className={compact ? 'size-2.5' : 'size-3'} aria-hidden="true" />
         <span>0%</span>
       </span>
     );
@@ -50,7 +50,7 @@ export function DeltaBadge({ summary, compact = false, className }: DeltaBadgePr
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-full font-medium tabular-nums',
+        'inline-flex items-center gap-0.5 rounded-md font-medium tabular-nums',
         compact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-xs',
         isPositive
           ? 'bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400'
@@ -59,9 +59,9 @@ export function DeltaBadge({ summary, compact = false, className }: DeltaBadgePr
       )}
     >
       {isPositive ? (
-        <LuArrowUpRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
+        <ArrowUpRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
       ) : (
-        <LuArrowDownRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
+        <ArrowDownRight className={compact ? 'size-3' : 'size-3.5'} aria-hidden="true" />
       )}
       <span>{displayPercent}</span>
     </span>

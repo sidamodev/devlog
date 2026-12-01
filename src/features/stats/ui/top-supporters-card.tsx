@@ -1,32 +1,31 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import type { TopSupporterItem } from '@/features/stats/shared/stats.types';
+import { cn } from '@/lib/utils';
+import { Users } from 'lucide-react';
 import Link from 'next/link';
-import { LuUsers } from 'react-icons/lu';
 
 type TopSupportersCardProps = {
   supporters: TopSupporterItem[];
+  className?: string;
 };
 
 const getInitial = (name: string, username: string) =>
   (name.trim().charAt(0) || username.charAt(0)).toUpperCase();
 
-export function TopSupportersCard({ supporters }: TopSupportersCardProps) {
+export function TopSupportersCard({ supporters, className }: TopSupportersCardProps) {
   return (
-    <section
-      aria-label="자주 소통한 독자"
-      className="flex flex-col rounded-2xl border border-border/60 bg-card/90 p-5"
-    >
+    <section aria-label="자주 소통한 독자" className={cn('flex flex-col', className)}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold tracking-tight text-foreground">자주 소통한 독자</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">좋아요 · 댓글로 반응한 독자</p>
         </div>
-        <LuUsers className="size-4 text-muted-foreground/70" aria-hidden="true" />
+        <Users className="size-4 text-muted-foreground/70" aria-hidden="true" />
       </div>
 
       {supporters.length === 0 ? (
         <div className="mt-6 flex flex-1 flex-col items-center justify-center py-6 text-center">
-          <p className="text-xs text-muted-foreground">이 기간에 소통한 독자가 아직 없어요.</p>
+          <p className="text-xs text-muted-foreground">이 기간에 소통한 독자가 아직 없습니다.</p>
         </div>
       ) : (
         <ul className="mt-4 divide-y divide-border/40">
