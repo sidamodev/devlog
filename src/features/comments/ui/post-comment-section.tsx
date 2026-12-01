@@ -1,12 +1,13 @@
 'use client';
 
 import { LoginModal } from '@/components/auth/login-modal';
+import { EmptyState } from '@/components/empty-state';
 import { useCreateComment, usePostComments } from '@/features/comments/client/use-post-comments';
 import type { PostCommentsResponse } from '@/features/comments/shared/comment.contracts';
 import { CommentForm } from '@/features/comments/ui/comment-form';
 import { CommentItem } from '@/features/comments/ui/comment-item';
 import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
-import { LuMessageSquare } from 'react-icons/lu';
+import { MessageCircle } from 'lucide-react';
 
 type PostCommentSectionProps = {
   postId: number;
@@ -53,7 +54,7 @@ export function PostCommentSection({
       {isAuthLoading ? (
         <div
           aria-hidden="true"
-          className="h-[60px] w-full rounded-xl border border-border/60 bg-muted/40 animate-pulse"
+          className="h-[48px] w-full rounded-lg border border-border/60 bg-muted/40 animate-pulse"
         />
       ) : isAuthenticated ? (
         <CommentForm
@@ -62,6 +63,7 @@ export function PostCommentSection({
           submitLabel="댓글 작성"
           pendingLabel="등록 중..."
           isPending={createCommentMutation.isPending}
+          collapsible
           onSubmit={handleCreateComment}
         />
       ) : (
@@ -72,10 +74,10 @@ export function PostCommentSection({
           trigger={
             <button
               type="button"
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-border/80 bg-card/60 px-4 py-3.5 text-left transition-colors hover:border-foreground/25 hover:bg-muted/50 dark:bg-card/40"
+              className="flex w-full items-center justify-between gap-3 rounded-lg border border-border/70 bg-background/90 px-4 py-3 text-left shadow-2xs transition-colors hover:border-foreground/25 hover:bg-background dark:bg-card/80 dark:hover:bg-card"
             >
               <span className="text-sm text-muted-foreground">로그인하고 댓글을 남겨보세요.</span>
-              <span className="inline-flex h-8 shrink-0 items-center rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground">
+              <span className="inline-flex h-8 shrink-0 items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground">
                 로그인
               </span>
             </button>
@@ -97,10 +99,13 @@ export function PostCommentSection({
             ))}
           </div>
         ) : comments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/70 py-10 text-center">
-            <LuMessageSquare className="size-5 text-muted-foreground/60" aria-hidden="true" />
-            <p className="text-sm text-muted-foreground">아직 댓글이 없습니다. 첫 번째 댓글을 남겨보세요.</p>
-          </div>
+          <EmptyState
+            variant="plain"
+            icon={MessageCircle}
+            title="아직 댓글이 없습니다."
+            description="첫 번째 댓글을 남겨 대화를 시작해보세요."
+            className="min-h-40 py-10"
+          />
         ) : (
           <ul className="divide-y divide-border/60">
             {comments.map((thread) => (

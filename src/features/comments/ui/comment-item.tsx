@@ -24,9 +24,9 @@ import type { CommentReplyItem, CommentThreadItem } from '@/features/comments/sh
 import { CommentForm } from '@/features/comments/ui/comment-form';
 import type { Author } from '@/features/posts/shared/post.types';
 import { cn } from '@/lib/utils';
+import { ChevronDown, CornerDownRight, Ellipsis, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuCornerDownRight, LuEllipsis, LuPencil, LuTrash2 } from 'react-icons/lu';
 
 type CommentEntryCardProps = {
   postId: number;
@@ -46,8 +46,80 @@ type CommentEntryCardProps = {
   hasReplies?: boolean;
   replyCount?: number;
   isReplyFormOpen?: boolean;
+  isRepliesExpanded?: boolean;
+  repliesListId?: string;
   onToggleReplyForm?: () => void;
+  onToggleReplies?: () => void;
 };
+
+function ReplyTriggerButton({
+  isAuthenticated,
+  isAuthLoading = false,
+  isActive = false,
+  onClick,
+}: {
+  isAuthenticated: boolean;
+  isAuthLoading?: boolean;
+  isActive?: boolean;
+  onClick?: () => void;
+}) {
+  const button = (
+    <button
+      type="button"
+      disabled={isAuthLoading}
+      onClick={isAuthenticated ? onClick : undefined}
+      className={cn(
+        'inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:opacity-60',
+        isActive ? 'bg-muted/70 text-foreground' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+      )}
+    >
+      <CornerDownRight className="size-3.5" aria-hidden="true" />
+      <span>답글 달기</span>
+    </button>
+  );
+
+  if (isAuthLoading || isAuthenticated) {
+    return button;
+  }
+
+  return (
+    <LoginModal
+      hash="comments"
+      title="답글을 남기려면 로그인하세요"
+      description="로그인하고 대화에 참여해보세요."
+      trigger={button}
+    />
+  );
+}
+
+function RepliesToggleButton({
+  replyCount,
+  isExpanded,
+  controlsId,
+  onToggle,
+}: {
+  replyCount: number;
+  isExpanded: boolean;
+  controlsId: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={isExpanded}
+      aria-controls={controlsId}
+      aria-label={isExpanded ? `답글 ${replyCount}개 접기` : `답글 ${replyCount}개 보기`}
+      onClick={onToggle}
+      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-all hover:bg-muted/70 hover:text-foreground active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+    >
+      <ChevronDown
+        className={cn('size-3.5 transition-transform duration-200', isExpanded && 'rotate-180')}
+        aria-hidden="true"
+      />
+      <span>{isExpanded ? `답글 ${replyCount}개` : `답글 ${replyCount}개 보기`}</span>
+    </button>
+  );
+}
 
 function CommentAuthorAvatar({ author, size }: { author: Author; size: 'sm' | 'md' }) {
   const sizeClass = size === 'md' ? 'size-8' : 'size-7';
@@ -81,7 +153,10 @@ function CommentEntryCard({
   hasReplies = false,
   replyCount = 0,
   isReplyFormOpen = false,
+  isRepliesExpanded = true,
+  repliesListId,
   onToggleReplyForm,
+  onToggleReplies,
 }: CommentEntryCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -111,23 +186,6 @@ function CommentEntryCard({
     }
   };
 
-  const replyButton = (
-    <button
-      type="button"
-      disabled={isAuthLoading}
-      onClick={isAuthenticated ? onToggleReplyForm : undefined}
-      className={cn(
-        'inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium transition-colors disabled:opacity-60',
-        isReplyFormOpen
-          ? 'text-foreground'
-          : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
-      )}
-    >
-      <LuCornerDownRight className="size-3.5" aria-hidden="true" />
-      <span>{replyCount > 0 ? `답글 ${replyCount}` : '답글 달기'}</span>
-    </button>
-  );
-
   return (
     <div className="flex items-start gap-2.5 sm:gap-3">
       <CommentAuthorAvatar author={comment.author} size={isReply ? 'sm' : 'md'} />
@@ -149,7 +207,7 @@ function CommentEntryCard({
             {isPostAuthor && (
               <Badge
                 variant="secondary"
-                className="h-4.5 rounded-full px-1.5 text-[10px] font-medium leading-none"
+                className="h-4.5 rounded-sm px-1.5 text-[10px] font-medium leading-none"
               >
                 작성자
               </Badge>
@@ -170,21 +228,21 @@ function CommentEntryCard({
                   variant="ghost"
                   size="icon-sm"
                   aria-label="댓글 메뉴"
-                  className="-mr-1.5 size-7 rounded-full text-muted-foreground hover:text-foreground"
+                  className="-mr-1.5 size-7 rounded-md text-muted-foreground hover:text-foreground"
                 >
-                  <LuEllipsis className="size-4" />
+                  <Ellipsis className="size-4" aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-28">
                 <DropdownMenuItem className="cursor-pointer" onClick={() => setIsEditing(true)}>
-                  <LuPencil className="mr-2 size-3.5" />
+                  <Pencil className="mr-2 size-3.5" aria-hidden="true" />
                   <span>수정</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
                   onClick={() => setIsDeleteDialogOpen(true)}
                 >
-                  <LuTrash2 className="mr-2 size-3.5" />
+                  <Trash2 className="mr-2 size-3.5" aria-hidden="true" />
                   <span>삭제</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -207,28 +265,40 @@ function CommentEntryCard({
             />
           </div>
         ) : (
-          <p className="mt-1.5 whitespace-pre-wrap break-words text-[14.5px] leading-relaxed text-foreground/90">
+          <p className="mt-1.5 whitespace-pre-wrap wrap-break-word text-[14.5px] leading-relaxed text-foreground/90">
             {comment.content}
           </p>
         )}
 
-        {!isReply && !isEditing && onToggleReplyForm && (
-          <div className="-ml-1.5 mt-1.5 flex items-center">
-            {isAuthLoading || isAuthenticated ? (
-              replyButton
-            ) : (
-              <LoginModal
-                hash="comments"
-                title="답글을 남기려면 로그인하세요"
-                description="로그인하고 대화에 참여해보세요."
-                trigger={replyButton}
+        {!isReply && !isEditing && (
+          <div className="-ml-2 mt-1.5 flex items-center">
+            {replyCount > 0 && onToggleReplies && repliesListId ? (
+              <RepliesToggleButton
+                replyCount={replyCount}
+                isExpanded={isRepliesExpanded}
+                controlsId={repliesListId}
+                onToggle={onToggleReplies}
               />
-            )}
+            ) : onToggleReplyForm ? (
+              <ReplyTriggerButton
+                isAuthenticated={isAuthenticated}
+                isAuthLoading={isAuthLoading}
+                isActive={isReplyFormOpen}
+                onClick={onToggleReplyForm}
+              />
+            ) : null}
           </div>
         )}
       </div>
 
-      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+      <Dialog
+        open={isDeleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!deleteMutation.isPending) {
+            setIsDeleteDialogOpen(open);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>댓글을 삭제할까요?</DialogTitle>
@@ -244,6 +314,7 @@ function CommentEntryCard({
               variant="outline"
               disabled={deleteMutation.isPending}
               onClick={() => setIsDeleteDialogOpen(false)}
+              className="px-4"
             >
               취소
             </Button>
@@ -252,6 +323,7 @@ function CommentEntryCard({
               variant="destructive"
               disabled={deleteMutation.isPending}
               onClick={() => void handleDelete()}
+              className="px-4"
             >
               {deleteMutation.isPending ? '삭제 중...' : '삭제'}
             </Button>
@@ -280,7 +352,33 @@ export function CommentItem({
   isAuthLoading = false,
 }: CommentItemProps) {
   const [isReplyFormOpen, setIsReplyFormOpen] = useState(false);
+  const [isRepliesExpanded, setIsRepliesExpanded] = useState(true);
   const createReplyMutation = useCreateComment(postId);
+
+  const replyCount = thread.replies.length;
+  const hasReplies = replyCount > 0;
+  const repliesListId = `comment-replies-${thread.id}`;
+  const showRepliesThread = hasReplies && isRepliesExpanded;
+  const showStandaloneReplyForm = !hasReplies && isReplyFormOpen && !thread.isDeleted;
+
+  const handleToggleReplies = () => {
+    setIsRepliesExpanded((prev) => {
+      const next = !prev;
+      if (!next) {
+        setIsReplyFormOpen(false);
+      }
+      return next;
+    });
+  };
+
+  const handleCollapseReplies = () => {
+    setIsRepliesExpanded(false);
+    setIsReplyFormOpen(false);
+  };
+
+  const handleToggleReplyForm = () => {
+    setIsReplyFormOpen((prev) => !prev);
+  };
 
   const handleCreateReply = async (content: string) => {
     try {
@@ -288,6 +386,7 @@ export function CommentItem({
         content,
         parentId: thread.id,
       });
+      setIsRepliesExpanded(true);
       setIsReplyFormOpen(false);
       return true;
     } catch {
@@ -298,12 +397,24 @@ export function CommentItem({
   return (
     <li className="py-5 first:pt-2">
       {thread.isDeleted ? (
-        <div className="flex items-center gap-2.5 py-1 text-sm text-muted-foreground">
+        <div className="flex items-start gap-2.5 py-1 sm:gap-3">
           <div
             className="size-8 shrink-0 rounded-full border border-dashed border-border/80 bg-muted/40"
             aria-hidden="true"
           />
-          <p className="italic">삭제된 댓글입니다.</p>
+          <div className="min-w-0 flex-1 pt-1">
+            <p className="text-sm text-muted-foreground/80">삭제된 댓글입니다.</p>
+            {hasReplies ? (
+              <div className="-ml-2 mt-1.5 flex items-center">
+                <RepliesToggleButton
+                  replyCount={replyCount}
+                  isExpanded={isRepliesExpanded}
+                  controlsId={repliesListId}
+                  onToggle={handleToggleReplies}
+                />
+              </div>
+            ) : null}
+          </div>
         </div>
       ) : (
         <CommentEntryCard
@@ -313,17 +424,30 @@ export function CommentItem({
           viewerId={viewerId}
           isAuthenticated={isAuthenticated}
           isAuthLoading={isAuthLoading}
-          hasReplies={thread.replies.length > 0}
-          replyCount={thread.replies.length}
+          hasReplies={hasReplies}
+          replyCount={replyCount}
           isReplyFormOpen={isReplyFormOpen}
-          onToggleReplyForm={() => setIsReplyFormOpen((prev) => !prev)}
+          isRepliesExpanded={isRepliesExpanded}
+          repliesListId={repliesListId}
+          onToggleReplyForm={handleToggleReplyForm}
+          onToggleReplies={handleToggleReplies}
         />
       )}
 
-      {(thread.replies.length > 0 || isReplyFormOpen) && (
-        <div className="mt-3 ml-3.5 space-y-4 border-l border-border/80 pl-4 sm:ml-4 sm:pl-5">
-          {thread.replies.length > 0 && (
-            <ul className="space-y-4">
+      {showRepliesThread && (
+        <div className="relative mt-2.5 ml-10.5 pl-3.5 sm:ml-11 sm:pl-4">
+          <button
+            type="button"
+            onClick={handleCollapseReplies}
+            aria-label={`답글 ${replyCount}개 접기`}
+            title="답글 접기"
+            className="group/rail absolute inset-y-0 -left-2.5 flex w-5 justify-center focus-visible:outline-none"
+          >
+            <span className="h-full w-px bg-border/80 transition-colors group-hover/rail:w-[1.5px] group-hover/rail:bg-foreground/45 group-focus-visible/rail:w-[1.5px] group-focus-visible/rail:bg-foreground/60" />
+          </button>
+
+          <div className="space-y-4">
+            <ul id={repliesListId} className="space-y-4">
               {thread.replies.map((reply: CommentReplyItem) => (
                 <li key={reply.id}>
                   <CommentEntryCard
@@ -337,20 +461,44 @@ export function CommentItem({
                 </li>
               ))}
             </ul>
-          )}
 
-          {isReplyFormOpen && !thread.isDeleted && (
-            <CommentForm
-              placeholder={`${thread.author.name}님에게 답글 남기기...`}
-              submitLabel="답글 작성"
-              pendingLabel="등록 중..."
-              isPending={createReplyMutation.isPending}
-              autoFocus
-              compact
-              onSubmit={handleCreateReply}
-              onCancel={() => setIsReplyFormOpen(false)}
-            />
-          )}
+            {!thread.isDeleted &&
+              (isReplyFormOpen ? (
+                <CommentForm
+                  placeholder={`${thread.author.name}님에게 답글 남기기...`}
+                  submitLabel="답글 작성"
+                  pendingLabel="등록 중..."
+                  isPending={createReplyMutation.isPending}
+                  autoFocus
+                  compact
+                  onSubmit={handleCreateReply}
+                  onCancel={() => setIsReplyFormOpen(false)}
+                />
+              ) : (
+                <div className="-ml-2 flex items-center">
+                  <ReplyTriggerButton
+                    isAuthenticated={isAuthenticated}
+                    isAuthLoading={isAuthLoading}
+                    onClick={() => setIsReplyFormOpen(true)}
+                  />
+                </div>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {showStandaloneReplyForm && (
+        <div className="mt-2.5 ml-10.5 border-l border-border/80 pl-3.5 sm:ml-11 sm:pl-4">
+          <CommentForm
+            placeholder={`${thread.author.name}님에게 답글 남기기...`}
+            submitLabel="답글 작성"
+            pendingLabel="등록 중..."
+            isPending={createReplyMutation.isPending}
+            autoFocus
+            compact
+            onSubmit={handleCreateReply}
+            onCancel={() => setIsReplyFormOpen(false)}
+          />
         </div>
       )}
     </li>
