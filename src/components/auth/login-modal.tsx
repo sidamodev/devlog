@@ -82,16 +82,16 @@ export function LoginModal({
         {trigger ?? (
           <Button
             variant="ghost"
-            className="h-8 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
+            className="h-8 rounded-md px-3 text-sm font-medium text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
           >
             로그인
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="gap-0 p-0 sm:max-w-105 sm:rounded-2xl border-border/40 shadow-2xl overflow-hidden duration-300">
+      <DialogContent className="gap-0 p-0 sm:max-w-105 overflow-hidden duration-300">
         <div className="flex flex-col items-center justify-center px-8 pb-6 pt-10 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/50 ring-1 ring-border/50 shadow-sm transition-transform duration-500 hover:scale-105 hover:rotate-3">
-            <Logo className="h-8 w-8 text-foreground" />
+          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-muted/50 ring-1 ring-border/50 shadow-2xs transition-transform duration-500 hover:scale-105">
+            <Logo className="h-7 w-7 text-foreground" />
           </div>
           <DialogHeader>
             <DialogTitle className="text-center text-2xl font-semibold tracking-tight text-balance">
@@ -103,12 +103,12 @@ export function LoginModal({
           </DialogHeader>
         </div>
 
-        <div className="flex flex-col gap-3 px-8 pb-10">
+        <div className="flex flex-col gap-2.5 px-8 pb-10">
           <Button
             type="button"
             variant="outline"
             disabled={pendingProvider !== null}
-            className="h-12 w-full rounded-xl text-[15px] font-medium shadow-sm transition-all duration-300 hover:bg-muted hover:shadow-md active:scale-[0.98]"
+            className="h-11 w-full rounded-lg text-[15px] font-medium shadow-2xs transition-all duration-200 hover:bg-muted active:scale-[0.98]"
             onClick={() => void handleSocialSignIn('github')}
           >
             <FaGithub className="mr-3 h-5 w-5" />
@@ -118,7 +118,7 @@ export function LoginModal({
             type="button"
             variant="outline"
             disabled={pendingProvider !== null}
-            className="h-12 w-full rounded-xl text-[15px] font-medium shadow-sm transition-all duration-300 hover:bg-muted hover:shadow-md active:scale-[0.98]"
+            className="h-11 w-full rounded-lg text-[15px] font-medium shadow-2xs transition-all duration-200 hover:bg-muted active:scale-[0.98]"
             onClick={() => void handleSocialSignIn('google')}
           >
             <FaGoogle className="mr-3 h-5 w-5 text-muted-foreground" />
