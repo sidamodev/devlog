@@ -17,9 +17,9 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useDeletePost } from '@/features/posts/client/use-delete-post';
 import { cn } from '@/lib/utils';
+import { Ellipsis, EllipsisVertical, Pencil, Trash2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuEllipsis, LuEllipsisVertical, LuPencil, LuTrash2 } from 'react-icons/lu';
 
 type PostAuthorMenuProps = {
   postId: number;
@@ -32,7 +32,7 @@ type PostAuthorMenuProps = {
 export function PostAuthorMenu({
   postId,
   postTitle,
-  icon = 'vertical',
+  icon = 'horizontal',
   buttonClassName,
   onDeleted,
 }: PostAuthorMenuProps) {
@@ -55,7 +55,7 @@ export function PostAuthorMenu({
     }
   };
 
-  const TriggerIcon = icon === 'vertical' ? LuEllipsisVertical : LuEllipsis;
+  const TriggerIcon = icon === 'vertical' ? EllipsisVertical : Ellipsis;
 
   return (
     <>
@@ -68,7 +68,7 @@ export function PostAuthorMenu({
             aria-label="게시글 관리 메뉴"
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              'size-8 rounded-full text-muted-foreground transition-colors hover:text-foreground',
+              'size-8 rounded-md text-muted-foreground transition-colors hover:text-foreground',
               buttonClassName,
             )}
           >
@@ -78,7 +78,7 @@ export function PostAuthorMenu({
         <DropdownMenuContent align="end" className="w-28" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem asChild className="cursor-pointer">
             <Link href={`/write/${postId}`} prefetch={false}>
-              <LuPencil className="mr-2 size-3.5" />
+              <Pencil className="mr-2 size-3.5" aria-hidden="true" />
               <span>수정</span>
             </Link>
           </DropdownMenuItem>
@@ -86,7 +86,7 @@ export function PostAuthorMenu({
             className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
             onSelect={() => setIsDeleteDialogOpen(true)}
           >
-            <LuTrash2 className="mr-2 size-3.5" />
+            <Trash2 className="mr-2 size-3.5" aria-hidden="true" />
             <span>삭제</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -120,6 +120,7 @@ export function PostAuthorMenu({
               variant="outline"
               disabled={deleteMutation.isPending}
               onClick={() => setIsDeleteDialogOpen(false)}
+              className="px-4"
             >
               취소
             </Button>
@@ -128,6 +129,7 @@ export function PostAuthorMenu({
               variant="destructive"
               disabled={deleteMutation.isPending}
               onClick={() => void handleDelete()}
+              className="px-4"
             >
               {deleteMutation.isPending ? '삭제 중...' : '삭제'}
             </Button>

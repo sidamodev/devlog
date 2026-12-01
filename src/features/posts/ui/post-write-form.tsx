@@ -82,7 +82,7 @@ function WriteHeaderBar({
   }
 
   return createPortal(
-    <div className="pointer-events-auto flex w-full max-w-3xl items-center justify-end gap-3 sm:justify-between">
+    <div className="pointer-events-auto flex w-full max-w-3xl items-center justify-end gap-3 sm:justify-between sm:px-6">
       <span className="hidden text-sm font-medium text-muted-foreground sm:inline">
         {isEditMode ? '게시글 수정' : '새 글 작성'}
       </span>
@@ -95,7 +95,7 @@ function WriteHeaderBar({
             size="sm"
             disabled={isSubmitting}
             onClick={onCancel}
-            className="h-8 rounded-full px-3 text-muted-foreground hover:text-foreground"
+            className="h-8 px-3 text-muted-foreground hover:text-foreground"
           >
             취소
           </Button>
@@ -106,7 +106,7 @@ function WriteHeaderBar({
           form={WRITE_FORM_ID}
           size="sm"
           disabled={isSubmitting}
-          className="h-8 min-w-16 rounded-full px-4"
+          className="h-8 min-w-16 px-4"
         >
           {isEditMode
             ? isSubmitting
@@ -302,7 +302,7 @@ const PostWriteForm = ({
           onTagRemove(tag);
         }
       }}
-      className="bg-muted text-foreground hover:bg-muted/80 focus-visible:ring-ring/50 inline-flex items-center cursor-pointer select-none rounded-full border border-border px-2.5 py-1 text-xs font-medium max-w-50 focus-visible:outline-none focus-visible:ring-[3px]"
+      className="bg-secondary text-secondary-foreground hover:bg-secondary/80 focus-visible:ring-ring/50 inline-flex items-center cursor-pointer select-none rounded-md px-2 py-0.5 text-xs font-medium tracking-wide max-w-50 transition-colors focus-visible:outline-none focus-visible:ring-[3px]"
       aria-label={`${tag} 태그 삭제`}
     >
       <span className="truncate">{tag}</span>
@@ -346,7 +346,7 @@ const PostWriteForm = ({
             maxLength={TITLE_MAX_LENGTH}
             rows={1}
             aria-invalid={Boolean(fieldErrors.title?.length)}
-            className="min-h-12 w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-3xl sm:text-4xl lg:text-[2.75rem] leading-tight font-extrabold tracking-tight shadow-none outline-none placeholder:text-muted-foreground/50 focus-visible:ring-0"
+            className="min-h-11 w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-3xl lg:text-4xl leading-[1.2] font-bold tracking-tight shadow-none outline-none placeholder:text-muted-foreground/50 focus-visible:ring-0"
           />
           {showTitleCounter && (
             <div className="flex min-h-4 items-center justify-end text-xs">
@@ -379,7 +379,7 @@ const PostWriteForm = ({
             maxLength={DESCRIPTION_MAX_LENGTH}
             rows={1}
             aria-invalid={Boolean(fieldErrors.description?.length)}
-            className="w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-sm leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
+            className="w-full resize-none overflow-hidden border-none bg-transparent px-0 py-1 text-base sm:text-[17px] leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
           />
           {showDescriptionCounter && (
             <div className="flex min-h-4 items-center justify-end text-xs">
@@ -470,10 +470,15 @@ const PostWriteForm = ({
             <DialogDescription>작성 중인 내용은 저장되지 않고 사라집니다.</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setPendingLeaveTarget(null)}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingLeaveTarget(null)}
+              className="px-4"
+            >
               계속 작성
             </Button>
-            <Button type="button" variant="destructive" onClick={handleConfirmLeave}>
+            <Button type="button" variant="destructive" onClick={handleConfirmLeave} className="px-4">
               나가기
             </Button>
           </DialogFooter>

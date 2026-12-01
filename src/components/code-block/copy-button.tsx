@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Check, Copy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'sonner';
 
 interface CopyButtonProps {
   code: string;
@@ -11,33 +12,56 @@ interface CopyButtonProps {
 
 export function CopyButton({ code, className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   const copyToClipboard = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    } catch {
+      toast.error('코드 복사에 실패했습니다.');
+    }
   };
 
   return (
     <button
       type="button"
       data-code-copy-button=""
-      onClick={copyToClipboard}
+      onClick={() => void copyToClipboard()}
       className={cn(
-        'flex select-none items-center w-12 gap-1.5 text-xs text-[#6b7280] hover:text-[#abb2bf] transition-colors',
+        'inline-flex shrink-0 select-none items-center gap-1.5 rounded-md px-2 py-1 font-sans text-xs font-medium transition-colors',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+        copied
+          ? 'text-emerald-600 dark:text-emerald-400'
+          : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground',
         className,
       )}
-      aria-label="Copy code"
+      aria-label={copied ? '코드 복사됨' : '코드 복사'}
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-[#98c379]" />
-          <span className="text-[#98c379]">Copied!</span>
+          <Check className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>복사됨</span>
         </>
       ) : (
         <>
-          <Copy className="w-3.5 h-3.5" />
-          <span>Copy</span>
+          <Copy className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>복사</span>
         </>
       )}
     </button>

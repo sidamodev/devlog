@@ -55,8 +55,8 @@ const PostDetailSkeleton = () => (
   <div aria-hidden="true" className="w-full space-y-6">
     <div className="space-y-4 border-b border-border pb-6">
       <div className="flex gap-2">
-        <div className="h-5 w-14 rounded-full bg-muted animate-pulse" />
-        <div className="h-5 w-16 rounded-full bg-muted animate-pulse" />
+        <div className="h-5 w-14 rounded-md bg-muted animate-pulse" />
+        <div className="h-5 w-16 rounded-md bg-muted animate-pulse" />
       </div>
       <div className="h-9 w-3/4 rounded-md bg-muted animate-pulse" />
       <div className="h-5 w-1/2 rounded-md bg-muted animate-pulse" />
@@ -80,7 +80,7 @@ const PostDetailSkeleton = () => (
 const PostFooterSkeleton = () => (
   <footer aria-hidden="true" className="mt-10 border-t border-border pt-6 pb-12 sm:pb-16">
     <div className="mb-4 h-5 w-16 rounded bg-muted animate-pulse" />
-    <div className="h-14 w-full rounded-xl bg-muted/60 animate-pulse" />
+    <div className="h-[48px] w-full rounded-lg bg-muted/60 animate-pulse" />
   </footer>
 );
 
@@ -160,7 +160,7 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
 
 const PostDetailPage = ({ params }: PostDetailPageProps) => {
   return (
-    <article className="mx-0 flex w-full min-w-0 flex-col md:max-w-3xl">
+    <article className="mx-0 flex w-full min-w-0 flex-col sm:max-w-3xl sm:px-6">
       <Suspense fallback={<PostDetailSkeleton />}>
         <PostDetailContent params={params} />
       </Suspense>

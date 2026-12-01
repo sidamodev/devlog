@@ -32,7 +32,7 @@ const PostHeader = ({
               key={tag}
               asChild
               variant="secondary"
-              className="rounded-full px-2.5 py-0.5 text-xs font-sans font-medium tracking-wide hover:bg-secondary/80 cursor-pointer"
+              className="rounded-md px-2 py-0.5 text-xs font-sans font-medium tracking-wide hover:bg-secondary/80 cursor-pointer"
             >
               <Link href={`/search?q=${encodeURIComponent(tag)}`}>{tag}</Link>
             </Badge>

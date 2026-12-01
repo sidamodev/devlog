@@ -311,7 +311,7 @@ export function ImageBlock({ block }: { block: BlockOf<'image'> }) {
       <figure className={cn('flex max-w-full flex-col', alignClassName)}>
         <Image
           src={url}
-          alt={caption || 'Post image'}
+          alt={caption || '게시글 이미지'}
           className="h-auto max-w-full object-contain"
           loading="lazy"
           width={0}
@@ -343,7 +343,7 @@ export function AudioBlock({ block }: { block: BlockOf<'audio'> }) {
         rel="noopener noreferrer"
         className="break-all text-primary underline underline-offset-4 hover:text-primary/80"
       >
-        {caption || 'Open audio'}
+        {caption || '오디오 열기'}
       </a>
     </figure>
   );
@@ -368,7 +368,7 @@ export function FileBlock({ block }: { block: BlockOf<'file'> }) {
   const url = sanitizeMediaUrl(block.props?.url);
   if (!url) return null;
 
-  const name = block.props?.name || 'Download file';
+  const name = block.props?.name || '파일 다운로드';
   const caption = block.props?.caption;
 
   return (

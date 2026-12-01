@@ -50,16 +50,73 @@ async function highlightCode(trimmedCode: string, resolvedLang: BundledLanguage 
   }
 }
 
+const LANGUAGE_LABELS: Record<string, string> = {
+  text: 'text',
+  plaintext: 'text',
+  txt: 'text',
+  ts: 'TypeScript',
+  typescript: 'TypeScript',
+  tsx: 'TSX',
+  js: 'JavaScript',
+  javascript: 'JavaScript',
+  jsx: 'JSX',
+  html: 'HTML',
+  css: 'CSS',
+  scss: 'SCSS',
+  json: 'JSON',
+  yaml: 'YAML',
+  yml: 'YAML',
+  md: 'Markdown',
+  markdown: 'Markdown',
+  bash: 'Bash',
+  sh: 'Shell',
+  shell: 'Shell',
+  zsh: 'Zsh',
+  sql: 'SQL',
+  prisma: 'Prisma',
+  python: 'Python',
+  py: 'Python',
+  go: 'Go',
+  rust: 'Rust',
+  rs: 'Rust',
+  java: 'Java',
+  kotlin: 'Kotlin',
+  swift: 'Swift',
+  c: 'C',
+  cpp: 'C++',
+  csharp: 'C#',
+  dockerfile: 'Dockerfile',
+  docker: 'Dockerfile',
+  graphql: 'GraphQL',
+  diff: 'Diff',
+};
+
+const formatLanguageLabel = (lang: string): string => LANGUAGE_LABELS[lang] ?? lang;
+
+function CodeBlockHeader({ language, code }: { language: string; code: string }) {
+  return (
+    <div
+      data-code-copy-button=""
+      className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/40 px-4 py-1.5"
+    >
+      <span className="select-none truncate font-mono text-[11px] font-medium tracking-wide text-muted-foreground">
+        {formatLanguageLabel(language)}
+      </span>
+      <CopyButton code={code} />
+    </div>
+  );
+}
+
 export function CodeBlockFallback({ code, language = 'text' }: { code: string; language?: string }) {
   const resolvedLang = resolveShikiLang(language);
 
   return (
     <div
       data-language={resolvedLang}
-      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]"
+      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-lg border border-border/70 bg-card shadow-2xs"
     >
-      <CopyButton className="absolute right-2 top-2 z-1" code={code} />
-      <div className="code-scroll-area overflow-x-auto px-4 py-2 text-xs sm:text-sm text-foreground/85">
+      <CodeBlockHeader language={resolvedLang} code={code} />
+      <div className="code-scroll-area overflow-x-auto px-4 py-3.5 text-[13px] leading-relaxed text-foreground/85 sm:text-sm">
         <pre data-language={resolvedLang} className="m-0 bg-transparent p-0">
           <code className="block min-w-max whitespace-pre">{code.trimEnd()}</code>
         </pre>
@@ -75,11 +132,11 @@ export async function CodeBlock({ code, language = 'text' }: HighlightedCodeProp
   return (
     <div
       data-language={resolvedLang}
-      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-sm border border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-[#22272e]"
+      className="not-prose code-block font-mono relative my-8 overflow-hidden rounded-lg border border-border/70 bg-card shadow-2xs"
     >
-      <CopyButton className="absolute right-2 top-2 z-1" code={code} />
+      <CodeBlockHeader language={resolvedLang} code={code} />
       <div
-        className="code-scroll-area overflow-x-auto py-2 text-xs sm:text-sm"
+        className="code-scroll-area overflow-x-auto py-3.5 text-[13px] leading-relaxed sm:text-sm"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>

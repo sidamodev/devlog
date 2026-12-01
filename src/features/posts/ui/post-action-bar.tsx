@@ -10,10 +10,9 @@ import {
   useViewerReactions,
 } from '@/features/posts/client/use-post-reactions';
 import { cn } from '@/lib/utils';
+import { Bookmark, MessageCircle, ThumbsUp } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { AiFillLike, AiOutlineLike } from 'react-icons/ai';
-import { IoBookmark, IoBookmarkOutline, IoChatbubbleOutline } from 'react-icons/io5';
 
 type PostActionBarProps = {
   postId: number;
@@ -87,15 +86,11 @@ export function PostActionBar({
       onClick={isAuthenticated ? handleToggleLike : undefined}
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-1.5 active:scale-95 transition-all',
+        'rounded-md px-2.5 gap-1.5 active:scale-95 transition-all',
         isLiked ? 'text-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
-      {isLiked ? (
-        <AiFillLike className={iconSizeClass} aria-hidden="true" />
-      ) : (
-        <AiOutlineLike className={iconSizeClass} aria-hidden="true" />
-      )}
+      <ThumbsUp className={cn(iconSizeClass, isLiked && 'fill-current')} aria-hidden="true" />
       <span className={countTextClass}>{displayedLikeCount}</span>
     </Button>
   );
@@ -113,7 +108,7 @@ export function PostActionBar({
 
   const commentContent = (
     <>
-      <IoChatbubbleOutline className={iconSizeClass} aria-hidden="true" />
+      <MessageCircle className={iconSizeClass} aria-hidden="true" />
       <span className={countTextClass}>{displayedCommentCount}</span>
     </>
   );
@@ -125,7 +120,7 @@ export function PostActionBar({
       size="sm"
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
+        'rounded-md px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
       )}
     >
       <Link href={commentHref} aria-label={`댓글 ${displayedCommentCount}개 보기`}>
@@ -141,7 +136,7 @@ export function PostActionBar({
       aria-label={`댓글 ${displayedCommentCount}개`}
       className={cn(
         buttonHeightClass,
-        'rounded-full px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
+        'rounded-md px-2.5 gap-1.5 text-muted-foreground hover:text-foreground transition-colors',
       )}
     >
       {commentContent}
@@ -161,15 +156,11 @@ export function PostActionBar({
       onClick={isAuthenticated ? handleToggleBookmark : undefined}
       className={cn(
         iconButtonSizeClass,
-        'rounded-full active:scale-90 transition-all',
+        'rounded-md active:scale-90 transition-all',
         isBookmarked ? 'text-foreground hover:text-foreground' : 'text-muted-foreground hover:text-foreground',
       )}
     >
-      {isBookmarked ? (
-        <IoBookmark className={iconSizeClass} aria-hidden="true" />
-      ) : (
-        <IoBookmarkOutline className={iconSizeClass} aria-hidden="true" />
-      )}
+      <Bookmark className={cn(iconSizeClass, isBookmarked && 'fill-current')} aria-hidden="true" />
     </Button>
   );
 

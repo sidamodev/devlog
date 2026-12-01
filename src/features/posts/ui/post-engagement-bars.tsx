@@ -6,10 +6,10 @@ import { useViewerReactions } from '@/features/posts/client/use-post-reactions';
 import { PostActionBar } from '@/features/posts/ui/post-action-bar';
 import { PostAuthorMenu } from '@/features/posts/ui/post-author-menu';
 import { cn } from '@/lib/utils';
+import { Check, Link2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { LuCheck, LuLink2 } from 'react-icons/lu';
 import { toast } from 'sonner';
 
 export const APP_HEADER_ID = 'app-header';
@@ -75,14 +75,14 @@ function PostShareButton({ tooltipSide = 'top' }: { tooltipSide?: 'top' | 'botto
             aria-label={label}
             onClick={() => void handleCopyLink()}
             className={cn(
-              'size-8 rounded-full active:scale-90 transition-all',
+              'size-8 rounded-md active:scale-90 transition-all',
               copied ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {copied ? (
-              <LuCheck className="size-4" aria-hidden="true" />
+              <Check className="size-4" aria-hidden="true" />
             ) : (
-              <LuLink2 className="size-4" aria-hidden="true" />
+              <Link2 className="size-4" aria-hidden="true" />
             )}
           </Button>
         </TooltipTrigger>
@@ -246,7 +246,7 @@ export function PostStickyHeaderBar({
     <div
       aria-hidden={!visible}
       className={cn(
-        'flex w-full max-w-3xl items-center justify-end gap-4 transition-all duration-200 ease-out sm:justify-center md:justify-between',
+        'flex w-full max-w-3xl items-center justify-end gap-4 transition-all duration-200 ease-out sm:justify-center sm:px-6 md:justify-between',
         visible
           ? 'pointer-events-auto translate-y-0 opacity-100'
           : 'pointer-events-none -translate-y-1.5 opacity-0 max-sm:hidden',

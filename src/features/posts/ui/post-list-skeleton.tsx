@@ -29,10 +29,10 @@ export function PostListSkeleton({ count = 4 }: PostListSkeletonProps) {
 
           <div className="mt-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-5 w-11 rounded-full bg-muted animate-pulse" />
-              <div className="h-5 w-11 rounded-full bg-muted animate-pulse" />
+              <div className="h-5 w-11 rounded-md bg-muted animate-pulse" />
+              <div className="h-5 w-11 rounded-md bg-muted animate-pulse" />
             </div>
-            <div className="size-6 rounded-full bg-muted animate-pulse" />
+            <div className="size-6 rounded-md bg-muted animate-pulse" />
           </div>
         </div>
       ))}

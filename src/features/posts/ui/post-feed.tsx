@@ -5,8 +5,8 @@ import type { PostSummary } from '@/features/posts/shared/post.types';
 import PostListItem from '@/features/posts/ui/post-list-item';
 import { PostListSkeleton } from '@/features/posts/ui/post-list-skeleton';
 import useIntersectionObserver from '@/hooks/useIntersectionObserver';
+import { CircleAlert, Loader2, RefreshCw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { LuCircleAlert, LuLoader, LuRefreshCw } from 'react-icons/lu';
 
 const INFINITE_SCROLL_OPTIONS: IntersectionObserverInit = {
   rootMargin: '300px 0px',
@@ -60,11 +60,11 @@ export function PostFeed({
   if (isError) {
     return (
       <div className="flex min-h-56 flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-        <LuCircleAlert className="size-6 text-muted-foreground/70" aria-hidden="true" />
+        <CircleAlert className="size-6 text-muted-foreground/70" aria-hidden="true" />
         <p className="text-sm text-muted-foreground">{errorMessage}</p>
         {onRetry ? (
-          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-1 gap-1.5 rounded-full">
-            <LuRefreshCw className="size-3.5" aria-hidden="true" />
+          <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-1 gap-1.5">
+            <RefreshCw className="size-3.5" aria-hidden="true" />
             다시 시도
           </Button>
         ) : null}
@@ -97,7 +97,7 @@ export function PostFeed({
       <div ref={sentinelRef} className="flex min-h-4 items-center justify-center px-4 py-4">
         {isFetchingNextPage ? (
           <div role="status" className="flex items-center gap-2 py-2 text-xs text-muted-foreground">
-            <LuLoader className="size-4 animate-spin" aria-hidden="true" />
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             <span>불러오는 중...</span>
           </div>
         ) : isFetchNextPageError ? (
@@ -109,9 +109,9 @@ export function PostFeed({
                 variant="outline"
                 size="sm"
                 onClick={onFetchNextPage}
-                className="h-8 gap-1.5 rounded-full text-xs"
+                className="h-8 gap-1.5 text-xs"
               >
-                <LuRefreshCw className="size-3.5" aria-hidden="true" />
+                <RefreshCw className="size-3.5" aria-hidden="true" />
                 다시 시도
               </Button>
             ) : null}
