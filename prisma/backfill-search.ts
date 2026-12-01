@@ -56,27 +56,6 @@ const embedDocument = async (provider: Exclude<Provider, null>, text: string): P
   return json.data?.[0]?.embedding ?? null;
 };
 
-async function ensureExtensionsAndIndexes() {
-  console.log('[search:backfill] Ensuring pg_trgm & pgvector extensions and indexes...');
-  await prisma.$executeRawUnsafe('CREATE EXTENSION IF NOT EXISTS pg_trgm;');
-  await prisma.$executeRawUnsafe('CREATE EXTENSION IF NOT EXISTS vector;');
-  await prisma.$executeRawUnsafe(
-    'CREATE INDEX IF NOT EXISTS "Post_title_trgm_idx" ON "Post" USING gin ("title" gin_trgm_ops);',
-  );
-  await prisma.$executeRawUnsafe(
-    'CREATE INDEX IF NOT EXISTS "Post_description_trgm_idx" ON "Post" USING gin ("description" gin_trgm_ops);',
-  );
-  await prisma.$executeRawUnsafe(
-    'CREATE INDEX IF NOT EXISTS "Post_plainText_trgm_idx" ON "Post" USING gin ("plainText" gin_trgm_ops);',
-  );
-  await prisma.$executeRawUnsafe(
-    'CREATE INDEX IF NOT EXISTS "Tag_name_trgm_idx" ON "Tag" USING gin ("name" gin_trgm_ops);',
-  );
-  await prisma.$executeRawUnsafe(
-    'CREATE INDEX IF NOT EXISTS "Post_embedding_hnsw_idx" ON "Post" USING hnsw ("embedding" vector_cosine_ops);',
-  );
-}
-
 async function backfillPlainText() {
   const posts = await prisma.post.findMany({
     where: { plainText: '' },
@@ -142,7 +121,7 @@ async function backfillEmbeddings() {
 }
 
 async function main() {
-  await ensureExtensionsAndIndexes();
+  // 확장 및 검색 인덱스는 Prisma 마이그레이션(prisma migrate deploy)으로 관리합니다.
   await backfillPlainText();
   await backfillEmbeddings();
 }

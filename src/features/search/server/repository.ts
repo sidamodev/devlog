@@ -100,15 +100,21 @@ export const searchPostIdsHybridRrf = async (
       ORDER BY (${scoreExpr}) DESC, p."id" DESC
       LIMIT ${CANDIDATE_LIMIT}
     ),
-    vector_matches AS (
+    vector_candidates AS MATERIALIZED (
       SELECT
         p."id",
-        ROW_NUMBER() OVER (ORDER BY (p."embedding" <=> ${vectorLiteral}::vector) ASC, p."id" DESC) AS vec_rank
+        (p."embedding" <=> ${vectorLiteral}::vector) AS distance
       FROM "Post" p
       WHERE p."embedding" IS NOT NULL
-        AND (p."embedding" <=> ${vectorLiteral}::vector) < ${maxDistance}
-      ORDER BY (p."embedding" <=> ${vectorLiteral}::vector) ASC, p."id" DESC
+      ORDER BY p."embedding" <=> ${vectorLiteral}::vector
       LIMIT ${CANDIDATE_LIMIT}
+    ),
+    vector_matches AS (
+      SELECT
+        vc."id",
+        ROW_NUMBER() OVER (ORDER BY vc.distance ASC, vc."id" DESC) AS vec_rank
+      FROM vector_candidates vc
+      WHERE vc.distance < ${maxDistance}
     ),
     combined AS (
       SELECT
