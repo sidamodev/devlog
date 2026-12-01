@@ -10,6 +10,7 @@ import {
 } from '@/features/posts/ui/post-engagement-bars';
 import PostFooter from '@/features/posts/ui/post-footer';
 import PostHeader from '@/features/posts/ui/post-header';
+import { PostViewTracker } from '@/features/stats/ui/post-view-tracker';
 import { safeDecodeURIComponent } from '@/lib/safe-url';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -152,6 +153,7 @@ async function PostDetailContent({ params }: PostDetailPageProps) {
         commentCount={post.commentCount}
         bookmarkCount={post.bookmarkCount}
       />
+      <PostViewTracker postId={post.id} />
     </>
   );
 }

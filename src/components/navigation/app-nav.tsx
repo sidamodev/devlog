@@ -51,7 +51,16 @@ const AppNav = ({ profileHref }: AppNavProps) => {
             trigger={<NavButton active={false} Icon={LuSquarePen} className={WRITE_BUTTON_CLASS} label="글쓰기" />}
           />
         )}
-        <NavButton to="/stats" active={segment === 'stats'} Icon={LuChartLine} label="통계" />
+        {isAuthenticated ? (
+          <NavButton to="/stats" active={segment === 'stats'} Icon={LuChartLine} label="통계" />
+        ) : (
+          <LoginModal
+            redirectTo="/stats"
+            title="내 통계를 보려면 로그인하세요"
+            description="로그인하고 내 글의 조회수와 독자 반응 인사이트를 확인해보세요."
+            trigger={<NavButton active={false} Icon={LuChartLine} label="통계" />}
+          />
+        )}
         {profileHref ? (
           <NavButton to={profileHref} active={isOwnProfileActive} Icon={LuUser} label="프로필" />
         ) : (
