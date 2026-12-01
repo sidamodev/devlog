@@ -1,4 +1,5 @@
 import { getPostCommentsResponse } from '@/features/comments/server/service';
+import { isPositiveInt } from '@/lib/number';
 import { NextRequest, NextResponse } from 'next/server';
 
 type RouteContext = {
@@ -9,7 +10,7 @@ export const GET = async (_request: NextRequest, { params }: RouteContext) => {
   const { postId: rawPostId } = await params;
   const postId = Number(rawPostId);
 
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return NextResponse.json({ message: '유효하지 않은 게시글 ID입니다.' }, { status: 400 });
   }
 

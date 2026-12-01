@@ -6,6 +6,7 @@ import type {
   PostCommentsResponse,
 } from '@/features/comments/shared/comment.contracts';
 import type { Author } from '@/features/posts/shared/post.types';
+import { isPositiveInt } from '@/lib/number';
 import { cacheLife, cacheTag } from 'next/cache';
 import { findPostComments } from './repository';
 
@@ -53,7 +54,7 @@ export const getPostCommentsResponse = async (postId: number): Promise<PostComme
   cacheTag(`post-${postId}`);
   cacheTag(`post-comments-${postId}`);
 
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return null;
   }
 

@@ -2,6 +2,7 @@ import { AuthRequiredView } from '@/components/auth/auth-required-view';
 import { getPostForEdit } from '@/features/posts/server/service';
 import PostWriteForm from '@/features/posts/ui/post-write-form';
 import { getOnboardedUserOrRedirect } from '@/features/users/server/guards';
+import { isPositiveInt } from '@/lib/number';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -12,7 +13,7 @@ type EditPostPageProps = {
 const parsePostId = (raw: string): number | null => {
   if (!/^\d+$/.test(raw)) return null;
   const parsed = Number(raw);
-  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  return isPositiveInt(parsed) ? parsed : null;
 };
 
 async function EditPostContent({ params }: EditPostPageProps) {

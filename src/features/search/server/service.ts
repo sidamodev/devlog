@@ -10,6 +10,7 @@ import {
   toPgVectorLiteral,
   type EmbeddingProvider,
 } from '@/lib/embedding';
+import { isPositiveInt } from '@/lib/number';
 import { cacheLife, cacheTag } from 'next/cache';
 
 const SEARCH_PAGE_SIZE = 10;
@@ -59,7 +60,7 @@ export const searchPosts = async (
   cacheTag('posts');
 
   const query = normalizeQuery(rawQuery);
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
+  const page = isPositiveInt(rawPage) ? rawPage : 1;
 
   if (!query) {
     return {

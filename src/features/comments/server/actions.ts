@@ -16,10 +16,8 @@ import type {
 import { COMMENT_MESSAGES } from '@/features/comments/shared/comment.rules';
 import { validateCommentContent } from '@/features/comments/shared/comment.schema';
 import { getCurrentUser } from '@/features/users/server/service';
+import { isPositiveInt } from '@/lib/number';
 import { updateTag } from 'next/cache';
-
-const isPositiveInt = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isInteger(value) && value > 0;
 
 const invalidatePostCommentCaches = (postId: number) => {
   updateTag('posts');

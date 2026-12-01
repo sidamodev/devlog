@@ -11,6 +11,7 @@ import { getCurrentUser } from '@/features/users/server/service';
 import { POST_MESSAGES } from '@/features/posts/shared/post.rules';
 import { togglePostBookmarkRecord, togglePostLikeRecord } from '@/features/posts/server/repository';
 import { createPost, deletePost, updatePost } from '@/features/posts/server/service';
+import { isPositiveInt } from '@/lib/number';
 import { revalidatePath, updateTag } from 'next/cache';
 
 type PostMutationInput = {
@@ -112,7 +113,7 @@ export const deletePostAction = async (postId: number): Promise<DeletePostResult
 };
 
 export const togglePostLikeAction = async (postId: number): Promise<TogglePostLikeResult> => {
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return {
       ok: false,
       error: {
@@ -166,7 +167,7 @@ export const togglePostLikeAction = async (postId: number): Promise<TogglePostLi
 };
 
 export const togglePostBookmarkAction = async (postId: number): Promise<TogglePostBookmarkResult> => {
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return {
       ok: false,
       error: {

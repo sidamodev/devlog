@@ -19,6 +19,7 @@ import {
   toPgVectorLiteral,
 } from '@/lib/embedding';
 import { hashids } from '@/lib/hashid';
+import { isPositiveInt } from '@/lib/number';
 import { toPrismaInputJson } from '@/lib/prisma-json';
 import { cacheLife, cacheTag } from 'next/cache';
 import { after } from 'next/server';
@@ -51,7 +52,7 @@ const decodeHashId = (hash: string): number | undefined => {
   try {
     const [raw] = hashids.decode(hash);
     const id = typeof raw === 'bigint' ? Number(raw) : Number(raw);
-    return Number.isInteger(id) && id > 0 ? id : undefined;
+    return isPositiveInt(id) ? id : undefined;
   } catch {
     return undefined;
   }
@@ -323,7 +324,7 @@ export type EditablePost = {
 };
 
 export const getPostForEdit = async (postId: number, authorId: string): Promise<EditablePost | null> => {
-  if (!Number.isInteger(postId) || postId <= 0) return null;
+  if (!isPositiveInt(postId)) return null;
 
   const post = await findPostById(postId);
   if (!post || post.authorId !== authorId) return null;
@@ -341,7 +342,7 @@ export const getPostForEdit = async (postId: number, authorId: string): Promise<
 };
 
 export const updatePost = async (postId: number, input: unknown, authorId: string): Promise<UpdatePostResult> => {
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return {
       ok: false,
       error: {
@@ -445,7 +446,7 @@ export const updatePost = async (postId: number, input: unknown, authorId: strin
 };
 
 export const deletePost = async (postId: number, authorId: string): Promise<DeletePostResult> => {
-  if (!Number.isInteger(postId) || postId <= 0) {
+  if (!isPositiveInt(postId)) {
     return {
       ok: false,
       error: {
