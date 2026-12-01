@@ -68,8 +68,8 @@ export default function RootLayout({
             <Suspense fallback={<AppNavFallback />}>
               <AppNavWithProfile />
             </Suspense>
-            <div className="min-w-0 mt-16 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
-              <main className="flex justify-center p-4 sm:ml-20">{children}</main>
+            <div className="min-w-0 mt-14 pb-[calc(3.75rem+env(safe-area-inset-bottom))] sm:pb-0">
+              <main className="flex justify-center px-4 pt-2 pb-4 sm:ml-20 sm:pt-3">{children}</main>
             </div>
           </div>
         </Providers>

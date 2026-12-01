@@ -41,7 +41,7 @@ export function AppHeaderShell({ children }: AppHeaderShellProps) {
     <header
       id="app-header"
       className={cn(
-        'group/header fixed top-0 z-20 flex h-16 w-full items-center justify-between gap-2 border-b px-4 transition-colors duration-200',
+        'group/header fixed top-0 z-20 flex h-14 w-full items-center justify-between gap-2 border-b px-4 transition-colors duration-200',
         scrolled
           ? 'border-border/70 bg-neutral-50/80 backdrop-blur-xl dark:border-border/80 dark:bg-background/80'
           : 'border-transparent bg-transparent',

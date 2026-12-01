@@ -130,7 +130,7 @@ export function SearchView({ initialPage, popularPosts, suggestedTopics }: Searc
 
   return (
     <section aria-label="게시글 검색" className="w-full sm:max-w-3xl">
-      <div className="sticky top-16 z-10 -mx-4 -mt-4 mb-2 bg-neutral-50/80 px-4 pt-4 pb-3 backdrop-blur-xl dark:bg-background/80 sm:mx-0 sm:px-6">
+      <div className="sticky top-14 z-10 -mx-4 -mt-2 mb-2 bg-neutral-50/80 px-4 pt-2 pb-3 backdrop-blur-xl dark:bg-background/80 sm:mx-0 sm:-mt-3 sm:px-6 sm:pt-3">
         <form onSubmit={handleSubmit} role="search">
           <label htmlFor="post-search-input" className="sr-only">
             게시글 검색

@@ -324,7 +324,7 @@ const PostWriteForm = ({
       <form
         ref={formRef}
         id={WRITE_FORM_ID}
-        className="flex w-full flex-col gap-3 pt-2 sm:pt-4"
+        className="flex w-full flex-col gap-3"
         onSubmit={handleSubmit}
         noValidate
       >

@@ -44,8 +44,8 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
   if (!data.hasPosts) {
     return (
       <div className="w-full pb-12 sm:max-w-3xl sm:px-6">
-        <header className="border-b border-border/60 pt-2 pb-5 sm:pt-4">
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">인사이트</h1>
+        <header className="border-b border-border/60 pb-5">
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">통계</h1>
           <p className="mt-1 text-sm text-muted-foreground">내 게시글의 조회수와 독자 반응을 한눈에 확인하세요.</p>
         </header>
 
@@ -54,7 +54,7 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
             variant="plain"
             icon={ChartLine}
             title="아직 집계할 기록이 없습니다."
-            description="첫 게시글을 발행하면 조회수 추이, 독자 반응, 활동 리듬이 이곳에 차곡차곡 쌓입니다."
+            description="첫 게시글을 발행하면 조회수 추이, 독자 반응, 활동 기록이 이곳에 차곡차곡 쌓입니다."
             className="py-16"
             action={
               <Button asChild className="px-4">
@@ -75,17 +75,17 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
   return (
     <div className="w-full pb-12 sm:max-w-3xl sm:px-6">
       {/* 상단 헤더 + 기간 선택 필 */}
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pt-2 pb-5 sm:pt-4">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-5">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">인사이트</h1>
+          <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">통계</h1>
           <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-            내 글의 조회수, 독자 반응, 활동 리듬 요약
+            내 글의 조회수, 독자 반응, 활동 요약
           </p>
         </div>
 
         <div
           role="tablist"
-          aria-label="인사이트 기간 선택"
+          aria-label="통계 기간 선택"
           className="inline-flex items-center rounded-lg border border-border/70 bg-background/80 p-0.5 dark:bg-card/60"
         >
           {STATS_RANGES.map((option) => {
@@ -113,7 +113,7 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
 
       {isError ? (
         <div className="flex items-center justify-between gap-3 border-b border-border/60 py-3.5 text-xs text-muted-foreground">
-          <span>인사이트 데이터를 불러오는 중 문제가 발생했습니다.</span>
+          <span>통계 데이터를 불러오는 중 문제가 발생했습니다.</span>
           <Button type="button" variant="outline" size="sm" onClick={() => refetch()} className="h-8">
             다시 시도
           </Button>
@@ -124,7 +124,7 @@ export function StatsDashboard({ initialData, initialRange, username }: StatsDas
         {/* 1. 히어로 추이 */}
         <HeroTrendCard overview={data.overview} trend={data.trend} range={range} isFetching={isFetching} />
 
-        {/* 2. 상호작용 구성 | 활동 리듬 (2열 헤어라인 분할) */}
+        {/* 2. 상호작용 구성 | 활동 (2열 헤어라인 분할) */}
         <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <InteractionsCard overview={data.overview} className="py-6 sm:py-7 sm:pr-7" />
           <ActivityRhythmCard

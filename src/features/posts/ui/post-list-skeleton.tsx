@@ -6,7 +6,7 @@ export function PostListSkeleton({ count = 4 }: PostListSkeletonProps) {
   return (
     <div aria-hidden="true" className="flex flex-col divide-y divide-border/50 px-0 sm:px-6">
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="pt-5 pb-3.5 first:pt-1 sm:pt-6 sm:pb-4">
+        <div key={index} className="pt-5 pb-3.5 first:pt-0 sm:pt-6 sm:pb-4">
           <div className="mb-2.5 flex items-center gap-2">
             <div className="size-5 rounded-full bg-muted animate-pulse sm:size-6" />
             <div className="h-3.5 w-20 rounded bg-muted animate-pulse" />

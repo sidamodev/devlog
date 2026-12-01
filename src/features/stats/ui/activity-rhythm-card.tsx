@@ -40,7 +40,7 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm, className }: Ac
       }
       return weeklyPulse.activeWeeks > 0
         ? `최근 8주 중 ${weeklyPulse.activeWeeks}주 동안 기록을 남겼습니다.`
-        : '최근 8주 동안의 기록 펄스가 여기에 표시됩니다.';
+        : '최근 8주 동안의 기록이 여기에 표시됩니다.';
     }
     if (weekdayRhythm.peakEngagementDay && weekdayRhythm.peakPublishDay) {
       return `주로 ${weekdayRhythm.peakPublishDay}요일에 글을 쓰고, ${weekdayRhythm.peakEngagementDay}요일에 반응이 활발합니다.`;
@@ -56,21 +56,21 @@ export function ActivityRhythmCard({ weeklyPulse, weekdayRhythm, className }: Ac
 
   return (
     <section
-      aria-label="활동 리듬"
+      aria-label="활동"
       className={cn('flex flex-col justify-between', className)}
     >
       <div>
         <div className="flex items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-foreground">활동 리듬</h2>
+            <h2 className="text-sm font-semibold tracking-tight text-foreground">활동</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              {mode === 'pulse' ? '최근 8주 기록 펄스' : '요일별 조회 · 반응 밀도'}
+              {mode === 'pulse' ? '최근 8주 기록' : '요일별 조회 · 반응 밀도'}
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="활동 리듬 보기 방식"
+            aria-label="활동 보기 방식"
             className="inline-flex rounded-lg bg-muted/70 p-0.5 text-[11px] font-medium"
           >
             <button

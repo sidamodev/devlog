@@ -4,7 +4,7 @@ import { getOnboardedUserOrRedirect } from '@/features/users/server/guards';
 import { Suspense } from 'react';
 
 const WritePageSkeleton = () => (
-  <div aria-hidden="true" className="flex w-full flex-col gap-4 pt-2 sm:pt-4">
+  <div aria-hidden="true" className="flex w-full flex-col gap-4">
     <div className="h-11 w-3/4 rounded-lg bg-muted animate-pulse" />
     <div className="h-5 w-1/2 rounded bg-muted/80 animate-pulse" />
     <div className="h-7 w-40 rounded-md bg-muted/70 animate-pulse" />

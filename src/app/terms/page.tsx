@@ -11,7 +11,7 @@ const CONTACT_EMAIL = 'sidamo.dev@gmail.com';
 
 export default function TermsPage() {
   return (
-    <article className="w-full py-6 sm:max-w-3xl sm:px-6 sm:py-10">
+    <article className="w-full pt-1 pb-6 sm:max-w-3xl sm:px-6 sm:pt-2 sm:pb-10">
       <header className="border-b border-border/70 pb-6">
         <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Legal</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">서비스 이용약관</h1>

@@ -1,7 +1,7 @@
 export function StatsPageSkeleton() {
   return (
     <div aria-hidden="true" className="w-full pb-12 sm:max-w-3xl sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pt-2 pb-5 sm:pt-4">
+      <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border/60 pb-5">
         <div className="space-y-2">
           <div className="h-7 w-24 rounded-md bg-muted animate-pulse" />
           <div className="h-4 w-52 rounded bg-muted animate-pulse" />

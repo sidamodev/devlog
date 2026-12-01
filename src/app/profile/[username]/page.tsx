@@ -61,7 +61,7 @@ export const generateMetadata = async ({ params }: Pick<ProfilePageProps, 'param
 
 const ProfileSkeleton = () => (
   <section aria-hidden="true" className="w-full sm:max-w-3xl">
-    <div className="mb-4 px-0 pt-2 pb-4 sm:mb-5 sm:px-6 sm:pt-4">
+    <div className="mb-4 px-0 pb-4 sm:mb-5 sm:px-6">
       <div className="flex items-start gap-4 sm:gap-5">
         <div className="size-14 shrink-0 rounded-full bg-muted animate-pulse sm:size-16" />
         <div className="flex-1 space-y-2 pt-0.5">
@@ -103,7 +103,7 @@ async function ProfileContent({ params, searchParams }: ProfilePageProps) {
 
   return (
     <section aria-label={`${displayName} 프로필`} className="w-full sm:max-w-3xl">
-      <header className="mb-4 px-0 pt-2 pb-4 sm:mb-5 sm:px-6 sm:pt-4">
+      <header className="mb-4 px-0 pb-4 sm:mb-5 sm:px-6">
         <div className="flex items-start gap-4 sm:gap-5">
           <Avatar className="size-14 shrink-0 border border-border/60 sm:size-16">
             <AvatarImage src={profile.image ?? undefined} alt={`${displayName} 프로필 이미지`} />

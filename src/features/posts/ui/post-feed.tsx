@@ -82,7 +82,7 @@ export function PostFeed({
         {posts.map((post) => (
           <li
             key={post.id}
-            className="pt-5 pb-3.5 first:pt-1 sm:pt-6 sm:pb-4"
+            className="pt-5 pb-3.5 first:pt-0 sm:pt-6 sm:pb-4"
             onClick={onItemClick ? () => onItemClick(post) : undefined}
           >
             <PostListItem

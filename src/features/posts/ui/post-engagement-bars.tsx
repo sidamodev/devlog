@@ -168,7 +168,7 @@ type PostStickyHeaderBarProps = {
   bookmarkCount: number;
 };
 
-const FIXED_HEADER_HEIGHT = 64;
+const FIXED_HEADER_HEIGHT = 56;
 
 export function PostStickyHeaderBar({
   postId,

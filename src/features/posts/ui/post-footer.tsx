@@ -9,7 +9,7 @@ const PostFooter = ({ children }: PostFooterProps) => {
   return (
     <footer
       id={POST_COMMENTS_SECTION_ID}
-      className="mt-10 scroll-mt-20 border-t border-border pt-6 pb-12 sm:pb-16"
+      className="mt-10 scroll-mt-18 border-t border-border pt-6 pb-12 sm:pb-16"
     >
       {children}
     </footer>
